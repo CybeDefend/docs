@@ -154,7 +154,7 @@ cd path/to/your-repo
 vibedefend install --repo
 ```
 
-VibeDefend is then active in that repository only. In any other folder, none of your agents runs a VibeDefend hook, none lists the CybeDefend MCP server, and no notice appears. To use it in several repositories, run the same command in each one. `--repo` takes an optional path (`vibedefend install --repo ../other-repo`); the default is the current folder. The folder must be inside a git repository.
+VibeDefend is then active in that repository only. In any other folder, none of your agents runs a VibeDefend hook, none lists the CybeDefend MCP server, and no notice appears. The installer looks for a machine-wide setup in your current Claude Code profile only, so other Claude Code profiles are not checked: to clear one, run `vibedefend install --repo` with that profile's `CLAUDE_CONFIG_DIR` set. To use it in several repositories, run the same command in each one. `--repo` takes an optional path (`vibedefend install --repo ../other-repo`); the default is the current folder. The folder must be inside a git repository.
 
 The installer asks the same questions as the machine-wide install (region, sign-in, project, agents, hook settings), except the activation question, which has no meaning here. It needs a CybeDefend project: if the folder is not linked yet, it opens the project picker. Nothing is looked up from your git remote in this mode.
 
@@ -175,7 +175,7 @@ VibeDefend keeps a list of the repositories it set up in `~/.cybedefend/`. `stat
 
 An agent only reads the folder that is open, so a worktree needs its own setup for most agents:
 
-- **Claude Code**: nothing to run per worktree. Its hooks are written once, in the main checkout, and apply to every worktree of the repository.
+- **Claude Code**: the hooks need nothing per worktree. They are written once, in the main checkout, and apply to every worktree of the repository. For the MCP server, run `vibedefend install --repo` in each worktree you use too.
 - **Cursor, Codex, VS Code Copilot, OpenCode**: run `vibedefend install --repo` inside each worktree you use. In a worktree of a repository already set up, it asks nothing: it wires that worktree with the same agents as the repository.
 
 `vibedefend status` lists every worktree of each repository and tells you which ones are not wired yet.
