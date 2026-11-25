@@ -145,6 +145,80 @@ vibedefend --help             Full help
 
 ---
 
+## One repository only
+
+By default VibeDefend is set up for your whole machine. If you want it in one repository and nowhere else, run the installer in that repository instead:
+
+```bash
+cd path/to/your-repo
+vibedefend install --repo
+```
+
+VibeDefend is then active in that repository only. In any other folder, none of your agents runs a VibeDefend hook, none lists the CybeDefend MCP server, and no notice appears. To use it in several repositories, run the same command in each one. `--repo` takes an optional path (`vibedefend install --repo ../other-repo`); the default is the current folder. The folder must be inside a git repository.
+
+The installer asks the same questions as the machine-wide install (region, sign-in, project, agents, hook settings), except the activation question, which has no meaning here. It needs a CybeDefend project: if the folder is not linked yet, it opens the project picker. Nothing is looked up from your git remote in this mode.
+
+### Commands
+
+```text
+vibedefend install --repo [path]   Set VibeDefend up for this repository only
+vibedefend status                  Mode, registered repositories and their worktrees, each agent on or off
+vibedefend uninstall --repo        Remove VibeDefend from this repository only
+vibedefend uninstall               Remove everything, every repository included
+vibedefend update                  Upgrade the CLI, then refresh every repository set up
+vibedefend doctor                  Check each repository: files present, still untracked, folder still there
+```
+
+VibeDefend keeps a list of the repositories it set up in `~/.cybedefend/`. `status`, `update`, `doctor` and `uninstall` read it. A worktree you deleted is dropped from the list and reported, never recreated.
+
+### Worktrees
+
+An agent only reads the folder that is open, so a worktree needs its own setup for most agents:
+
+- **Claude Code**: nothing to run per worktree. Its hooks are written once, in the main checkout, and apply to every worktree of the repository.
+- **Cursor, Codex, VS Code Copilot, OpenCode**: run `vibedefend install --repo` inside each worktree you use. In a worktree of a repository already set up, it asks nothing: it wires that worktree with the same agents as the repository.
+
+`vibedefend status` lists every worktree of each repository and tells you which ones are not wired yet.
+
+### What is written, per agent
+
+Every path is relative to the repository (or worktree) root.
+
+| Agent | Files written | What to do after the install |
+|---|---|---|
+| Claude Code | `.claude/settings.local.json` (hooks), `.mcp.json` (the `cybedefend` server) | Accept the workspace trust dialog. Approve the `cybedefend` server at the first session if Claude Code asks. |
+| Codex | `.codex/hooks.json`, `.codex/config.toml` | Trust the folder when Codex asks, approve the hooks in `/hooks`, then run `codex mcp login <name>` from the repository (the installer prints the exact command). |
+| Cursor | `.cursor/hooks.json`, `.cursor/mcp.json` | Trust the workspace in Cursor. The `agent` CLI asks you to approve the MCP server. |
+| VS Code Copilot | `.github/hooks/cybedefend.json`, `.mcp.json` | Trust the workspace (Workspace Trust). Hooks are blocked in Restricted Mode. |
+| OpenCode | `.opencode/plugins/cybedefend-vibedefend.js`, `opencode.json` or `opencode.jsonc` (the `cybedefend` entry) | On OpenCode V2, run `opencode service restart`. Sign in with `opencode mcp auth cybedefend` from the repository. |
+
+Claude Code and VS Code Copilot share the same `.mcp.json`, so the CybeDefend server also shows in Copilot when you only selected Claude Code. Cursor and VS Code Copilot also read `.claude/settings.local.json`: if VibeDefend runs twice there, turn off the third-party hooks setting of that agent. The installer prints these notes when they apply.
+
+If a file already exists and your team does not version it, VibeDefend adds its entries next to yours. At the end of the install, the installer prints what is on, what is off and what is left for you to do.
+
+### Kept out of git
+
+Every file VibeDefend writes is listed in `.git/info/exclude`, in one block that every worktree of the repository shares, so `git status` stays clean. Your `.gitignore` is never edited. `vibedefend uninstall --repo` removes the block.
+
+### What is not available in this mode
+
+- **MCP proxy.** It works on your whole machine, so it is off here. Your other MCP servers are not checked.
+- **Antigravity and Windsurf.** Not supported in this mode yet. Use the machine-wide install for them.
+- **Claude Desktop.** It has no notion of a folder, so it is off here.
+- **Files your team versions.** VibeDefend never edits a file git tracks. If `opencode.json` is tracked, the OpenCode plugin is still installed but the MCP server is not added. If `.mcp.json` is tracked, the MCP server is off for Copilot, and for Claude Code it is registered for your current Claude Code profile only. The installer and `vibedefend status` name each piece that stays off and why.
+- **Worktrees you have not wired yet**, for the agents listed above.
+
+### Switching between the two modes
+
+- **Machine-wide to one repository.** If VibeDefend is already set up machine-wide, `install --repo` lists it and asks whether to remove it. Answer yes to continue; answer no and nothing is written. Your sign-in is kept.
+- **One repository to machine-wide.** A plain `vibedefend install` asks whether to remove the repository setups first. Answer yes to continue; answer no and nothing is changed.
+
+### Uninstall
+
+`vibedefend uninstall --repo` lists the files of the repository (every worktree it wired) and asks before removing them, along with the exclude block and the repository's entry in the list. `--yes` skips the question. `vibedefend uninstall` removes everything, every repository included. Each agent's own sign-in (OpenCode, Codex) stays where that agent keeps it.
+
+---
+
 ## Keeping VibeDefend current
 
 At install you're asked **"Enable automatic background updates? (recommended)"**. Leave it on and you never update by hand: the SessionStart hook checks npm at most once a day and, when a newer version is published, upgrades `@cybedefend/vibedefend` in the background — the next session picks it up via the self-resolving runner shim. Opt out (or pin a version, or run in a locked-down environment) and you instead get a one-line nudge.
