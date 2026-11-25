@@ -204,7 +204,7 @@ Every file VibeDefend writes is listed in `.git/info/exclude`, in one block that
 
 - **MCP proxy.** It works on your whole machine, so it is off here. Your other MCP servers are not checked.
 - **Antigravity and Windsurf.** Not supported in this mode yet. Use the machine-wide install for them.
-- **Claude Desktop.** It has no notion of a folder, so it is off here.
+- **Claude Desktop.** Not available in this mode.
 - **Files your team versions.** VibeDefend never edits a file git tracks. If `opencode.json` is tracked, the OpenCode plugin is still installed but the MCP server is not added. If `.mcp.json` is tracked, the MCP server is off for Copilot, and for Claude Code it is registered for your current Claude Code profile only. The installer and `vibedefend status` name each piece that stays off and why.
 - **Worktrees you have not wired yet**, for the agents listed above.
 
@@ -215,7 +215,7 @@ Every file VibeDefend writes is listed in `.git/info/exclude`, in one block that
 
 ### Uninstall
 
-`vibedefend uninstall --repo` lists the files of the repository (every worktree it wired) and asks before removing them, along with the exclude block and the repository's entry in the list. `--yes` skips the question. `vibedefend uninstall` removes everything, every repository included. Each agent's own sign-in (OpenCode, Codex) stays where that agent keeps it.
+`vibedefend uninstall --repo` lists the folders (working trees) it set up and asks you to confirm before removing the files it wrote there, the exclude block and the repository's entry in the list. `--yes` skips the question. `vibedefend uninstall` removes everything, every repository included. Each agent's own sign-in (OpenCode, Codex) stays where that agent keeps it.
 
 ---
 

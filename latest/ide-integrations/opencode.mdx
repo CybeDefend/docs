@@ -95,7 +95,7 @@ VibeDefend can also update itself in the background, which rewrites the plugin w
 
 ## One repository only
 
-To set OpenCode up for a single repository instead of your whole machine, run `vibedefend install --repo` in that repository. VibeDefend writes two files there: `.opencode/plugins/cybedefend-vibedefend.js` and the `cybedefend` entry in `opencode.json` (or `opencode.jsonc` if you have one). Both are kept out of git. On OpenCode V2, run `opencode service restart`, then sign in from the repository with `opencode mcp auth cybedefend`. Run the install again in each worktree you use. See [One repository only](/latest/agent-ai-integration/vibedefend#one-repository-only).
+To set OpenCode up for a single repository instead of your whole machine, run `vibedefend install --repo` in that repository. VibeDefend writes two files there: `.opencode/plugins/cybedefend-vibedefend.js` and the `cybedefend` entry in `opencode.json` (or `opencode.jsonc` if you have one). Both are kept out of git. If your repository versions `opencode.json` (or `opencode.jsonc`), VibeDefend leaves it untouched and does not add the MCP server there; the plugin file is still written. On OpenCode V2, run `opencode service restart`, then sign in from the repository with `opencode mcp auth cybedefend`. Run the install again in each worktree you use. See [One repository only](/latest/agent-ai-integration/vibedefend#one-repository-only).
 
 ## Uninstall
 
