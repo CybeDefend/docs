@@ -90,7 +90,7 @@ VibeDefend auto-detects and wires whichever of these you have installed. Uncheck
 
 ## The install flow, step by step
 
-`vibedefend install` walks you through four prompts and then signs you in. Run from a git repository, it first asks where to set VibeDefend up (every repository on this machine, or this repository only); outside a git repository it sets VibeDefend up for the whole machine without asking.
+`vibedefend install` walks you through four prompts and then signs you in. When you run it from a git repository, it first asks where to set VibeDefend up (every repository on this machine, or this repository only), before those four prompts; outside a git repository it sets VibeDefend up for the whole machine without asking.
 
 <Steps>
   <Step title="Pick a region">
@@ -213,8 +213,8 @@ Every file VibeDefend writes is listed in `.git/info/exclude`, in one block that
 
 ### Switching between the two modes
 
-- **Machine-wide to one repository.** If VibeDefend is already set up machine-wide, `install --repo` lists it and asks whether to remove it. Answer yes to continue; answer no and nothing is written. Your sign-in is kept.
-- **One repository to machine-wide.** A plain `vibedefend install` asks whether to remove the repository setups first. Answer yes to continue; answer no and nothing is changed.
+- **Machine-wide to one repository.** If VibeDefend is already set up machine-wide, `vibedefend install --repo`, or **This repository only** at the question, lists it and asks whether to remove it. Answer yes to continue; answer no and nothing is written. Your sign-in is kept.
+- **One repository to machine-wide.** Run `vibedefend install --machine`, or choose **Every repository on this machine** at the question: the installer then asks whether to remove the repository setups. Answer yes to continue; answer no and nothing is changed.
 
 ### Uninstall
 
