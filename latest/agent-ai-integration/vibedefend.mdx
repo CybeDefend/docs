@@ -17,7 +17,9 @@ npx -y @cybedefend/vibedefend@latest install
 
 Works on **macOS, Linux and Windows** — PowerShell, cmd, bash, zsh, fish, Git Bash, pick any. Requires **Node 18.17 or later**, which most users already have because Claude Code / Cursor / Codex ship a bundled Node.
 
-The installer is fully interactive: pick a region, pick which agents to wire (they're auto-detected), confirm. That's it.
+The installer is fully interactive: pick where to set VibeDefend up, pick a region, pick which agents to wire (they're auto-detected), confirm. That's it.
+
+Run from a git repository, `vibedefend install` first asks **Where should VibeDefend be set up?** with two answers: **Every repository on this machine** (preselected on a first install; on a later run, the scope already installed is preselected) or **This repository only**. Outside a git repository it sets VibeDefend up for the whole machine without asking. See [One repository only](#one-repository-only).
 
 Prefer a global install?
 
@@ -88,7 +90,7 @@ VibeDefend auto-detects and wires whichever of these you have installed. Uncheck
 
 ## The install flow, step by step
 
-`vibedefend install` walks you through four prompts and then signs you in.
+`vibedefend install` walks you through four prompts and then signs you in. Run from a git repository, it first asks where to set VibeDefend up (every repository on this machine, or this repository only); outside a git repository it sets VibeDefend up for the whole machine without asking.
 
 <Steps>
   <Step title="Pick a region">
@@ -147,14 +149,14 @@ vibedefend --help             Full help
 
 ## One repository only
 
-By default VibeDefend is set up for your whole machine. If you want it in one repository and nowhere else, run the installer in that repository instead:
+If you want VibeDefend in one repository and nowhere else, run the installer in that repository and choose **This repository only** at the **Where should VibeDefend be set up?** question, or skip the question with `--repo`:
 
 ```bash
 cd path/to/your-repo
 vibedefend install --repo
 ```
 
-VibeDefend is then active in that repository only. In any other folder, none of your agents runs a VibeDefend hook, none lists the CybeDefend MCP server, and no notice appears. The installer looks for a machine-wide setup in your current Claude Code profile only, so other Claude Code profiles are not checked: to clear one, run `vibedefend install --repo` with that profile's `CLAUDE_CONFIG_DIR` set. To use it in several repositories, run the same command in each one. `--repo` takes an optional path (`vibedefend install --repo ../other-repo`); the default is the current folder. The folder must be inside a git repository.
+VibeDefend is then active in that repository only. In any other folder, none of your agents runs a VibeDefend hook, none lists the CybeDefend MCP server, and no notice appears. The installer looks for a machine-wide setup in your current Claude Code profile only, so other Claude Code profiles are not checked: to clear one, run `vibedefend install --repo` with that profile's `CLAUDE_CONFIG_DIR` set. To use it in several repositories, run the same command in each one. `--repo` takes an optional path (`vibedefend install --repo ../other-repo`); the default is the current folder. The folder must be inside a git repository. `vibedefend install --machine` skips the question and sets VibeDefend up for the whole machine. `vibedefend update` keeps the scope already installed.
 
 The installer asks the same questions as the machine-wide install (region, sign-in, project, agents, hook settings), except the activation question, which has no meaning here. It needs a CybeDefend project: if the folder is not linked yet, it opens the project picker. Nothing is looked up from your git remote in this mode.
 
@@ -162,6 +164,7 @@ The installer asks the same questions as the machine-wide install (region, sign-
 
 ```text
 vibedefend install --repo [path]   Set VibeDefend up for this repository only
+vibedefend install --machine       Set VibeDefend up for the whole machine, without the question
 vibedefend status                  Mode, registered repositories and their worktrees, each agent on or off
 vibedefend uninstall --repo        Remove VibeDefend from this repository only
 vibedefend uninstall               Remove everything, every repository included
