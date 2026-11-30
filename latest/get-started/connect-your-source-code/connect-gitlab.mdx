@@ -55,6 +55,10 @@ After installation, you can associate any authorized repository with a **new pro
 If you just installed the integration, it may take a few moments before your repositories become visible in the "Create Project" flow.
 </Note>
 
+<Note>
+**A repository is linked to one project at a time.** Linking a repository that another project already holds is refused — the API answers `409 Conflict` with `Repository is already linked to another project`. Unlink it from the project that holds it first, which takes the same privileges on that project.
+</Note>
+
 ---
 
 **Related:** [Connect GitHub](/latest/get-started/connect-your-source-code/connect-github) · [Create a Project](/latest/get-started/project-management/create-project) · [Cybe AutoFix](/latest/agent-ai-integration/cybe-autofix-detail)
