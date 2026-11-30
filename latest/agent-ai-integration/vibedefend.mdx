@@ -206,10 +206,16 @@ Every file VibeDefend writes is listed in `.git/info/exclude`, in one block that
 ### What is not available in this mode
 
 - **MCP proxy.** It works on your whole machine, so it is off here. Your other MCP servers are not checked.
-- **Antigravity and Windsurf.** Not supported in this mode yet. Use the machine-wide install for them.
-- **Claude Desktop.** Not available in this mode.
+- **Antigravity, Windsurf and Claude Desktop.** They have no repository-level setup, so they are not available in this mode. Use the machine-wide install for them.
+- **Commands that need the MCP proxy.** `vibedefend sync`, `vibedefend connect`, `vibedefend allow` and `vibedefend deny` are not available in this mode: they need the machine-wide MCP proxy. They stop with a message that points to `vibedefend install --machine`. `vibedefend scan` has nothing to scan, since no MCP server sits behind the proxy. `vibedefend unwrap` still works.
 - **Files your team versions.** VibeDefend never edits a file git tracks. If `opencode.json` is tracked, the OpenCode plugin is still installed but the MCP server is not added. If `.mcp.json` is tracked, the MCP server is off for Copilot, and for Claude Code it is registered for your current Claude Code profile only. The installer and `vibedefend status` name each piece that stays off and why.
 - **Worktrees you have not wired yet**, for the agents listed above.
+
+### Where you see what is off
+
+- **In the installer.** Right after you choose this mode, the installer lists what is not available in it, before any other question, and repeats the list at the end of the install.
+- **With `vibedefend status`.** It shows the same list at any time. If a machine-wide setup is still present, it warns you and points to `vibedefend doctor`.
+- **With `vibedefend doctor`.** If it finds a machine-wide setup while this mode is on, it offers to remove it. Nothing is removed unless you accept.
 
 ### Switching between the two modes
 
