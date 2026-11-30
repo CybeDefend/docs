@@ -124,6 +124,8 @@ After install, drop one tiny file at the root of each repo you want monitored â€
 
 Grab the UUID from the project page on the [EU dashboard](https://eu.cybedefend.com) or the [US dashboard](https://us.cybedefend.com). You can also override it per shell or per project with the `CYBEDEFEND_PROJECT_ID` environment variable.
 
+If VibeDefend is set up for single repositories (see [One repository only](#one-repository-only)), linking a repository does not turn VibeDefend on there by itself: run `vibedefend install --repo` in that repository.
+
 <Note>
 Because `.cybedefend/` is a **directory** here, the deprecated `.cybedefend` exclusion *file* cannot exist beside it â€” a path is either a file or a directory. Declare your SAST exclusions in [`.cybeignore`](/latest/code-scanning/scanning-options/cybedefend-ignore-file) at the repo root, or in `.cybedefend/ignore` next to `config.json`.
 </Note>
@@ -207,8 +209,8 @@ Every file VibeDefend writes is listed in `.git/info/exclude`, in one block that
 
 - **MCP proxy.** It works on your whole machine, so it is off here. Your other MCP servers are not checked.
 - **Antigravity, Windsurf and Claude Desktop.** They have no repository-level setup, so they are not available in this mode. Use the machine-wide install for them.
-- **Commands that need the MCP proxy.** `vibedefend sync` and `vibedefend connect` stop and point to `vibedefend install --machine`. `vibedefend allow` and `vibedefend deny` stop and explain that they would have no effect in this mode, because MCP server verdicts come from the machine-wide proxy.
-- **Commands with nothing to act on.** `vibedefend scan` has nothing to scan, since no MCP server sits behind the proxy. `vibedefend unwrap` still works.
+- **Commands that need the MCP proxy.** `vibedefend sync` and `vibedefend connect` stop and point to `vibedefend install --machine`.
+- **Commands that act on the servers behind the proxy.** `vibedefend scan`, `vibedefend allow` and `vibedefend deny` act only on MCP servers left behind the proxy by an earlier machine-wide setup, and say so. Otherwise there is nothing to scan, and `vibedefend allow` and `vibedefend deny` stop and explain that they would have no effect, because MCP server verdicts come from the machine-wide proxy. `vibedefend unwrap` still works: it takes those servers out of the proxy.
 - **Files your team versions.** VibeDefend never edits a file git tracks. If `opencode.json` is tracked, the OpenCode plugin is still installed but the MCP server is not added. If `.mcp.json` is tracked, the MCP server is off for Copilot, and for Claude Code it is registered for your current Claude Code profile only. The installer and `vibedefend status` name each piece that stays off and why.
 - **Worktrees you have not wired yet**, for the agents listed above.
 
