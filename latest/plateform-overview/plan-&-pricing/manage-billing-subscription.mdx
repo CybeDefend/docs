@@ -56,6 +56,30 @@ for: remove the extra members or projects first.
 If your organization is on an earlier plan, it keeps that plan's seats, projects
 and limits, and its name carries **(previous offer)** on this page.
 
+### Active Developers
+
+The AppSec Platform's **Usage & billing** page has an **Active developers** tab, open to
+administrators and billing managers. It counts the developers who committed to the
+private repositories linked to your AppSec Platform projects over the last 90 days.
+Public repositories, forks, and private repositories not linked to an AppSec project are
+not counted. The same figure appears on your current plan as **Active developers
+(90 days)**.
+
+Automation is left out of the count: dependency and CI bots, `[bot]` accounts, AI coding
+agents, and git identities that name nobody — a commit with no name or address, or an
+address on a domain no mailbox can exist under. Where your organization assigns products
+per member, members who hold VibeDefend without the Platform are taken off the figure,
+and the page then reads the total and how many were deducted.
+
+The tab lists each identity counted: its name, a masked address, the repositories it
+committed to and its last commit. **Exclude** leaves one out — as a **Bot**, as having
+**Left the organization**, or as a **Duplicate** of another entry — and **Restore**
+counts it again. Each exclusion names the member who made it and when.
+
+The count is refreshed on its own; **Recount** asks for a fresh one, at most once every
+ten minutes. The tab names this count as the minimum seats of your plan, and a plan you
+take without a live paid subscription starts its seat slider there.
+
 ### Monthly Usage Limits
 
 Your subscription includes per-seat limits for Cybe AI features:
