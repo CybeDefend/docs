@@ -186,7 +186,7 @@ The activity timeline, a project's guard triggers and a project's diff-scan hist
 | **Agent** | Claude Code, Claude Desktop, Cursor, Codex, Windsurf, Antigravity, Gemini CLI, VS Code — and `unknown` for a session that declared none. |
 | **Event** | A diff scan, a denied action, a warned action, and an MCP call that was refused, accepted while suspicious, passed with a warning, or whose result carried an injection. |
 
-A diff scan carries its branch, the scanners it ran (`sast`, `iac`, `secret`), its findings by severity and who launched it. A guard trigger carries the tool the agent called, the rule that fired, and whether the call was denied or warned. An MCP call event carries the server, the tool, why it was flagged and the agent that made the call.
+A diff scan carries its branch, the scanners it ran (`sast`, `iac`, `secret`), its findings by severity and who launched it. A [package check](#package-check) is a diff scan too, under the scanner **Packages**. A guard trigger carries the tool the agent called, the rule that fired, and whether the call was denied or warned. An MCP call event carries the server, the tool, why it was flagged and the agent that made the call.
 
 ### The languages a security rule targets
 
@@ -249,9 +249,33 @@ When no route reaches the line, the tab says so. That is what the analysis found
 
 Before a package enters your project, VibeDefend checks it. The hook fires when the agent installs or runs a package (`npm install`, `pnpm add`, `pip install`, `npx`, `cargo add` and the other managers it knows) and when it edits a manifest (`package.json`, `requirements.txt`, `Cargo.toml`, …). The packages that would actually enter the project — direct and transitive — are resolved on your machine, CybeDefend checks them, and the call is either allowed or refused. A refusal reaches the agent with a link to the check in your dashboard.
 
-The JavaScript, Python, Rust, Go, PHP, Ruby, .NET and Java ecosystems are covered. If the check cannot run — no project, no network, a manager VibeDefend does not know — the call goes ahead.
+The JavaScript, Python, Rust, Go, PHP, Ruby, .NET and Java ecosystems are covered. If the check cannot run — no project, no network, a manager VibeDefend does not know, the diff-scan unit stopped — the call goes ahead.
 
 After the agent edits `requirements.txt`, `pip install -r requirements.txt` checks the lines the file gained since your last commit, with what they pull in.
+
+Each check counts as one **diff scan** against your [monthly allowance](#usage-and-monthly-limits). The same packages, checked again on the same project by the same member within **10 minutes**, do not count again.
+
+### Thresholds
+
+What the check refuses is set per project, in the **Package check** panel of the project's **Scan diff** tab. Changing a threshold takes the team manager role, or organization creator or administrator.
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Block from** | `high` | A known vulnerability of this severity or above refuses the call; a lower one is reported without refusing. One of `critical`, `high`, `medium`, `low`. |
+| **Brand-new package (days)** | `30` | A **direct** dependency first published less than this many days ago refuses the call. A whole number from 0 to 365; `0` turns it off. |
+| **Recent version, agent told (hours)** | `48` | A version published less than this many hours ago is reported without refusing. A whole number from 0 to 720; `0` turns it off. |
+
+A malicious package refuses the call whatever the thresholds say.
+
+### Allowing a refused package
+
+Open the check — from the link the agent was given, or from the project's **Recent diff scans** — and it lists every package it flagged: the version, whether it is direct or which package pulled it in, and why. Tick **Allow for the project** on the ones you accept, then **Allow selected**. The next check of that package at that version passes, for everyone on the project.
+
+Allowing a package the check called **malicious** takes the team manager role, or organization creator or administrator; nobody else is offered the choice.
+
+What a project allows is listed under **Allowed dependencies** on the same tab, with who allowed each one and when. **Revoke** puts a package back under the check, and it is checked again the next time an agent installs it — its author revokes it, or a team manager, organization creator or administrator. Tightening a threshold does not re-check what a project already allows; revoke it to have it checked again.
+
+The detail of a check is kept **48 hours**. After that the check still says what it decided, but it no longer lists the packages and nothing can be allowed from it.
 
 ### The end-of-turn check
 
@@ -358,7 +382,7 @@ every calendar month, for the whole organization, and the allowances reset on th
 |---|---|---|
 | Rule injections | A hook fetching the security rules for your agent | 1,000 |
 | Guard judgments | An Action Guard deciding on one tool call | 500 |
-| Diff scans | A scan of what a session changed | 100 |
+| Diff scans | A scan of what a session changed, or one package check | 100 |
 
 Without a card on file, usage stops at the free allowance and starts again next
 month. To go further, an organization administrator or a billing manager adds a
