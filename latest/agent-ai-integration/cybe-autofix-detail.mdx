@@ -38,7 +38,7 @@ Cybe AutoFix leverages our proprietary **knowledge graph** to understand the ful
 2. Ensure your project is **linked to GitHub or GitLab**
 3. Verify **Cybe Analysis is enabled** (required for knowledge graph)
 4. Find the **Cybe AutoFix** section
-5. Toggle **Enable Cybe AutoFix**
+5. Turn on **Cybe Auto Fix**
 6. Save your settings
 
 ---
@@ -54,6 +54,82 @@ When Cybe AutoFix is enabled:
 3. Cybe AutoFix analyzes the vulnerability using the knowledge graph
 4. A **pull request is automatically created** in your repository
 
+### Finding Types
+
+Cybe AutoFix fixes **SAST**, **IaC** and **CI/CD** findings. Dependency findings go through [SCA AutoFix](/latest/agent-ai-integration/cybe-autofix-detail#sca-autofix-dependency-upgrades).
+
+AutoFix does not fix **secret** findings: rotate the leaked credential and remove it from your Git history instead. The AutoFix page offers no secret type, and an API request that includes a secret finding is refused whole, without using an AutoFix credit.
+
+---
+
+## SCA AutoFix: Dependency Upgrades
+
+SCA AutoFix upgrades dependencies instead of rewriting code. For a vulnerable **transitive** package, it finds the version of the **direct** dependency that brings in a fixed version, and tells you which upgrade closes the finding.
+
+It reads your dependency tree from the repository linked to the project, so the project must be linked to GitHub or GitLab even when you do not ask for a pull request.
+
+### From the Dashboard
+
+1. Open **Cybe AutoFix**, choose **Dependencies (SCA)**, then select the project and the branch
+2. Select the vulnerabilities to fix
+3. Pick an **Update Level**: **Auto** (tries patch, then minor, then major updates), **Patch**, **Minor** or **Major**
+4. Turn on **Create Pull Request** if you want the upgrade opened as a pull request against the selected branch
+5. Click **Find Fixes**
+
+The job runs in the background: follow it in the **Background tasks** panel. If you stay on the AutoFix page, the results open when the job finishes: for each vulnerability, the recommended fix and its install command, the alternative fixes, and the pull request if you asked for one.
+
+### From the API
+
+| Step | Call |
+| --- | --- |
+| Start a job | [`POST /project/{projectId}/results/sca/autofix`](/latest/api-reference/endpoint/results-&-vulnerabilities/analyze-sca-vulnerabilities-for-autofix-candidates) |
+| Follow its progress | [`GET /project/{projectId}/results/sca/autofix/{jobId}/status`](/latest/api-reference/endpoint/results-&-vulnerabilities/get-sca-autofix-job-status) |
+| Read the results | [`GET /project/{projectId}/results/sca/autofix/{jobId}`](/latest/api-reference/endpoint/results-&-vulnerabilities/get-sca-autofix-job-results) |
+
+Request body:
+
+| Field | Default | Description |
+| --- | --- | --- |
+| `vulnerabilityIds` | (required) | 1 to 100 SCA finding IDs |
+| `updateLevel` | `auto` | Highest upgrade allowed: `patch`, `minor`, `major`, or `auto` (tries patch, then minor, then major) |
+| `singleFix` | `false` | `true` stops at the first valid fix instead of listing every one |
+| `createPr` | `false` | `true` opens a pull request with the upgrades |
+| `targetBranch` | the repository's default branch | Branch the pull request targets |
+
+```bash
+curl -X POST https://api-eu.cybedefend.com/project/$PROJECT_ID/results/sca/autofix \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "vulnerabilityIds": ["550e8400-e29b-41d4-a716-446655440000"],
+    "updateLevel": "auto",
+    "createPr": true
+  }'
+```
+
+Use `https://api-us.cybedefend.com` for a US organization. The call returns a `jobId`. Poll the status call until its `status` is `completed` or `failed`, then read the results: one entry per vulnerability, each with its own `status`:
+
+| `status` | Meaning |
+| --- | --- |
+| `ok` | A fix was found: `recommendedFix` is the most conservative one, `fixCandidates` lists them all |
+| `direct_update` | The vulnerable package is a direct dependency: upgrade it directly |
+| `no_fix` | No upgrade found resolves the finding |
+| `error` | The analysis failed for this vulnerability: `errorMessage` says why |
+
+Each entry also carries the `dependencyPath` that leads to the vulnerable package and an `installCommand` that applies the recommended fix. When you set `createPr`, the result includes the pull request's URL.
+
+<Note>
+An organization runs up to **3 SCA AutoFix jobs** at a time, across all its projects. A further request is refused (`429 Too Many Requests` on the API) until one of them finishes. If you send the same request again (same project, vulnerabilities and options) while its job is still running, you get that job back instead of a second one, so sending a request twice never opens two pull requests.
+</Note>
+
+### What the Pull Request Changes
+
+The pull request edits your dependency manifests only (`package.json`, `pyproject.toml`, `go.mod`, `composer.json` and the like). It does not regenerate your lock files.
+
+<Warning>
+**Refresh the lock file before you merge.** For each edited manifest that has a lock file, the pull request's **Lock Files** section gives the command that updates it (`npm install --package-lock-only`, `poetry lock`, `go mod tidy`, `dotnet restore --force-evaluate` and so on). Run it in the folder of that manifest. Otherwise the lock file does not match the manifest, and your build may keep installing the vulnerable version.
+</Warning>
+
 ---
 
 ## Review & Merge
@@ -61,6 +137,8 @@ When Cybe AutoFix is enabled:
 <Note>
 **Always review Cybe AutoFix pull requests** before merging. While the AI generates high-quality fixes, human validation ensures alignment with business requirements.
 </Note>
+
+Every AutoFix commit, from Cybe AutoFix and SCA AutoFix alike, is authored and committed as `CybeDefend <autofix@cybedefend.com>`. If your repository restricts commit author emails, allow this address.
 
 ### Merge Workflow
 

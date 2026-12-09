@@ -4,7 +4,7 @@ description: "Open Cybe from any page in the CybeDefend dashboard, pick a scope 
 ---
 
 <Note>
-**No setup needed.** Cybe Chat ships enabled on every CybeDefend tenant. Anyone who can sign in to the dashboard can use it — the chat reflects your Permify scope exactly the way the dashboard does. There is no API key to provision, no extra OAuth flow, no client to install.
+**No setup needed.** Cybe Chat ships enabled on every CybeDefend tenant. Anyone who can sign in to the dashboard can use it, and the chat sees exactly what the dashboard shows you. There is no API key to provision, no extra OAuth flow, no client to install.
 </Note>
 
 ---
@@ -36,7 +36,7 @@ Switch the scope picker to **Project** to pick any project your account can read
 Pick this when you want to drive a focused conversation around one repo — "walk me through SAST on `develop`", "list packages with a fix available", "what changed since last week".
 </Tab>
 <Tab title="All accessible projects">
-Switch to **All accessible projects** to ask cross-project questions. Cybe will aggregate over every project your Permify scope grants you. If your tenant has 200 projects and you only have access to 12, Cybe only walks those 12.
+Switch to **All accessible projects** to ask cross-project questions. Cybe will aggregate over every project you can open in the dashboard. If your tenant has 200 projects and you only have access to 12, Cybe only walks those 12.
 
 Pick this when you need posture answers: portfolio risk, outliers, team-level summaries, recurring patterns across repos.
 
@@ -82,7 +82,7 @@ Cybe proposes:
   [ Confirm ]   [ Reject ]
 ```
 
-- **Confirm** runs the tool. Cybe re-checks your Permify scope at execution time. If your access was revoked between the proposal and the confirmation, the card flips to red with a `PERMISSION_DENIED` label and nothing happens.
+- **Confirm** runs the tool. Cybe checks your access again when the tool runs. If your access was revoked between the proposal and the confirmation, the card flips to red with a `PERMISSION_DENIED` label and nothing happens.
 - **Reject** opens a small free-text field for an optional reason. Cybe acknowledges the rejection in the thread and continues the conversation.
 
 Confirmed actions are written to your **CybeDefend audit trail** under your user identity, exactly as if you had clicked the button from the regular vulnerability page. The audit entry distinguishes "manual UI change" from "chat-confirmed AI action", so you can later filter for AI-driven changes.
@@ -161,6 +161,15 @@ Other common banners:
 | `SERVICE_UNAVAILABLE` | The MCP or LLM backend is degraded. | Retry in a few seconds. |
 | `BAD_REQUEST` | Your prompt was malformed or under 5 characters. | Rephrase and resend. |
 
+### Tool-call limits
+
+Cybe gathers the data behind an answer by calling tools. One message can make at most **20 tool calls**, and your account at most **60 tool calls per minute** across all your messages. A call over either limit does not run: its card in the answer shows why, and Cybe answers with the results it already has.
+
+| Message on the tool-call card | What to do |
+|---|---|
+| **Tool call limit reached for this message.** | Ask a narrower question, or split it across several messages. |
+| **Too many tool calls in the last minute. Please try again shortly.** | Wait a minute, then send your message again. |
+
 ---
 
 ## Cybe Chat vs Cybe MCP vs Security Champion
@@ -190,7 +199,7 @@ The chat button is a floating element. If a corporate browser extension or conte
 
 <Accordion title="Cybe says it can't see a project I expect to have access to">
 
-Permify is the source of truth. Open the project page directly in another tab — if you can't reach it manually, you don't have the scope either. Ask the project owner to grant you access; Cybe will see the new project on the next prompt without needing a refresh.
+Cybe sees the projects you can open in the dashboard. Open the project page directly in another tab: if you can't reach it there, Cybe can't either. Ask the project owner to grant you access; Cybe will see the new project on the next prompt without needing a refresh.
 
 </Accordion>
 
