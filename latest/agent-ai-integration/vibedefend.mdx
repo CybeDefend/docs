@@ -17,7 +17,9 @@ npx -y @cybedefend/vibedefend@latest install
 
 Works on **macOS, Linux and Windows** — PowerShell, cmd, bash, zsh, fish, Git Bash, pick any. Requires **Node 18.17 or later**, which most users already have because Claude Code / Cursor / Codex ship a bundled Node.
 
-The installer is fully interactive: pick a region, pick which agents to wire (they're auto-detected), confirm. That's it.
+The installer is fully interactive: pick where to set VibeDefend up, pick a region, pick which agents to wire (they're auto-detected), confirm. That's it.
+
+Run from a git repository, `vibedefend install` first asks **Where should VibeDefend be set up?** with two answers: **Every repository on this machine** (preselected on a first install; on a later run, the scope already installed is preselected) or **This repository only**. Outside a git repository it sets VibeDefend up for the whole machine without asking. See [One repository only](#one-repository-only).
 
 Prefer a global install?
 
@@ -88,7 +90,7 @@ VibeDefend auto-detects and wires whichever of these you have installed. Uncheck
 
 ## The install flow, step by step
 
-`vibedefend install` walks you through four prompts and then signs you in.
+`vibedefend install` walks you through four prompts and then signs you in. When you run it from a git repository, it first asks where to set VibeDefend up (every repository on this machine, or this repository only), before those four prompts; outside a git repository it sets VibeDefend up for the whole machine without asking.
 
 <Steps>
   <Step title="Pick a region">
@@ -122,6 +124,8 @@ After install, drop one tiny file at the root of each repo you want monitored �
 
 Grab the UUID from the project page on the [EU dashboard](https://eu.cybedefend.com) or the [US dashboard](https://us.cybedefend.com). You can also override it per shell or per project with the `CYBEDEFEND_PROJECT_ID` environment variable.
 
+If VibeDefend is set up for single repositories (see [One repository only](#one-repository-only)), linking a repository does not turn VibeDefend on there by itself: run `vibedefend install --repo` in that repository.
+
 <Note>
 Because `.cybedefend/` is a **directory** here, the deprecated `.cybedefend` exclusion *file* cannot exist beside it — a path is either a file or a directory. Declare your SAST exclusions in [`.cybeignore`](/latest/code-scanning/scanning-options/cybedefend-ignore-file) at the repo root, or in `.cybedefend/ignore` next to `config.json`.
 </Note>
@@ -142,6 +146,88 @@ vibedefend --help             Full help
 ```
 
 `vibedefend doctor` takes `--check` for a dry-run (report only, change nothing) and `--yes` to apply every fix without the confirmation prompt. `vibedefend login` takes `--force` to re-authenticate even when credentials are already stored. `vibedefend uninstall` asks you to confirm first (`--yes` skips the question); it also signs you out of VibeDefend and deletes the `~/.cybedefend/` folder, keeping your own `regions.json`.
+
+---
+
+## One repository only
+
+If you want VibeDefend in one repository and nowhere else, run the installer in that repository and choose **This repository only** at the **Where should VibeDefend be set up?** question, or skip the question with `--repo`:
+
+```bash
+cd path/to/your-repo
+vibedefend install --repo
+```
+
+VibeDefend is then active in that repository only. In any other folder, none of your agents runs a VibeDefend hook, none lists the CybeDefend MCP server, and no notice appears. The installer looks for a machine-wide setup in your current Claude Code profile only, so other Claude Code profiles are not checked: to clear one, run `vibedefend install --repo` with that profile's `CLAUDE_CONFIG_DIR` set. To use it in several repositories, run the same command in each one. `--repo` takes an optional path (`vibedefend install --repo ../other-repo`); the default is the current folder. The folder must be inside a git repository. `vibedefend install --machine` skips the question and sets VibeDefend up for the whole machine. `vibedefend update` keeps the scope already installed.
+
+The installer asks the same questions as the machine-wide install (region, sign-in, project, agents, hook settings), except the activation question, which has no meaning here. It needs a CybeDefend project: if the folder is not linked yet, it opens the project picker. Nothing is looked up from your git remote in this mode.
+
+### Commands
+
+```text
+vibedefend install --repo [path]   Set VibeDefend up for this repository only
+vibedefend install --machine       Set VibeDefend up for the whole machine, without the question
+vibedefend status                  Mode, registered repositories and their worktrees, each agent on or off
+vibedefend uninstall --repo        Remove VibeDefend from this repository only
+vibedefend uninstall               Remove everything, every repository included
+vibedefend update                  Upgrade the CLI, then refresh every repository set up
+vibedefend doctor                  Check each repository: files present, still untracked, folder still there
+```
+
+VibeDefend keeps a list of the repositories it set up in `~/.cybedefend/`. `status`, `update`, `doctor` and `uninstall` read it. A worktree you deleted is dropped from the list and reported, never recreated.
+
+### Worktrees
+
+An agent only reads the folder that is open, so a worktree needs its own setup for most agents:
+
+- **Claude Code**: the hooks need nothing per worktree. They are written once, in the main checkout, and apply to every worktree of the repository. For the MCP server, run `vibedefend install --repo` in each worktree you use too.
+- **Cursor, Codex, VS Code Copilot, OpenCode**: run `vibedefend install --repo` inside each worktree you use. In a worktree of a repository already set up, it asks nothing: it wires that worktree with the same agents as the repository.
+
+`vibedefend status` lists every worktree of each repository and tells you which ones are not wired yet.
+
+### What is written, per agent
+
+Every path is relative to the repository (or worktree) root.
+
+| Agent | Files written | What to do after the install |
+|---|---|---|
+| Claude Code | `.claude/settings.local.json` (hooks), `.mcp.json` (the `cybedefend` server) | Accept the workspace trust dialog. Approve the `cybedefend` server at the first session if Claude Code asks. |
+| Codex | `.codex/hooks.json`, `.codex/config.toml` | Trust the folder when Codex asks, approve the hooks in `/hooks`, then run `codex mcp login <name>` from the repository (the installer prints the exact command). |
+| Cursor | `.cursor/hooks.json`, `.cursor/mcp.json` | Trust the workspace in Cursor. The `agent` CLI asks you to approve the MCP server. |
+| VS Code Copilot | `.github/hooks/cybedefend.json`, `.mcp.json` | Trust the workspace (Workspace Trust). Hooks are blocked in Restricted Mode. |
+| OpenCode | `.opencode/plugins/cybedefend-vibedefend.js`, `opencode.json` or `opencode.jsonc` (the `cybedefend` entry) | On OpenCode V2, run `opencode service restart`. Sign in with `opencode mcp auth cybedefend` from the repository. |
+
+Claude Code and VS Code Copilot share the same `.mcp.json`, so the CybeDefend server also shows in Copilot when you only selected Claude Code. Cursor and VS Code Copilot also read `.claude/settings.local.json`: if VibeDefend runs twice there, turn off the third-party hooks setting of that agent. The installer prints these notes when they apply.
+
+If a file already exists and your team does not version it, VibeDefend adds its entries next to yours. At the end of the install, the installer prints what is on, what is off and what is left for you to do.
+
+### Kept out of git
+
+Every file VibeDefend writes is listed in `.git/info/exclude`, in one block that every worktree of the repository shares, so `git status` stays clean. Your `.gitignore` is never edited. `vibedefend uninstall --repo` removes the block.
+
+### What is not available in this mode
+
+- **MCP proxy.** It works on your whole machine, so it is off here. Your other MCP servers are not checked.
+- **Antigravity, Windsurf and Claude Desktop.** They have no repository-level setup, so they are not available in this mode. Use the machine-wide install for them.
+- **Commands that need the MCP proxy.** `vibedefend sync` and `vibedefend connect` stop and point to `vibedefend install --machine`.
+- **Commands that act on the servers behind the proxy.** `vibedefend scan`, `vibedefend allow` and `vibedefend deny` act only on MCP servers left behind the proxy by an earlier machine-wide setup, and say so. Otherwise there is nothing to scan, and `vibedefend allow` and `vibedefend deny` stop and explain that they would have no effect, because MCP server verdicts come from the machine-wide proxy. `vibedefend unwrap` still works: it takes those servers out of the proxy.
+- **Files your team versions.** VibeDefend never edits a file git tracks. If `opencode.json` is tracked, the OpenCode plugin is still installed but the MCP server is not added. If `.mcp.json` is tracked, the MCP server is off for Copilot, and for Claude Code it is registered for your current Claude Code profile only. The installer and `vibedefend status` name each piece that stays off and why.
+- **Worktrees you have not wired yet**, for the agents listed above.
+
+### Where you see what is off
+
+- **In the installer.** Right after you choose this mode, the installer lists what is not available in it, before any other question, and repeats the list at the end of the install.
+- **With `vibedefend status`.** It shows the same list at any time. If a machine-wide setup is still present, it warns you and points to `vibedefend doctor`.
+- **With `vibedefend doctor`.** If it finds a machine-wide setup while this mode is on, it offers to remove it. Nothing is removed unless you accept.
+
+### Switching between the two modes
+
+- **Machine-wide to one repository.** If VibeDefend is already set up machine-wide, `vibedefend install --repo`, or **This repository only** at the question, lists it and asks whether to remove it. Answer yes to continue; answer no and nothing is written. Your sign-in is kept.
+- **One repository to machine-wide.** Run `vibedefend install --machine`, or choose **Every repository on this machine** at the question: the installer then asks whether to remove the repository setups. Answer yes to continue; answer no and nothing is changed.
+
+### Uninstall
+
+`vibedefend uninstall --repo` lists the folders (working trees) it set up and asks you to confirm before removing the files it wrote there, the exclude block and the repository's entry in the list. `--yes` skips the question. `vibedefend uninstall` removes everything, every repository included. Each agent's own sign-in (OpenCode, Codex) stays where that agent keeps it.
 
 ---
 
