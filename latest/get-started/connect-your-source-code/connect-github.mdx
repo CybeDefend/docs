@@ -24,6 +24,8 @@ To begin performing **static code scans** on your GitHub repositories with CybeD
 You must have <strong>Administrator or Manager privileges</strong> in CybeDefend to add integrations.
 </Note>
 
+GitHub opens in a new tab. Finish there within **10 minutes**, without switching CybeDefend account or organization. An installation started on GitHub directly, from a saved or shared installation link, or finished too late, is refused: you see *"This GitHub installation was not started from the dashboard. Restart it from the dashboard's integration settings."* or *"Failed to complete GitHub integration"*. Start again from step 1.
+
 ---
 
 ## 2. Install & Authorize CybeDefend on GitHub
@@ -40,6 +42,17 @@ When GitHub prompts you to install the **CybeDefend GitHub App**:
 <Tip>
 If you have organizational policies restricting third-party app installations, contact your GitHub Org Admin to approve CybeDefend’s GitHub App.
 </Tip>
+
+<Note>
+To connect an installation of the CybeDefend GitHub App to your organization, the GitHub account you authorize with must administer it on GitHub:
+
+| The App is installed on | Who can connect it |
+|---|---|
+| A personal account | That account |
+| A GitHub organization | An owner of the organization, or an administrator of every repository the installation covers |
+
+Anyone else gets *"Failed to complete GitHub integration"*: ask an owner of the GitHub organization to connect it.
+</Note>
 
 ---
 
