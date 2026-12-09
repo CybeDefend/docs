@@ -3,13 +3,15 @@ title: "Manage Billing & Subscription"
 description: "Configure your subscription, manage seats, add credits, and update billing information."
 ---
 
-The **Billing & Subscription** page allows you to manage your CybeDefend plan, adjust the number of seats, purchase add-on credit packs, and maintain accurate billing information for invoicing.
+Each product has its own **Usage & billing** page: one for the AppSec Platform, one for VibeDefend. On the AppSec Platform's page you choose a plan, change seats and projects, add Cybe credits and follow the current period's usage. The **Billing account** page holds what both products share: which products are active, your billing details, your payment method and your invoices. Open both from **Settings** in the sidebar. If they are not offered to you, ask an organization administrator.
+
+This page covers the AppSec Platform. VibeDefend is billed by usage: see [Usage and monthly limits](/latest/agent-ai-integration/vibedefend#usage-and-monthly-limits).
 
 ---
 
-## Subscription Details
+## Current Plan
 
-Monitor and adjust your current subscription plan to match your organization's needs.
+Monitor your current plan and its usage at the top of the AppSec Platform's **Usage & billing** page.
 
 <Frame>
   <img src="/images/billing/subscription-details.png" alt="Subscription Details" style={{ borderRadius: '0.5rem' }} />
@@ -17,33 +19,75 @@ Monitor and adjust your current subscription plan to match your organization's n
 
 ### Key Information
 
-- **Plan Type**: View your current subscription plan (Trial, Pro, Enterprise, etc.)
-- **Seats**: Number of active users in your organization
-- **Trial Period**: If applicable, see when your trial ends
-- **Billing Cycle**: View current period end and next reset date
+- **Plan and status**: your plan (Pro, Team, Enterprise) and its status, such as **Active**, **Trial** or **Payment overdue**
+- **Billing cycle**: **Monthly** or **Yearly**, and the date usage resets
+- **Seats** and **Projects**: how many are in use, out of what your plan allows
+- **Cybe credits**: the credits used this period, out of your organization's monthly credits
+- **Trial**: during the trial, **Trial scans** and **Trial Cybe requests** take the place of Cybe credits
 
-### Monthly Usage Limits
+Under **Details**, the **Cybe per member**, **Active developers** and **History** tabs give the detail.
 
-Your subscription includes per-seat limits for Cybe AI features:
+---
 
-- **Cybe Security Champion** — AI-powered vulnerability prioritization (per seat)
-- **Cybe AutoFix** — Automated vulnerability remediation suggestions (per seat)
-- **Cybe Analysis** — Deep code analysis and insights (per seat)
-- **Project Limit** — Unlimited projects across your organization
+## Plans
+
+| Plan | Seats included | Seats maximum | Projects included | Projects maximum |
+|------|----------------|---------------|-------------------|------------------|
+| Pro | 1 | 5 | 10 | 100 |
+| Team | 5 | 25 | 30 | 250 |
+| Enterprise | 25 | On quote | Unlimited | Unlimited |
+
+**Pro** does not include policies, reports, SBOM, AI-BOM, the EU AI Act report, or Jira and Linear tickets. **Reports by Scanner Type** are part of **Enterprise** only.
+
+Choose a plan, or change your seats and projects, with **Change plan, seats or projects** (during the trial, the plan choice is open on the page). You add seats one at a time and projects in packs of ten, and the page picks the plan that holds them: **Pro** up to 5 seats and 100 projects, **Team** up to 25 seats and 250 projects. Above that, **Enterprise** is set up with our team: click **Contact the team**. A paid plan only moves up; to move to a smaller plan, contact us.
+
+If your organization is on a plan not listed above, it keeps that plan's seats, projects and features, and the page shows **(previous offer)** after its name.
+
+### Seats and Invitations
+
+Your plan's seats are the seats it includes plus the extra seats you add. Every member and every pending invitation that gives the AppSec Platform takes a seat, and an invitation is refused once all seats are taken: add seats, or invite the person with VibeDefend only. Where your organization gives products per member, members and invitations with VibeDefend alone take no AppSec Platform seat. See [Per-member product access](/latest/get-started/account-setup/managing-access-org-teams#per-member-product-access).
+
+You cannot set fewer seats than your members and pending invitations, or fewer projects than your organization has: remove members or projects first.
+
+### Projects
+
+A project counts against your plan's projects once the AppSec Platform scans it for the first time. When all are taken, creating an AppSec Platform project, or the first scan of a project not counted yet, is refused: add a pack of ten projects, or move to a higher plan.
+
+### Active Developers
+
+Under **Details**, the **Active developers** tab counts the people who committed, in the last 90 days, to the private repositories linked to your AppSec Platform projects. Public repositories and forks are not counted, and known bots and AI coding agents are left out. During the trial, **Current plan** also shows the figure as **Active developers (90 days)**.
+
+When you choose a plan during the trial, or after your plan ended, the seat count starts at this number. Where your organization gives products per member, members who hold VibeDefend without the AppSec Platform are taken off it.
+
+The tab lists each developer counted: name, masked address, repositories and last commit. **Exclude** leaves one out, as a **Bot**, as having **Left the organization**, or as a **Duplicate**; **Restore** counts it again. Each exclusion shows who made it and when. The count refreshes on its own; **Recount** asks for a new one, at most once every 10 minutes.
+
+---
+
+## Cybe Credits
+
+Cybe Security Champion, Cybe AutoFix and Cybe Analysis spend **Cybe credits** from one monthly pool for the whole organization.
+
+- On **Pro**, **Team** and **Enterprise**, the pool holds **300 credits per member who holds the AppSec Platform**, up to your plan's seats. A seat you pay for but no member holds adds nothing.
+- **Extra Cybe** packs add to the pool (see [Manage Add-ons](#manage-add-ons)).
+- On these plans, each member can spend up to 300 credits a period on Cybe Security Champion and Cybe AutoFix. In the **Cybe per member** tab, **Edit** gives a member a **Custom limit** or **Unlimited**.
+- A **Deep analysis budget**, when you set one, caps the credits automated deep analysis can spend each period, so the rest stays available for chat and AutoFix.
+- Unused credits expire when the period resets.
 
 <Tip>
-Click **Edit** to adjust the number of seats in your organization. Your subscription will be prorated automatically.
+A change that costs more (a higher plan, more seats or projects, more Extra Cybe packs) is invoiced for the rest of the current period when you confirm it, and applies once that invoice is paid. If the payment needs your confirmation or your card is refused, you are sent to the invoice's payment page, and nothing changes until it is paid. The full price then appears on your next invoice.
+
+Lowering is never credited. Fewer seats or projects take effect at once and are billed from the next period; until then you can add them back at no charge. Only one billing change runs at a time: if another change of your organization is still going through, yours is refused, and you can try again in a moment.
 </Tip>
 
-<Note>
-Usage limits are **per seat**, but credits are pooled at the organization level. If one developer exceeds their allocation while another uses less, the organization's total remains balanced.
-</Note>
+### Promotion Codes
+
+If you have a promotion code, enter it on the Stripe Checkout page that opens when you start a paid plan. The field is shown for **monthly** billing only: a code does not apply to yearly billing, to a change of a plan you already pay for, or to Extra Cybe packs.
 
 ---
 
 ## Billing Information
 
-Maintain accurate billing details to ensure proper invoicing and VAT compliance.
+The **Billing details** on the **Billing account** page are printed on every invoice of both products. A paid plan cannot start until the required fields are filled in.
 
 <Frame>
   <img src="/images/billing/billing-information.png" alt="Billing Information" style={{ borderRadius: '0.5rem' }} />
@@ -51,9 +95,10 @@ Maintain accurate billing details to ensure proper invoicing and VAT compliance.
 
 ### General Information
 
-- **Customer Type**: Individual or Company
-- **First Name & Last Name**: Primary billing contact
-- **Country**: Required for tax and VAT calculations
+- **Customer Type**: Company or Individual
+- **Company Name** (company) or **First Name & Last Name** (individual)
+- **VAT Number**: optional, for a company
+- **Country**: required for tax and VAT calculations, and it decides the currency you are billed in
 
 ### Billing Address
 
@@ -65,58 +110,42 @@ Maintain accurate billing details to ensure proper invoicing and VAT compliance.
 Ensure your billing information is accurate and up-to-date. This information appears on all invoices and is used for VAT/tax calculations.
 </Warning>
 
+### Billing Currency
+
+Your billing country sets the currency: **USD** for the United States, Canada, Mexico, the United Kingdom, Australia, New Zealand, Singapore, Hong Kong and Japan, **EUR** for every other country. With no country set, prices follow the region your organization is hosted in: USD in the US region, EUR in the EU region.
+
+If the checkout asks for your billing details, the country you enter there sets the currency of the price shown and of the checkout itself.
+
 <Tip>
-Click **Edit** in the top-right corner to update your billing information at any time.
+Click **Edit** on **Billing details** to update your billing information at any time.
 </Tip>
 
 ---
 
 ## Manage Add-ons
 
-Purchase additional credit packs to extend your Cybe AI capabilities beyond your base subscription limits.
+On a paid plan, the **Add-ons** section of the AppSec Platform's **Usage & billing** page offers **Extra Cybe**: packs of 100 Cybe credits added to your organization's monthly pool. Extra Cybe is billed on the same cycle as your plan, and is not available during the trial. On a plan marked **(previous offer)**, the section also holds the add-ons that plan was sold with.
 
 <Frame>
   <img src="/images/billing/manage-addons.png" alt="Manage Add-ons" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
-### Available Add-on Packs
-
-CybeDefend offers three types of credit packs:
-
-1. **Cybe Security Champion Pack**  
-   Extra Cybe Security Champion conversations  
-   Pack size: 25 total for organization
-
-2. **Cybe AutoFix Pack**  
-   Extra Cybe AutoFix operations  
-   Pack size: 25 total for organization
-
-3. **Cybe Analysis Pack**  
-   Extra Cybe Analysis operations  
-   Pack size: 25 total for organization
-
 ### How to Purchase Add-ons
 
-1. Click **Add** on the desired credit pack
-2. Select the number of packs you need
-3. Choose your billing cycle (Monthly or Yearly)
-4. Review pricing and confirm
+1. Set the number of packs you need
+2. Click **Add**, or **Update** if you already hold packs
+3. Review the price and confirm
 
 <Frame>
   <img src="/images/billing/addon-modal.png" alt="Add-on Purchase Modal" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
-### Add-on Pricing
-
-Add-ons are available with flexible billing options:
-
-- **Monthly billing**: Pay per month for ongoing credit access
-- **Yearly billing**: Save with annual pre-payment (typically includes discount)
+**Remove** ends your packs at the end of the current period; until then, **Keep this add-on** cancels the removal.
 
 <Info>
 All add-on credits are pooled at the **organization level**. Any team member can use credits from any pack, regardless of who initiated the purchase.
 </Info>
 
 <Note>
-Add-ons are prorated based on when you purchase them during your billing cycle. Unused credits from monthly packs expire at the end of each billing period.
+Packs you add are prorated for the rest of your billing period: the prorated amount is invoiced when you confirm, and the credits are added once that invoice is paid. Fewer packs are not credited: you keep the packs paid until the end of the period, and the lower number is billed from the next one. Unused credits expire at the end of each billing period.
 </Note>

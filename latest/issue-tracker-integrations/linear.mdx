@@ -1,0 +1,172 @@
+---
+title: "Linear"
+description: "Connect a Linear workspace to file CybeDefend findings as Linear tickets, follow their status, and close them when the findings are handled."
+---
+
+The Linear integration turns CybeDefend findings into Linear tickets: for the occurrences you pick, or automatically after every scan. Each ticket's status, priority and assignee are shown next to its findings in CybeDefend, and a ticket CybeDefend created is closed once every finding attached to it is handled.
+
+---
+
+## Prerequisites
+
+<Steps>
+  <Step title="A Linear account that can authorize apps in the workspace">
+    You authorize the CybeDefend app for the Linear workspace tickets are filed in. It asks Linear for the `read` and `write` scopes.
+  </Step>
+  <Step title="A plan that includes ticket creation">
+    Creating and linking Linear tickets is part of the **Team** and **Enterprise** plans, and of the trial. It is not part of **Pro**.
+  </Step>
+</Steps>
+
+---
+
+## 1. Connect your workspace
+
+<Steps>
+  <Step title="Open organization integrations">
+    Go to **Organization Settings → Integrations** and select **Linear**, under **Issue Tracking**.
+  </Step>
+  <Step title="Authorize the app">
+    Click **Connect to Linear** and approve access in Linear. Finish within **10 minutes**, as the same CybeDefend user who clicked the button. If the connection fails, start again from CybeDefend rather than reloading the Linear page.
+  </Step>
+  <Step title="Choose a team in each project">
+    The connection covers the whole organization. Each CybeDefend project then chooses its own Linear team: see below.
+  </Step>
+</Steps>
+
+If **Connect to Linear** is not offered to you, ask an organization administrator.
+
+A Linear workspace can be connected to one CybeDefend organization only.
+
+If the app is revoked or uninstalled on the Linear side, the integration shows **Reconnection required**. Your project settings and ticket links are kept: **Reconnect Linear** restores ticket creation and updates.
+
+<Note>
+When you reconnect, authorize the same workspace. Authorizing a different one replaces the current workspace: its project settings and the links between findings and its tickets are deleted. Tickets already in Linear are not touched.
+</Note>
+
+---
+
+## 2. Point a project at a Linear team
+
+Open the project's **Settings**, then the **Issues** tab, and find **Linear Tickets**.
+
+| Setting | What it does |
+| --- | --- |
+| **Target Linear team** | The team tickets are created in. Tickets are filed after scans only once a team is set. Choose **No team (stop creating Linear tickets)** to remove the project's Linear settings. |
+| **Linear project (optional)** | A Linear project the tickets are added to. |
+| **Labels for Linear tickets** | Up to **20** labels added to every ticket. |
+| **Allowed branches for Linear tickets** | Up to **50** branches. Findings detected on any other branch never get a ticket, whether you file it or it is filed after a scan. Leave it empty to allow every branch. |
+| **Auto-create tickets after scans** | Files tickets after every scan. Off by default. |
+
+The settings after the team appear once a team is chosen.
+
+A ticket starts in the team's default status. When that default is Triage, it starts in the team's first backlog status (or first unstarted one) instead: CybeDefend never files into Triage.
+
+---
+
+## 3. Create tickets for findings
+
+### From the vulnerability lists
+
+Each row of the vulnerability lists, and each vulnerability's own page, has a ticket button that opens **Ticket tracking**. When Jira is also set up for the project, choose **Linear** under **Ticket tool**.
+
+Click **Create Linear ticket**. The form offers the **Team**, **Project**, **Labels**, **Assignee** and **Priority**. Team, project and labels start from the project's Linear settings (choose a team if the project has none), and the priority from the most severe occurrence. Your choices apply to this ticket only.
+
+One ticket covers the occurrences of that row that have no Linear ticket yet; the form shows how many.
+
+### After every scan
+
+With **Auto-create tickets after scans** on, the SAST, SCA, IaC and Secret findings of each scan that are still **To Verify** are filed. They are grouped by the project's **Issue Grouping Mode**:
+
+| Issue Grouping Mode | One ticket per |
+| --- | --- |
+| **One issue per vulnerability type** (default) | rule or CVE, with all its occurrences |
+| **One issue per vulnerability detection** | individual detection |
+| **One issue per affected file** | file |
+
+### What the ticket holds
+
+- A title starting with `[CybeDefend]`.
+- For a single finding: its severity, CVSS score, location, CWE and OWASP Top 10 tags, and for a dependency the package and fixed version. For a group: up to **50** occurrences, then how many more there are.
+- An **Open in CybeDefend** link to the matching view, also added to the ticket as an attachment.
+- A priority taken from the severity, unless you chose another one:
+
+| Severity | Linear priority |
+| --- | --- |
+| Critical | Urgent |
+| High | High |
+| Medium | Medium |
+| Low | Low |
+| Any other | No priority |
+
+<Note>
+Ticket text is built from the finding's details, never from your source code. See [Never Stores Your Code](/latest/plateform-overview/security-privacy/never-stores-your-code).
+</Note>
+
+Occurrences already linked to an open Linear ticket, and a group that already has one, are skipped rather than filed twice. If nothing was left to file, the dialog says that no Linear ticket was created. A ticket that is closed or deleted in Linear does not block a fresh one.
+
+---
+
+## 4. Link findings to a ticket that already exists
+
+In **Ticket tracking**, click **Link to an existing ticket**, enter the **Linear identifier or link** (`ENG-123`, or the ticket's `https://linear.app/…` address), then click **Link ticket**. The ticket must belong to the connected workspace. You can link up to **500** occurrences at a time.
+
+CybeDefend adds a link to its findings on the ticket as an attachment. It never changes the ticket's description, fields or status: it only comments on it as findings are handled (see below).
+
+---
+
+## 5. Status synchronization
+
+**Ticket tracking** lists each Linear ticket linked to the occurrences, with its identifier, status, team, priority and assignee. They follow the changes made in Linear, including a move to another team, which gives the ticket a different identifier. A ticket deleted in Linear shows as deleted.
+
+A finding is handled once it is **Resolved** (by you, or by a later scan that does not find it again) or **Ignored**. CybeDefend then updates the ticket it is linked to:
+
+| The ticket | What happens |
+| --- | --- |
+| Created by CybeDefend, every finding on it handled | Closed, in a completed status if at least one finding was resolved, in a canceled status otherwise, with a comment counting the findings fixed and ignored |
+| Created by CybeDefend, some findings still open | A comment saying which findings were just handled and how many of the ticket's findings are handled |
+| Linked by you | A comment only: CybeDefend never closes a ticket a person created |
+
+Comments carry counts and, for an ignored finding, the reason you gave. They never carry a file location or code.
+
+CybeDefend never reopens a closed ticket. A finding set back to **To Verify** or **Confirmed** keeps its ticket from closing on its account, and a ticket someone reopened in Linear is not closed again for findings already handled.
+
+---
+
+## 6. Disconnecting Linear
+
+In **Organization Settings → Integrations → Linear**, click **Disconnect** and confirm. This deletes every project's Linear settings and every link between findings and Linear tickets, and stops ticket creation. The tickets stay in Linear, unlinked from CybeDefend.
+
+Connecting the same workspace again starts from an empty configuration.
+
+---
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="“This Linear workspace is already connected to another organization”">
+    A workspace can be connected to one organization only. Disconnect it from the other organization first, or connect a different workspace.
+  </Accordion>
+  <Accordion title="“Linear is not connected to this organization”">
+    No workspace is connected. Connect one from **Organization Settings → Integrations → Linear**.
+  </Accordion>
+  <Accordion title="“The connection with Linear has expired or was removed”">
+    The app was revoked or uninstalled on the Linear side. Click **Reconnect Linear**: your project settings and ticket links are still there.
+  </Accordion>
+  <Accordion title="“No Linear team is set for this project”">
+    The project has no Linear team yet. Choose one in the project's **Settings → Issues → Target Linear team**.
+  </Accordion>
+  <Accordion title="“This Linear team no longer exists or is not accessible”">
+    The team was archived or deleted, or the workspace lost access to it. Choose another team in the project's Linear settings.
+  </Accordion>
+  <Accordion title="“This Linear ticket could not be found”">
+    Check the identifier or the link. The ticket must belong to the connected workspace.
+  </Accordion>
+  <Accordion title="No ticket is created after a scan">
+    Check that **Auto-create tickets after scans** is on, that the project has a target team, that the scan's branch is in the allowed branches (or that the list is empty), and that your plan includes ticket creation. Only SAST, SCA, IaC and Secret findings still **To Verify** are filed after a scan, and findings already linked to an open Linear ticket are skipped. File the others from **Ticket tracking**.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+**Related:** [Jira Cloud](/latest/issue-tracker-integrations/jira) · [Project Vulnerability List](/latest/managing-vulnerabilities/project-vulnerability-list) · [Updating Vulnerabilities](/latest/managing-vulnerabilities/updating-vulnerabilities)
