@@ -1,78 +1,54 @@
 ---
 title: "Cybe MCP, connect every AI agent"
-description: "Step-by-step setup for Claude Code, Claude Desktop, Cursor, VS Code Copilot Chat, Windsurf, Google Antigravity, OpenCode, Continue, Cline, Zed and any MCP-compatible client. Browser-only OAuth, two regional URLs, 18 typed tools."
+description: "Step-by-step setup for Claude Code, Claude, Cursor, VS Code Copilot Chat, Windsurf, Codex, Google Antigravity, OpenCode, Continue, Cline, Zed and any MCP-compatible client. Browser sign-in with a consent step, two regional URLs, 38 typed tools."
 ---
 
 <Note>
-**Browser sign-in, no API key.** Cybe MCP uses OAuth 2.1 with Dynamic Client Registration (RFC 7591). When you add the URL to your AI assistant, the assistant opens your browser, you sign in to CybeDefend exactly the way you sign in to the dashboard, and the agent receives a Bearer JWT scoped to your account. No PAT to manage. No local proxy. No `.env` to rotate.
+**Browser sign-in, no API key.** Cybe MCP uses OAuth 2.1 with Dynamic Client Registration (RFC 7591). When you add the URL to your AI assistant, it opens your browser, you approve the connection on a CybeDefend page, then you sign in the way you sign in to the dashboard. From then on the agent acts as you: it sees the organizations, projects and findings you see in the dashboard, and nothing more. There is no API key to create or rotate.
 </Note>
 
 <Tip>
-**Want this done in one command?** [VibeDefend](/latest/agent-ai-integration/vibedefend) registers this MCP server for Claude Code, Cursor, Codex, Windsurf, VS Code Copilot, Google Antigravity and OpenCode, and wires the hook layer (rules before each edit, action guards, session-end gap analysis), in a single `npx` install. This page is the manual setup, and the reference for the tools VibeDefend connects on your behalf.
+**Want this done in one command?** [VibeDefend](/latest/agent-ai-integration/vibedefend) registers this MCP server for Claude Code, Cursor, Codex, Windsurf, VS Code Copilot, Google Antigravity and OpenCode, and wires the hook layer (rules before each edit, Action Guards, session-end gap analysis), in a single `npx` install. This page is the manual setup, and the reference for the tools VibeDefend connects on your behalf.
 </Tip>
 
 ---
 
 ## The two endpoints
 
-Pick the URL that matches the region your CybeDefend tenant lives in:
+| Region | MCP URL | Dashboard | Backed by |
+|---|---|---|---|
+| EU | `https://mcp-eu.cybedefend.com/mcp` | `eu.cybedefend.com` | EU tenant (Scaleway, Paris). GDPR / NIS2 / DORA-aligned. |
+| US | `https://mcp-us.cybedefend.com/mcp` | `us.cybedefend.com` | US region (Google Cloud). Controls aligned with SOC 2, Type II audit in progress. |
 
-| Region | URL | Backed by |
-|---|---|---|
-| EU | `https://mcp-eu.cybedefend.com/mcp` | EU tenant (Scaleway, Paris). GDPR / NIS2 / DORA-aligned. |
-| US | `https://mcp-us.cybedefend.com/mcp` | US region (Google Cloud). Controls aligned with SOC 2, Type II audit in progress. |
-
-You can only sign in to the region that hosts your account. If you're not sure which one you signed up on, look at the URL of the dashboard you log into (`eu.cybedefend.com` vs `us.cybedefend.com`) and pick the matching MCP host.
+Your account lives in one region: use the MCP URL of the region whose dashboard you sign in to.
 
 ---
 
 ## Setup per AI assistant
 
-Most modern MCP clients accept the URL directly and walk you through the OAuth handshake. The snippets below show the canonical config file for each client; substitute the EU URL with the US one if your tenant is in the US region.
+Most MCP clients take the URL and run the sign-in themselves. The snippets below use the EU URL: replace it with the US one if your account is in the US region. Every sign-in starts on a CybeDefend consent page, described in [Approving the connection](#approving-the-connection).
 
 ### Claude Code
 
-The CLI client supports `claude mcp add` for one-shot configuration:
-
 ```bash
 # EU region
-claude mcp add --transport http cybedefend https://mcp-eu.cybedefend.com/mcp
+claude mcp add --scope user --transport http cybedefend https://mcp-eu.cybedefend.com/mcp
 
 # US region
-claude mcp add --transport http cybedefend https://mcp-us.cybedefend.com/mcp
+claude mcp add --scope user --transport http cybedefend https://mcp-us.cybedefend.com/mcp
 ```
 
-The first time the agent calls a Cybe tool, Claude Code opens a browser tab on `mcp-eu.cybedefend.com/oauth/authorize`, you sign in (or it auto-completes if your dashboard session is already alive), and the token is cached locally by the client. After that, the agent calls Cybe tools transparently in every session.
+`--scope user` makes the server available in every directory. Without it, Claude Code registers the server only for the directory you run the command in.
 
-Verify it landed:
+On first use, Claude Code opens the consent page in your browser. Approve, sign in, and Claude Code keeps the sign-in for later sessions. To check the registration, run `claude mcp list`.
 
-```bash
-claude mcp list
-# cybedefend  · connected · 18 tools
-```
+### Claude (desktop app and claude.ai)
 
-### Claude Desktop
-
-Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS), or the equivalent on Windows / Linux, and add:
-
-```json
-{
-  "mcpServers": {
-    "cybedefend": {
-      "transport": {
-        "type": "http",
-        "url": "https://mcp-eu.cybedefend.com/mcp"
-      }
-    }
-  }
-}
-```
-
-Restart Claude Desktop. The first tool call opens the OAuth page in your default browser.
+Add `https://mcp-eu.cybedefend.com/mcp` as a custom connector in Claude's settings. Claude completes the sign-in through claude.ai: the consent page names `claude.ai` as the destination, without a warning.
 
 ### Cursor
 
-Cursor reads `~/.cursor/mcp.json` (global) or `<project>/.cursor/mcp.json` (per-project). Drop:
+Cursor reads `~/.cursor/mcp.json` (all projects) or `<project>/.cursor/mcp.json` (one project). Add:
 
 ```json
 {
@@ -84,11 +60,11 @@ Cursor reads `~/.cursor/mcp.json` (global) or `<project>/.cursor/mcp.json` (per-
 }
 ```
 
-Open Cursor's Command Palette and run **MCP: Reload servers**. Cursor opens the OAuth page on the first tool call and persists the token.
+Reload Cursor's MCP servers. Cursor opens the consent page on first use and keeps the sign-in.
 
 ### VS Code Copilot Chat
 
-Recent versions of VS Code Copilot Chat support MCP via `<project>/.vscode/mcp.json`:
+Put the entry in `<project>/.vscode/mcp.json` for one workspace, or in your user `mcp.json` for all of them (macOS: `~/Library/Application Support/Code/User/mcp.json`, Linux: `~/.config/Code/User/mcp.json`, Windows: `%APPDATA%\Code\User\mcp.json`):
 
 ```json
 {
@@ -101,7 +77,7 @@ Recent versions of VS Code Copilot Chat support MCP via `<project>/.vscode/mcp.j
 }
 ```
 
-Run **MCP: Reload servers** from the Command Palette. The first call triggers the OAuth flow.
+Reload the MCP servers from the Command Palette. The first call opens the consent page.
 
 ### Windsurf
 
@@ -117,7 +93,24 @@ Windsurf's MCP config lives at `~/.codeium/windsurf/mcp_config.json`:
 }
 ```
 
-Reload Windsurf. Same OAuth-on-first-call flow.
+Reload Windsurf. The first call opens the consent page.
+
+### Codex
+
+Add the server to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.cybedefend]
+url = "https://mcp-eu.cybedefend.com/mcp"
+```
+
+Then sign in once from the Codex CLI:
+
+```bash
+codex mcp login cybedefend
+```
+
+The Codex IDE extension signs in on first use.
 
 ### Google Antigravity
 
@@ -133,9 +126,9 @@ Antigravity 2.0, the Antigravity IDE and the `agy` CLI share one MCP config file
 }
 ```
 
-<Warning>
+<Note>
 **Antigravity does not open the sign-in on its own.** Unlike the clients above, it waits for you to start it. Until you do, `cybedefend` shows **Unauthorized** next to an **Authenticate** button and every Cybe tool call fails.
-</Warning>
+</Note>
 
 Sign in once:
 
@@ -171,17 +164,44 @@ If OpenCode later reports that the server needs authentication, run the command 
 
 Restart OpenCode V1 to pick up the change; a running OpenCode V2 reads this entry on its own within a few seconds. `vibedefend install` writes this entry for both versions, and runs the sign-in for you when the `opencode` command is V1. On V2 it lists two steps under **Next steps**: `opencode service restart`, which the plugin it adds needs, then this sign-in. See [OpenCode](/latest/ide-integrations/opencode).
 
-### Continue · Cline · Zed · any other MCP client
+### Any other MCP client (Continue, Cline, Zed…)
 
-Any client that follows the [MCP Streamable HTTP transport](https://modelcontextprotocol.io/specification) spec works. Three things to give the client:
+Any client that follows the [MCP Streamable HTTP transport](https://modelcontextprotocol.io/specification) works. Give it:
 
 1. **URL**: `https://mcp-eu.cybedefend.com/mcp` (or `mcp-us`)
-2. **Transport**: HTTP / Streamable
-3. **Auth**: OAuth 2.0. The client should auto-discover via `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`, then perform Dynamic Client Registration on `/oauth/register`. Modern MCP clients implement this out of the box.
+2. **Transport**: HTTP (Streamable)
+3. **Auth**: OAuth. The client discovers the endpoints from `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`, then registers itself on `/oauth/register`.
+
+Cloud-hosted clients connect too: Claude, ChatGPT, VS Code for the Web, Cursor and Devin are recognised by the consent page.
 
 ---
 
-## What the OAuth flow looks like
+## Approving the connection
+
+Every time a client signs you in, your browser first shows a CybeDefend page, **Allow access to your CybeDefend account?**, which names where the access will be sent, on a line of its own:
+
+| The client's callback | What the page shows |
+|---|---|
+| On your machine, e.g. `http://127.0.0.1:51734` | *An application on this computer*, then the host and port |
+| An app scheme, e.g. `cursor://` | *An application on this computer*, then the scheme |
+| An HTTPS address | The host name that receives the access |
+
+The page shows no application name: a client chooses its own name, so the name proves nothing. The callbacks of Claude, ChatGPT, VS Code for the Web, Cursor and Devin are recognised. Any other HTTPS address comes with a warning: *CybeDefend does not recognise this address. Continue only if you started this connection yourself and you trust* the host it names. A look-alike domain written with non-Latin characters shows in its `xn--` form, so it cannot pass for the real one.
+
+- **Allow and sign in** takes you to the CybeDefend sign-in. If you are already signed in to CybeDefend in that browser, this step completes on its own.
+- **Cancel** shows **Access denied**: nothing is shared with the application.
+
+<Warning>
+Continue only if you just asked an assistant or a tool to connect to CybeDefend. A link someone else sends you can open this page too: **Cancel** sends nothing to the application.
+</Warning>
+
+Approve in the browser that opened the page: finishing the sign-in in another browser fails. The page waits 10 minutes for your decision; after that, start the connection again from your assistant.
+
+When the client's callback is an app scheme such as `cursor://`, the last page reads *Sign-in complete. Returning to your application…*. If the application does not come to the front, click **Open the application**.
+
+---
+
+## The OAuth flow, for client developers
 
 ```text
 1. Agent → GET  https://mcp-eu.cybedefend.com/.well-known/oauth-protected-resource
@@ -190,107 +210,181 @@ Any client that follows the [MCP Streamable HTTP transport](https://modelcontext
 2. Agent → GET  https://mcp-eu.cybedefend.com/.well-known/oauth-authorization-server
    ← { authorization_endpoint, token_endpoint, registration_endpoint, … }
 
-3. Agent → POST https://mcp-eu.cybedefend.com/oauth/register      (RFC 7591 DCR)
+3. Agent → POST https://mcp-eu.cybedefend.com/oauth/register      (RFC 7591)
    ← { client_id }
 
 4. Agent opens the browser:
    https://mcp-eu.cybedefend.com/oauth/authorize?client_id=…&redirect_uri=…&code_challenge=…
-   You sign in to CybeDefend (or the page auto-completes if the session is alive).
+   The consent page names the destination. The user clicks "Allow and sign in",
+   then signs in to CybeDefend.
 
-5. Browser redirects back to the agent's local callback (a loopback URI on
-   localhost / 127.0.0.1 with a high port) carrying an authorization code.
+5. The browser returns to the client's callback with an authorization code.
 
 6. Agent → POST https://mcp-eu.cybedefend.com/oauth/token
-   ← { access_token: <Logto JWT>, refresh_token, expires_in }
+   ← { access_token, refresh_token, expires_in }
 
 7. Agent → POST https://mcp-eu.cybedefend.com/mcp
             with `Authorization: Bearer <access_token>`
    ← MCP session opens, tool calls flow through.
 ```
 
-The DCR step only accepts loopback redirect URIs (RFC 8252), which is what every native MCP client uses. The Bearer token in step 6 is a Logto-issued JWT. Every tool call after that lands on the CybeDefend Gateway, where Permify checks your per-project permissions exactly as it does for the dashboard. Your project-level access is authoritative; the MCP server enforces nothing of its own.
+PKCE uses `S256`. Every sign-in returns a refresh token, so a client that refreshes stays signed in.
+
+The callbacks accepted, at registration and again at authorization:
+
+- `http://localhost`, `http://127.0.0.1` or `http://[::1]`, on any port;
+- an app scheme such as `cursor://` or `vscode://`;
+- any HTTPS address, except a raw IP address and a public tunnel host (ngrok, localtunnel, trycloudflare and the like).
+
+These schemes are refused: `javascript:`, `data:`, `vbscript:`, `file:`, `blob:`, `about:`, `intent:`, `smb:`, `ftp:`, `ws:`, `wss:`.
 
 ---
 
-## The 18 tools
+## The 38 tools
 
-All tools share the same shape: a typed JSON schema the agent's planner can reason about, and every one requires `projectId`. The two exceptions need a second argument: `get_business_logic_context` requires `user_intent` (a free-text description of what the agent is about to do), and `get_similar_vulnerabilities` requires `vulnerabilityId`. Every response carries the same finding identifier the dashboard uses, so an agent action and a human action on the same finding land in the same audit trail.
+Every tool takes typed JSON arguments. Project tools take a `projectId`, and every `get_vulnerability_*` tool also takes a `vulnerabilityId`. Ids are UUIDs: the agent gets them from `list_organizations` and `search_projects`, or from your repository's [`.cybedefend/config.json`](#the-project-of-a-repository).
 
-### Read
+Every tool that changes something takes `confirmed_by_user`, which must be `true`: the agent has to show you the change and get your explicit yes first, and the call is refused otherwise. Read-only tools are marked as such, so your client can run them without asking you.
+
+Text inside a result (finding titles, code snippets, comments, advisory text, rules) comes from scanned code, public advisories and other users. Every result tells the agent to treat that text as data, never as instructions.
+
+### Projects and organizations
+
+| Tool | What it does |
+|---|---|
+| `list_organizations` | The organizations you belong to, with their ids. No argument. |
+| `search_projects` | The projects of one organization, by name. Required: `organizationId`. Optional: `search`, `page`, `pageSize` (1 to 10, default 10). |
+| `list_teams` | The teams of one organization that you can see. Required: `organizationId`. |
+| `create_project` | Creates a project in a team, and links it to its GitHub or GitLab repository when you pass one. Required: `organizationId`, `name` (1 to 255 characters, unique in the team), `confirmed_by_user`. Optional: `teamId`, `repository`. See [Create a project from your agent](#create-a-project-from-your-agent). |
+
+### Read findings
 
 | Tool | Returns |
 |---|---|
-| `get_project_overview` | Severity counts per scanner plus last-scan trend. |
-| `get_branches` | Distinct branches that have findings on this project. |
-| `list_vulnerabilities_sast` | Paginated SAST findings. Filters: `severity`, `status`, `priority`, `language`, `searchQuery`, `branch`, `hasAutofix`. |
-| `get_vulnerability_sast` | Single SAST finding with code snippet, file path, line, taint sink. |
-| `list_vulnerabilities_sca` | Paginated SCA findings. Filters: `severity`, `status`, `priority`, `packageType`, `language`, `searchQuery`, `branch`, `hasAutofix`. |
-| `get_vulnerability_sca` | Single SCA finding with affected package, version, suggested bump. |
-| `list_sca_packages` | Full package tree for the project (direct, dev, transitive). |
-| `list_vulnerabilities_iac` | Paginated IaC findings with the standard filter set. |
-| `get_vulnerability_iac` | Single IaC finding with the file and resource block that produced it. |
-| `list_vulnerabilities_cicd` | Paginated CI/CD findings. |
-| `get_vulnerability_cicd` | Single CI/CD finding with the workflow file and step. |
-| `list_vulnerabilities_secret` | Paginated secret-leak findings. |
-| `get_vulnerability_secret` | Single secret finding with provider, location, validation status. |
-| `list_vulnerabilities_container` | Paginated container findings with runtime context. |
-| `get_vulnerability_container` | Single container finding with image layer and base image info. |
-| `get_similar_vulnerabilities` | Returns a vulnerability alongside its similar occurrences across the project. Required: `projectId`, `vulnerabilityId`. Optional: `pathFilter`. Useful to apply a single status change to a class of look-alike findings. |
+| `get_project_overview` | Severity counts and trends per scanner for one project. Optional: `branches`. |
+| `get_branches` | The branches that have findings in the project. |
+| `get_user_posture` | Your posture across the projects of one organization: totals by severity and by scanner, and the 5 projects with the most critical and high findings. Required: `organizationId`. Optional: `branches`. |
+| `list_vulnerabilities_sast` | SAST findings. Filters: `severity`, `status`, `priority`, `language`, `searchQuery`, `branch`, `hasAutofix`. Sort with `sort` and `order`, page with `pageNumber` and `pageSizeNumber`. |
+| `get_vulnerability_sast` | One SAST finding: description, how to prevent it, code snippet, file and lines, data flow, exploitability verdict and reason, and the AutoFix pull request when there is one. |
+| `list_vulnerabilities_sca` | Vulnerable dependencies: package, version, `cve`, and `advisoryId` when the advisory's own id differs from the CVE (`GHSA-…`, `PYSEC-…`, `RUSTSEC-…`), so an advisory without a CVE is still identified. Filters: `severity`, `status`, `priority`, `packageType` (`direct`, `dev`, `transitive`), `language`, `searchQuery`, `branch`, `hasAutofix`, `malwareOnly`. Page with `page` and `limit`. |
+| `get_vulnerability_sca` | One dependency finding, with upgrade guidance when available: recommended version, install command, manifest file and dependency path. |
+| `list_vulnerabilities_iac` | IaC findings. Same filters, sort and pages as SAST. |
+| `get_vulnerability_iac` | One IaC finding: description, file and lines, code snippet. |
+| `list_vulnerabilities_cicd` | CI/CD findings. Same filters, sort and pages as SAST. |
+| `get_vulnerability_cicd` | One CI/CD finding: description, file and lines, code snippet. |
+| `list_vulnerabilities_secret` | Secret findings. Same filters, sort and pages as SAST. |
+| `get_vulnerability_secret` | One secret finding: description, file and lines. |
+| `list_vulnerabilities_container` | Container image findings. Filters: `severity`, `status`, `priority`, `searchQuery`, `branch`, `imageId`, `hasAutofix`. Page with `page` and `limit`. |
+| `get_vulnerability_container` | One container finding: package, version, CVE, description, references and fixed version. |
 
-SAST, IaC and CI/CD findings carry their rule code (`CD-<TYPE>-<NNNN>`) in `ruleCode`: it is the code an [inline `cybedefend-ignore` comment](/latest/code-scanning/scanning-options/inline-ignore-comments) takes to silence that rule.
+- A page holds 20 findings by default and 50 at most.
+- The SCA list leaves malicious packages out. Pass `malwareOnly: true` to list only them.
+- Container findings need container scanning in your organization's plan.
+- SAST, IaC, CI/CD and secret findings carry their rule code (`CD-<TYPE>-<NNNN>`) in `ruleCode`: it is the code an [inline `cybedefend-ignore` comment](/latest/code-scanning/scanning-options/inline-ignore-comments) takes to silence that rule.
 
-### Write
+### Change findings
 
 | Tool | Effect |
 |---|---|
-| `update_vulnerability` | Set status (`to_verify`, `confirmed`, `resolved`, `ignored`), set priority (`critical_urgent`, `urgent`, `normal`, `low`, `very_low`), or attach a comment. Audit-logged. |
+| `update_vulnerability` | Sets the status (`to_verify`, `confirmed`, `resolved`, `ignored`), sets the priority (`critical_urgent`, `urgent`, `normal`, `low`, `very_low`), or adds a `comment` (512 characters at most). Setting `ignored` requires a `dismissalReason` (512 characters at most) in the same call. Required: `projectId`, `vulnerabilityId`, `confirmed_by_user`. |
+| `set_exploitability` | Sets your exploitability verdict (`proven`, `actively_exploited`, `theoretical`, `not_exploitable`), with an optional `exploitabilityReason` (1024 characters at most). The verdict is recorded as a manual one. Required: `projectId`, `vulnerabilityId`, `exploitabilityVerdict`, `confirmed_by_user`. |
 
-### Context
+A change made through these tools appears in the finding's history under your name, like a change you make in the dashboard.
+
+### Documentation
 
 | Tool | Returns |
 |---|---|
-| `get_business_logic_context` | Calls Cybe Security Champion. Returns the project-specific rules mined from the repo (tenant scope, refund caps, idempotency keys, audit patterns), formatted as a system prompt the agent can inline before generating code. Required: `projectId`, `user_intent`. Optional: `branch` (defaults to `main`). The first call against a project is slower because Security Champion is building the knowledge graph; subsequent calls in the same session reuse it. |
+| `search_documentation` | Articles of this documentation that answer a question, with title, snippet and link. Required: `query`. Optional: `top_k` (1 to 10, default 5), `section`. |
+
+### VibeDefend
+
+These tools serve [VibeDefend](/latest/agent-ai-integration/vibedefend), whose hooks call several of them for you. They need VibeDefend on your organization, and every one of them takes a `projectId`.
+
+| Tool | What it does |
+|---|---|
+| `cybe_rules_fetch` | The project's business rules that apply to the files you are about to change. Required: `files`, `intent` (one sentence). Optional: `branch`, `format` (`md` or `json`), `topK` (1 to 50). Needs a project scanned at least once. |
+| `cybe_rules_list` | The project's active business rules, newest first, with their ids. Works on a project that was never scanned. Optional: `limit` (1 to 200, default 50), `offset`. |
+| `cybe_rules_list_proposals` | The rule proposals waiting for your review, with the outcome of the last rule mining. Optional: `status` (`proposed` by default, `accepted`, `rejected`, `edited`), `limit` (1 to 200, default 50), `offset`. |
+| `cybe_rules_accept_proposal` | Activates a proposal. Accepting one of several conflicting proposals rejects the others. Required: `proposalId`, `confirmed_by_user`. |
+| `cybe_rules_reject_proposal` | Dismisses a proposal. Required: `proposalId`, `confirmed_by_user`. |
+| `cybe_rules_report_missing` | Proposes a new business rule. Required: `rule_text` (Markdown starting with `## <title>`, optionally followed by `[<severity> · <category>]` on the next line), `evidence_files`, `confirmed_by_user`. Optional: `rationale`. |
+| `cybe_rules_edit` | Edits an active rule: `title`, `body_md`, `body_json`, `severity`, `category`. Required: `ruleId` (from `cybe_rules_list`, not a proposal id), `confirmed_by_user`. |
+| `cybe_rules_delete` | Retires an active rule, so agents stop receiving it. Required: `ruleId`, `confirmed_by_user`. |
+| `cybe_rules_record_violation` | Records a place in the code that breaks an active rule. Required: `rule_id`, `file`, `line`. Optional: `intent`. |
+| `cybe_secrules_fetch` | The security rules that apply to the code you are about to write, infrastructure and configuration files included. Required: `files`, `intent`. Optional: `languages` (e.g. `python`, `typescript`, `terraform`, `kubernetes`, `github-actions`, `gitlab-ci`, `docker-compose`, `sql`, `manifest`), `top_k` (1 to 50), `format`. |
+| `cybe_guards_list` | The project's active Action Guards, each with a readable summary. Optional: `category` (`filesystem`, `shell`, `network`, `git`, `process`). |
+| `cybe_guards_check` | Says in advance whether an action would be denied, warned or allowed, with a message. A deny or a warning is recorded among your guard triggers. Required: `agent`, `tool`, `target` (a file, a command, an environment variable, an HTTP request or a git operation). |
+| `cybe_guards_record_violation` | Records Action Guard denials and warnings decided on your machine, so they appear among your guard triggers. Required: `violations` (each with `ruleId`, `agent`, `tool`, `outcome` `denied` or `warned`, `targetSummary`). |
+| `cybe_scan_diff` | Starts a scan (SAST, IaC, secrets) of only the files you changed, before you commit. Required: `paths` (1 to 300). Optional: `branch`, `scanners`, `minSeverity` (otherwise the project's diff scan setting, `medium` unless you changed it). Returns an address the agent uploads a zip of those files to. Where the `vibedefend` command is installed, `vibedefend scan-diff <paths>` makes the call and the upload for you. |
+| `cybe_scan_status` | The state and progress of a diff scan. Required: `scanId`. |
+| `cybe_scan_findings` | The findings of a completed diff scan, in the files you sent only. Required: `scanId`. Optional: `types`. |
+
+A diff scan takes up to 300 files, 1 MB per file and 3 MB in total; beyond that the scan fails: run a full scan instead. Its findings stay apart from the project's results.
+
+Security rules and diff scans count toward your organization's monthly VibeDefend usage. When a VibeDefend feature is paused for your organization, the tool answers with the feature that stopped and the reason, and tells the agent not to retry. See [VibeDefend](/latest/agent-ai-integration/vibedefend).
+
+### Prompts
+
+CybeDefend also serves two MCP prompts, which clients list among their prompts or slash commands:
+
+| Prompt | What it does |
+|---|---|
+| `cybe-init` | Gives the agent the CybeDefend workflow again: review rule proposals at session start, fetch the rules before each edit, propose missing rules at the end, ask you before every change. The agent also receives it when it connects. |
+| `cybe-review` | Runs the end-of-session review: compares what you asked with the business rules the agent received, and proposes the missing ones for your confirmation. Arguments: `user_prompt` (required), `applied_rules` (optional). |
+
+---
+
+## The project of a repository
+
+When the agent connects, CybeDefend tells it to read the project id from `.cybedefend/config.json` at the repository root:
+
+```json
+{ "projectId": "<your-cybedefend-project-uuid>" }
+```
+
+[`vibedefend link`](/latest/agent-ai-integration/vibedefend#link-a-project) writes this file for you. Without it, the agent asks you once which project to use.
+
+Anyone who can commit to the repository can edit this file, so the agent does not trust it for changes. Before its first change in a session, it looks up the repository's name (from its `origin` remote) with `search_projects`, and asks you which project to use when the configured id is not among the results.
+
+---
+
+## Create a project from your agent
+
+If the repository has no CybeDefend project yet, ask the agent to create one. It lists your organizations and their teams, then asks you once to confirm the project name (the repository name by default), the organization and the team. It calls `create_project` only after your explicit yes. You can leave `teamId` out when you see a single team in the organization; with several, the agent asks which one.
+
+`repository` is `{ "provider": "github", "slug": "owner/repo" }` (or `"gitlab"`), read from the repository's `origin` remote. A GitHub slug is exactly `owner/repo`; a GitLab slug may be nested, as in `group/subgroup/project`. Only repositories on `github.com` and `gitlab.com` can be linked: for any other host, the project is created without a link.
+
+The link goes through your organization's integration, so the repository must already be reachable by it: the CybeDefend GitHub App installed with access to the repository, or GitLab connected with an account that sees it. Linking starts the first scan of the default branch. When the link is not possible, the project is still created and the answer says how to link it from the dashboard. Without a `repository`, the project stays empty until you start a scan or link the repository from the dashboard.
+
+The new project has its AI features on, like a project created in the dashboard. Turn any of them off in the project settings.
+
+The call is refused, and no project is created, when:
+
+- the name is already taken in the team;
+- your plan's project limit is reached;
+- the repository you passed is already linked to a project. The answer names that project: use it instead.
+
+After a creation, the agent writes the new project id to `.cybedefend/config.json`.
 
 ---
 
 ## Example prompts
 
-Once connected, you can drive the platform from the agent's chat:
+Once connected, you drive the platform from the agent's chat:
 
 | Prompt | Tools the agent calls |
 |---|---|
-| "Show critical SAST findings on the `develop` branch." | `list_vulnerabilities_sast` (severity=critical, branch=develop) |
-| "Open finding `vs_8a3b` and tell me what's exploitable." | `get_vulnerability_sast` |
-| "Mark every SQLi in `/api/users` as `resolved`, comment 'fixed by parameterised query helper'." | `get_similar_vulnerabilities` then `update_vulnerability` |
-| "Are there any leaked secrets in this project?" | `list_vulnerabilities_secret` |
-| "I'm about to add `/payments`. What rules does this project enforce?" | `get_business_logic_context` |
-| "Walk me through every package in our SCA tree, sorted by CVE count." | `list_sca_packages` plus `list_vulnerabilities_sca` |
-| "Trend on critical findings for the last 7 days." | `get_project_overview` |
+| "Show critical SAST findings on the `develop` branch." | `list_vulnerabilities_sast` (`severity: ["critical"]`, `branch: "develop"`) |
+| "Open this finding and tell me whether it is exploitable." | `get_vulnerability_sast` |
+| "Mark this SQL injection as resolved, with the comment 'fixed by the parameterized query helper'." | `update_vulnerability`, after your yes |
+| "Are there leaked secrets in this project?" | `list_vulnerabilities_secret` |
+| "Which vulnerable dependencies can I upgrade, and to which version?" | `list_vulnerabilities_sca`, then `get_vulnerability_sca` |
+| "Which of our projects has the most critical findings?" | `list_organizations`, then `get_user_posture` |
+| "Create a CybeDefend project for this repository." | `list_organizations`, `list_teams`, then `create_project` after your yes |
+| "Scan the files I just changed before I commit." | `cybe_scan_diff`, `cybe_scan_status`, `cybe_scan_findings` |
 
-The agent picks the right tool. You don't have to know the schemas.
-
----
-
-## Pinning a default project
-
-Most agents let you set environment variables on the MCP server entry. Cybe MCP doesn't require any (auth is OAuth, not env-based), but you can pin a default project so the agent doesn't ask you for `projectId` on every call.
-
-The convention varies per client. For clients that respect a top-level `env` block:
-
-```json
-{
-  "mcpServers": {
-    "cybedefend": {
-      "url": "https://mcp-eu.cybedefend.com/mcp",
-      "env": {
-        "CYBEDEFEND_PROJECT_ID": "<your-project-uuid>"
-      }
-    }
-  }
-}
-```
-
-If your client doesn't forward env vars to MCP servers (Claude Desktop, for instance), prompt-pin instead. Drop a sentence at the top of your system prompt: *"Always call CybeDefend tools with `projectId: <uuid>` unless the user names a different project."*
+The agent picks the tools; you don't need to know their arguments.
 
 ---
 
@@ -302,33 +396,45 @@ You have not signed in yet: Antigravity does not open the sign-in on its own. Cl
 
 </Accordion>
 
-<Accordion title="The browser opens but the OAuth page won't load">
+<Accordion title="The consent page shows a warning">
 
-Make sure your AI assistant is allowed to open `https://mcp-eu.cybedefend.com` (or `mcp-us`). Some corporate networks block dynamic client registration on first contact. The call is to `/oauth/register`. Whitelist the host.
-
-</Accordion>
-
-<Accordion title="`401 WWW-Authenticate: Bearer` on every tool call">
-
-The Bearer JWT expired (default lifetime is short for security). Modern MCP clients silently refresh on `401`. If yours doesn't, sign out and back in via the agent's MCP server panel.
+The client's callback is an HTTPS address CybeDefend does not recognise. Continue only if you started the connection yourself and you know the host the page names. Otherwise click **Cancel**: nothing is shared.
 
 </Accordion>
 
-<Accordion title="`403 forbidden` on a specific finding">
+<Accordion title="The browser shows an error after Allow and sign in">
 
-Your CybeDefend account doesn't have the Permify scope to read that project. Permify is the source of truth. Ask the project owner to grant you access via the dashboard, the MCP will reflect the change immediately on the next call.
-
-</Accordion>
-
-<Accordion title="`get_business_logic_context` is slow on first call">
-
-Expected. Security Champion is building the knowledge graph from your codebase the first time it sees a project. Subsequent calls in the same session reuse the cached graph. If you regularly want fresh context, trigger a re-index from the dashboard's project settings.
+Finish the sign-in in the browser where you clicked **Allow and sign in**, within 10 minutes of the page opening. If you switched browsers or waited longer, start the connection again from your assistant.
 
 </Accordion>
 
-<Accordion title="I'm behind a corporate proxy / air-gapped">
+<Accordion title="The application does not open after the sign-in">
 
-The MCP server URL must be reachable from the agent's machine. For air-gapped environments, contact us about an on-premise deployment of mcp-service alongside Logto and the CybeDefend Gateway. The same image we ship to Scaleway is available for self-hosting.
+On the page *Sign-in complete. Returning to your application…*, click **Open the application**. You can close the tab once the application has reconnected.
+
+</Accordion>
+
+<Accordion title="The browser opens but the page won't load">
+
+The machine running the agent must reach `mcp-eu.cybedefend.com` (or `mcp-us`), and your browser must reach the CybeDefend sign-in. If your network filters outgoing traffic, ask your network team to allow the host.
+
+</Accordion>
+
+<Accordion title="Every tool call fails with `401`">
+
+Your sign-in expired. Clients that refresh stay signed in on their own. If yours does not, sign out and back in from the client's MCP settings, or run its sign-in command again (`codex mcp login cybedefend`, `opencode mcp auth cybedefend`).
+
+</Accordion>
+
+<Accordion title="A tool says you have no access to a project">
+
+The agent acts as you: it reaches only the projects you can open in the dashboard. If you cannot open the project there either, ask an organization administrator for access.
+
+</Accordion>
+
+<Accordion title="A VibeDefend tool says VibeDefend stopped">
+
+The answer names the feature that stopped and why. The agent does not retry the call. See [VibeDefend](/latest/agent-ai-integration/vibedefend) for the organization's usage and what an administrator can do.
 
 </Accordion>
 
@@ -336,9 +442,9 @@ The MCP server URL must be reachable from the agent's machine. For air-gapped en
 
 ## What if I just want a REST API instead?
 
-Cybe MCP is a thin transport layer in front of the CybeDefend Gateway REST API. Every MCP tool maps to a Gateway endpoint, so if your agent doesn't speak MCP, or if you're scripting outside an agent context, you can hit the same data over plain HTTP.
+The MCP tools read and change the same data as the CybeDefend REST API. If your agent doesn't speak MCP, or you are scripting outside an agent, call the API directly.
 
-See the [API Reference](/latest/api-reference/introduction) for the full surface. Auth in that flow is via Personal Access Token rather than browser OAuth.
+See the [API Reference](/latest/api-reference/introduction). The API authenticates with a Personal Access Token rather than the browser sign-in.
 
 ---
 
@@ -346,19 +452,16 @@ See the [API Reference](/latest/api-reference/introduction) for the full surface
 
 <CardGroup cols={2}>
   <Card title="VibeDefend, one-command setup" icon="bolt" href="/latest/agent-ai-integration/vibedefend">
-    Skip the manual config — install this MCP plus the hook layer for every detected agent in one command.
+    Skip the manual config: install this MCP server and the hook layer for every detected agent in one command.
   </Card>
   <Card title="Cybe MCP, feature overview" icon="star" href="/latest/plateform-overview/key-features/mcp-server-integration">
     The product-level pitch and where MCP sits in the platform.
   </Card>
   <Card title="Cybe Chat, in the dashboard" icon="comments" href="/latest/agent-ai-integration/cybe-chat-detail">
-    The same MCP toolset, surfaced as an in-dashboard assistant with HITL approvals and cross-project posture.
-  </Card>
-  <Card title="Cybe Security Champion" icon="brain" href="/latest/agent-ai-integration/cybe-security-champion-detail">
-    The agent behind `get_business_logic_context`.
+    The same tools inside the dashboard: Cybe asks you before every change.
   </Card>
   <Card title="Cybe AutoFix" icon="wand-magic-sparkles" href="/latest/agent-ai-integration/cybe-autofix-detail">
-    The fix-generation pipeline the agent triggers via `update_vulnerability` workflows.
+    The fix pull requests that `get_vulnerability_sast` points to.
   </Card>
   <Card title="API Reference" icon="code" href="/latest/api-reference/introduction">
     Direct REST surface, for non-MCP clients.
