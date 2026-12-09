@@ -9,6 +9,10 @@ CybeDefend's **Container Image Scanning** provides comprehensive security analys
   <img src="/images/container-scanning/container-image-scanning.png" alt="Container Image Scanning" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
+<Note>
+Container image scanning and container registry integrations are available on the Pro plan and above. On a plan without container scanning, container findings cannot be read in the dashboard, through the API or through the MCP server either.
+</Note>
+
 ## Scanning Options
 
 ### Public Container Images
@@ -29,6 +33,29 @@ Securely scan your organization's private container images:
 - **Organization Credentials**: Define registry credentials once at the organization level and link them to the projects allowed to use them
 - **Organization Images**: Scan custom-built images from your CI/CD pipelines
 - **Multi-Registry Support**: Connect multiple private registries simultaneously
+
+## Choosing the Branch
+
+A container scan is stored on a branch of the project. When you start one from the CLI (`--branch`) or the API (`branch`), send the git branch the image was built from:
+
+| You send | The scan is stored on |
+|---|---|
+| A branch of the GitHub or GitLab repository linked to the project | That branch |
+| A value that is not a branch of the linked repository | Nothing: the scan is refused |
+| No branch | The project's **Reference Branch** if the repository has it, otherwise the repository's default branch |
+| Any value, on a project with no linked repository | The value you send, otherwise the project's **Reference Branch**, otherwise `main` |
+
+A leading `refs/heads/` is removed: `refs/heads/release/2.1` is stored on `release/2.1`.
+
+Keep the image tag in the image name. On a project linked to GitHub or GitLab, a tag sent as the branch is refused:
+
+```bash
+# Refused: v2.1.0 is a tag, not a branch of the repository
+cybedefend container scan harbor --image my-app:v2.1.0 --credential-id <credential-id> --branch v2.1.0
+
+# Accepted
+cybedefend container scan harbor --image my-app:v2.1.0 --credential-id <credential-id> --branch main
+```
 
 ## How Container Scanning Works
 

@@ -9,10 +9,10 @@ description: "Scan container images stored in JFrog Artifactory."
 
 | Field | Description | Example |
 |-------|-------------|---------|
-| **JFrog Artifactory URL** | Full URL of your JFrog instance | `https://company.jfrog.io` |
+| **JFrog Artifactory URL** | Base URL of your JFrog instance. It must start with `https://` and contain no `?` or `#`. | `https://company.jfrog.io` |
 | **Docker Repository Key** | Docker repository key name | `docker-local` |
 | **Username** | Artifactory username | `admin` |
-| **Access Token** | Access token for authentication | `*****` |
+| **Password / Access Token** | Access token (or password) for authentication | `*****` |
 | **Description** | Optional description | `Production JFrog Artifactory Registry` |
 
 ## How to Configure JFrog Artifactory Container Registry
@@ -62,7 +62,14 @@ Access tokens are only displayed once. Make sure to copy and store the token sec
   <Accordion title="Authentication Failed" icon="circle-exclamation">
     - Verify username and access token are correct
     - Check if the token has expired
-    - Ensure the Artifactory URL is correct
+    - Ensure the Artifactory URL is correct. When you save a credential, a URL that CybeDefend cannot use is also reported as invalid credentials (see **Registry Host Refused**).
+  </Accordion>
+  <Accordion title="Registry Host Refused" icon="plug-circle-xmark">
+    CybeDefend sends your access token only to a host that answers as a container registry, over HTTPS, from the public internet. Otherwise saving the credential, browsing images and starting a scan fail, and the token is not sent. Browsing images then reports *The host did not answer like a container registry*, or that the JFrog URL must be a public HTTPS host.
+
+    - Check the **JFrog Artifactory URL** for a typo, and enter the address of the Artifactory instance itself.
+    - An Artifactory reachable only on a private network or through a VPN cannot be connected.
+    - A credential saved with an `http://` URL cannot be used: delete it and add it again with an `https://` URL.
   </Accordion>
   <Accordion title="Repository Not Found" icon="folder-xmark">
     - Verify the Docker repository key is correct

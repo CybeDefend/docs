@@ -71,7 +71,14 @@ The Project Access Token is only displayed once when created. Make sure to copy 
   <Accordion title="Authentication Failed" icon="circle-exclamation">
     - Verify token has both `read_api` and `read_registry` scopes
     - Check if the token has expired
-    - Ensure the registry URL is correct
+    - Ensure the registry URL is correct. When you save a credential, a registry URL that CybeDefend cannot use is also reported as invalid credentials (see **Registry Host Refused**).
+  </Accordion>
+  <Accordion title="Registry Host Refused" icon="plug-circle-xmark">
+    CybeDefend sends your project access token only to a host that answers as a container registry, over HTTPS, from the public internet. Otherwise saving the credential, browsing images and starting a scan fail, and the token is not sent. Browsing images then reports *The host did not answer like a container registry*, or that the URL must be a public HTTPS host.
+
+    - Check the **Registry URL** for a typo, and enter the registry host alone: `registry.gitlab.com`, or the registry host of your self-managed instance.
+    - CybeDefend also reaches your GitLab instance, at the registry host without its `registry.` prefix or its `:5050` port (`registry.gitlab.com` gives `gitlab.com`). That host must be reachable the same way; when it is the one that does not answer, the message names it.
+    - A registry reachable only on a private network or through a VPN cannot be connected.
   </Accordion>
   <Accordion title="Permission Denied" icon="ban">
     - Verify the project ID is correct
