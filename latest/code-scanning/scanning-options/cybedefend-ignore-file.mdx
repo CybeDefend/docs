@@ -8,7 +8,7 @@ description: 'Exclude files from SAST reports with a .cybeignore file using giti
 The `.cybeignore` file lets you exclude specific files or directories from SAST vulnerability reports. It uses the same syntax as `.gitignore`, so it is familiar and easy to use.
 
 <Tip>
-To suppress a single SAST, IaC or CI/CD finding on one precise line instead of a whole file, use an [inline `cybedefend-ignore` comment](/latest/code-scanning/scanning-options/inline-ignore-comments).
+To suppress a single SAST, IaC, CI/CD or secret finding on one precise line instead of a whole file, use an [inline `cybedefend-ignore` comment](/latest/code-scanning/scanning-options/inline-ignore-comments).
 </Tip>
 
 ## How It Works
@@ -117,7 +117,11 @@ Negation is the tool for excluding a whole class while keeping one member of it 
 This matters most for the patterns people reach for first. `**/*.spec.ts` or `tests/` will silence secret detection across your whole test suite, which is exactly where fixture credentials — and the occasional real one pasted in by mistake — tend to live.
 </Warning>
 
-When only a few SAST, IaC or CI/CD findings in a file are false positives, prefer [inline `cybedefend-ignore` comments](/latest/code-scanning/scanning-options/inline-ignore-comments) over listing the whole file here: the exclusion stays scoped to the lines and rules you reviewed, and the rest of the file keeps being scanned. Inline comments never silence a secret: for a secret false positive, such as a test fixture credential, [set the finding to **Ignored**](/latest/managing-vulnerabilities/updating-vulnerabilities) in the dashboard instead of excluding the file.
+<Note>
+**Excluding a path also closes the secrets already reported in it.** At the next scan, an open secret reported from an excluded file is set to **Resolved** while that file still holds a secret in the scanned code, a secret found in the branch's [git history](/latest/code-scanning/scanning-options/code-repository-scanning#git-history-coverage) included. A secret left only in older commits of a file stays open: set it to **Ignored**. Secrets you had set to **Ignored** or **Resolved** keep that status, and removing the exclusion later brings back only the secrets still in your code.
+</Note>
+
+When only a few findings in a file are false positives, prefer [inline `cybedefend-ignore` comments](/latest/code-scanning/scanning-options/inline-ignore-comments) over listing the whole file here: the exclusion stays scoped to the lines and rules you reviewed, and the rest of the file keeps being scanned. For a secret false positive, such as a test fixture credential, you can also [set the finding to **Ignored**](/latest/managing-vulnerabilities/updating-vulnerabilities) in the dashboard.
 
 ## Common Use Cases
 

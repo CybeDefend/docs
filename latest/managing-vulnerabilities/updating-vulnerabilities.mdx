@@ -48,6 +48,18 @@ The same rule applies to **bulk dismissal**: each item in a batch update carries
 The justification is recorded against the finding and surfaces as `dismissal_reason` in the [Findings Export](/latest/managing-vulnerabilities/findings-export). Automated triage is held to the same standard — when Cybe Agent dismisses a finding, it records its own reason and is attributed as `agent`.
 </Note>
 
+## How a later scan treats your decision
+
+When a later scan detects a finding again, the status you or Cybe Analysis gave it is kept: **Confirmed** stays confirmed, **Ignored** stays ignored.
+
+**Resolved** is the exception: a finding marked **Resolved** returns to **To Verify** as soon as a scan detects it again.
+
+An **Ignored** SAST, IaC or CI/CD finding also returns to **To Verify** in one case: a later scan finds the same flagged code a second time in the same file. The scan cannot tell which of the two you reviewed, so it asks you to look again. Your dismissal stays in the finding's history.
+
+<Note>
+Mark a finding **Resolved** once you have fixed it: if a later scan still detects it, the fix did not land. For a false positive or an accepted risk, use **Ignored** with a dismissal reason.
+</Note>
+
 <Frame>
   <img src="/images/get-started/relevant-functionalities/update-vuln-result.png" alt="After Updating Vulnerability" style={{ borderRadius: '0.5rem' }} />
 </Frame>

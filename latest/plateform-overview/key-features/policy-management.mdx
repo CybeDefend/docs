@@ -377,7 +377,7 @@ stages:
 
 cybedefend-scan:
   stage: security
-  image: ghcr.io/cybedefend/cybedefend-cli:v1.0.9
+  image: ghcr.io/cybedefend/cybedefend-cli:v2.1.2
   variables:
     CYBEDEFEND_PAT: $CYBEDEFEND_PAT
     CYBEDEFEND_PROJECT_ID: $CYBEDEFEND_PROJECT_ID
@@ -428,6 +428,10 @@ cybedefend-scan:
 <Note>
 If any policy has a **BLOCK** action with violations, the CLI exits with code `1`, failing the pipeline. **WARN** actions are informational only and don't affect the exit code.
 </Note>
+
+<Tip>
+To read policy results outside a scan, for a separate gate or a report, use the `cybedefend compliance` commands `history`, `violations` and `stats` of the [CLI](/latest/code-scanning/local-code-scanning/cli-options). `compliance stats` needs CLI 2.1.1 or later.
+</Tip>
 
 ---
 

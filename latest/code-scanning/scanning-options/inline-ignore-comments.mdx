@@ -5,7 +5,7 @@ description: 'Silence a confirmed false positive on one line of your code with a
 
 ## Overview
 
-The `cybedefend-ignore` directive lets you silence a specific SAST, IaC or CI/CD finding by adding a comment in your source code, on the flagged line or on the line directly above it. It is the right tool for confirmed false positives: the directive lives next to the code, is reviewed in pull requests, and keeps the finding silenced on every subsequent scan. It never silences a secret: see [Secret Findings](#secret-findings).
+The `cybedefend-ignore` directive lets you silence a specific SAST, IaC, CI/CD or secret finding by adding a comment in your source code, on the flagged line or on the line directly above it. It is the right tool for confirmed false positives: the directive lives next to the code, is reviewed in pull requests, and keeps the finding silenced on every subsequent scan.
 
 A scoped directive names the rule it silences by its CybeDefend rule code, for example `cybedefend-ignore[CD-IAC-0123]: <reason>`. The detail of a SAST, IaC or CI/CD finding shows the code, and the dashboard copies a ready-to-paste directive for you.
 
@@ -13,13 +13,14 @@ Use the [`.cybeignore` exclusion file](/latest/code-scanning/scanning-options/cy
 
 ## Supported Findings
 
-The directive applies to SAST, IaC and CI/CD findings. Each rule has a code of the form `CD-<TYPE>-<NNNN>`, where the type matches the finding type:
+The directive applies to SAST, IaC, CI/CD and secret findings. Each rule has a code of the form `CD-<TYPE>-<NNNN>`, where the type matches the finding type:
 
 | Finding type | Rule code | Example |
 |--------------|-----------|---------|
 | SAST | `CD-SAST-<NNNN>` | `CD-SAST-0042` |
 | IaC | `CD-IAC-<NNNN>` | `CD-IAC-0123` |
 | CI/CD | `CD-CICD-<NNNN>` | `CD-CICD-0007` |
+| Secret | `CD-SECRET-<NNNN>` | `CD-SECRET-0007` |
 
 The number has four digits or more. The codes on this page are examples: always use the code shown on your finding.
 
@@ -29,14 +30,30 @@ SCA, container and AI-BOM findings are not attached to a source line and cannot 
 
 ## Secret Findings
 
-A `cybedefend-ignore` directive never silences a secret finding, whether it is bare or scoped. On a line that also holds a secret, the directive still applies to the other findings of that line, never to the secret.
+A directive silences a secret like any other finding: the bare form silences every secret reported on its line, and a scoped directive silences the secrets whose code it lists.
 
-Handle a secret finding this way instead:
+<Warning>
+**A bare directive also hides a credential.** A bare `cybedefend-ignore` written for a SAST false positive silences a secret reported on the same line too. On a line that holds a secret, use the scoped form, and silence a secret only when it is not a real credential, such as a test fixture or a placeholder.
+</Warning>
+
+```javascript
+// cybedefend-ignore[CD-SECRET-0007]: sample value used in unit tests
+const API_KEY = "test-0000000000000000000000000000";
+```
+
+- **Where to write it**: on the line that holds the secret in the current version of the file, or on the line directly above.
+- **Where to find the code**: the dashboard does not show the code of a secret finding. Read its `ruleCode` through the [Cybe MCP](/latest/agent-ai-integration/cybe-mcp). A secret finding without a `ruleCode` can only be silenced with the bare form.
+- **Secrets in your git history**: a secret found in the branch's git history but absent from the current file cannot be silenced with a directive.
+
+Handle each secret finding this way:
 
 | The secret is | What to do |
 |---------------|------------|
-| A false positive, such as a test fixture | [Set the finding to **Ignored**](/latest/managing-vulnerabilities/updating-vulnerabilities) in the dashboard, with a reason. To stop scanning a whole path, exclude it with [`.cybeignore`](/latest/code-scanning/scanning-options/cybedefend-ignore-file): every finding in that path is hidden, including secrets committed there later. |
-| Real | Rotate it, then use **Mark as rotated** on the finding. |
+| A false positive still in the file | Add a scoped directive on its line, or [set the finding to **Ignored**](/latest/managing-vulnerabilities/updating-vulnerabilities) in the dashboard, with a reason. |
+| A false positive found only in the git history | [Set the finding to **Ignored**](/latest/managing-vulnerabilities/updating-vulnerabilities), with a reason. |
+| Real | Rotate it, then use **Mark as rotated** on the finding. Never silence it. |
+
+To stop scanning a whole path, exclude it with [`.cybeignore`](/latest/code-scanning/scanning-options/cybedefend-ignore-file): every finding in that path is hidden, including secrets committed there later.
 
 ## Syntax
 
@@ -50,7 +67,7 @@ cybedefend-ignore: <reason>
 |------|--------|
 | `cybedefend-ignore[CD-IAC-0123]` | Scoped ignore, **recommended**: silences only the findings of the listed rule. Findings of other rules on the same line stay visible |
 | `cybedefend-ignore[CD-IAC-0123,CD-IAC-0456]` | Scoped to several rules: separate the codes with commas. Spaces around a code are allowed |
-| `cybedefend-ignore` | Bare ignore: silences every SAST, IaC and CI/CD finding reported on that line, whatever the rule |
+| `cybedefend-ignore` | Bare ignore: silences every finding reported on that line, whatever the rule, secrets included |
 | `: <reason>` | Optional free text. Always add one so reviewers know why the finding is a false positive |
 
 - **Case does not matter**, neither for the directive nor for the codes: `CYBEDEFEND-IGNORE[cd-iac-0123]` is valid.
@@ -62,14 +79,14 @@ cybedefend-ignore: <reason>
 
 | Where | How |
 |-------|-----|
-| Dashboard | Open a SAST, IaC or CI/CD finding: its detail shows the rule code. **Copy directive** copies a ready-to-paste directive in the comment syntax of the finding's file, with a `<reason>` placeholder. Paste it on the flagged line or on the line above, then replace `<reason>` with your justification. |
-| [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) | `get_vulnerability_*` and `list_vulnerabilities_*` return the code in the `ruleCode` field for SAST, IaC and CI/CD findings. `cybe_scan_findings` returns it for the SAST, IaC and CI/CD findings of a diff scan. |
+| Dashboard | Open a SAST, IaC or CI/CD finding: its detail shows the rule code. **Copy directive** copies a ready-to-paste directive in the comment syntax of the finding's file, with a `<reason>` placeholder. Paste it on the flagged line or on the line above, then replace `<reason>` with your justification. The detail of a secret finding shows no code. |
+| [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) | `get_vulnerability_*` and `list_vulnerabilities_*` return the code in the `ruleCode` field for SAST, IaC, CI/CD and secret findings. `cybe_scan_findings` returns it for the SAST, IaC, CI/CD and secret findings of a diff scan. |
 
 A code identifies a CybeDefend rule, not a single finding: every finding of that rule carries the same code.
 
 ## Placement
 
-Put the directive on the flagged line, the line the finding points to, or on the line directly above it. For a finding that spans several lines, the flagged line is the first one.
+Put the directive on the flagged line, the line the finding points to, or on the line directly above it. For a finding that spans several lines, the flagged line is the first one. For a secret, see [Secret Findings](#secret-findings).
 
 ### On the same line
 
@@ -187,8 +204,8 @@ securityContext:
 - **Every scan**: the directive applies the same way to full scans, to diff scans (including the ones an AI agent runs with `cybe_scan_diff`), and to scans started from the [CLI](/latest/code-scanning/local-code-scanning/cli-options) or a CI pipeline.
 - **One code per rule**: a code covers its rule whichever analyzer reports the finding.
 - **Silent**: a silenced finding is not created. It does not appear in the platform, in reports, in project metrics, or in diff scan results.
-- **Already open**: when you add a directive for a finding that is already open, the next full scan of that branch marks it **Resolved**. A diff scan leaves the project's findings as they are.
-- **Never on secrets**: no directive, bare or scoped, silences a secret finding. See [Secret Findings](#secret-findings).
+- **Already open**: when you add a directive for a finding that is already open, the next full scan of that branch marks it **Resolved**. A secret that is also in the branch's git history stays open: set it to **Ignored**. A diff scan leaves the project's findings as they are.
+- **Secrets**: a directive silences a secret only where the secret is in the current file. See [Secret Findings](#secret-findings).
 - **Persistent**: because the directive is committed with the code, the finding stays silenced on all later scans until the comment is removed.
 - **Safe by default**: a malformed directive has no effect, and the finding is reported. A broken scoped directive is never read as a bare one.
 
@@ -196,8 +213,6 @@ securityContext:
 
 <Warning>
 **Breaking change.** Between the brackets, CybeDefend recognises only rule codes (`CD-<TYPE>-<NNNN>`). A directive that lists another identifier, such as a UUID, a `CKV_…` or `BC_…` identifier, or a dotted rule name, silences nothing: the finding it targets is reported. Replace each identifier with the rule code.
-
-A directive on a secret silences nothing either, bare or scoped: the secret is reported. Handle it as described in [Secret Findings](#secret-findings).
 </Warning>
 
 <Steps>
@@ -209,7 +224,7 @@ A directive on a secret silences nothing either, bare or scoped: the secret is r
     ```
   </Step>
   <Step title="Get the rule codes">
-    Run a scan of the branch. The findings those directives target are reported: open each SAST, IaC or CI/CD one in the dashboard and use **Copy directive**, or read its `ruleCode` through the Cybe MCP. Secrets are covered in the last step.
+    Run a scan of the branch. The findings those directives target are reported: open each SAST, IaC or CI/CD one in the dashboard and use **Copy directive**, or read its `ruleCode` through the Cybe MCP, the only place a secret's code is shown. A finding without a code can only be silenced with the bare form.
   </Step>
   <Step title="Replace the identifiers">
     Put the code between the brackets and keep your reason:
@@ -222,15 +237,12 @@ A directive on a secret silences nothing either, bare or scoped: the secret is r
     # cybedefend-ignore[CD-IAC-0123]: this bucket intentionally serves public static assets
     ```
   </Step>
-  <Step title="Handle the secrets">
-    If the scan reports secrets on lines that carry a directive, handle each one as described in [Secret Findings](#secret-findings). The directive has no effect on the secret: keep it only if it silences another finding of that line.
-  </Step>
 </Steps>
 
 ## Best Practices
 
 <Warning>
-Prefer a scoped directive (`cybedefend-ignore[CD-IAC-0123]`) over the bare form. The bare form also hides any other rule that later fires on the same line.
+Prefer a scoped directive (`cybedefend-ignore[CD-IAC-0123]`) over the bare form. The bare form also hides any other rule that later fires on the same line, a secret included.
 </Warning>
 
 - **Always give a reason.** A directive without one tells a reviewer nothing. Explain why the finding does not apply.
@@ -240,22 +252,22 @@ Prefer a scoped directive (`cybedefend-ignore[CD-IAC-0123]`) over the bare form.
 
 ## Other Ignore Comments
 
-CybeDefend supports one suppression directive: `cybedefend-ignore`. Do not rely on the suppression comments of other security tools to silence CybeDefend findings. `cybedefend-ignore` is the one directive that applies the same way to SAST, IaC and CI/CD findings, in every scan.
+CybeDefend supports one suppression directive: `cybedefend-ignore`. Do not rely on the suppression comments of other security tools to silence CybeDefend findings. `cybedefend-ignore` is the one directive that applies the same way to SAST, IaC, CI/CD and secret findings, in every scan.
 
 ## Troubleshooting
 
 ### The finding is still reported
 
-- **Check the finding type.** A directive never applies to a secret finding. See [Secret Findings](#secret-findings).
-- **Check the code.** It must be the rule code shown on the finding. Another tool's rule identifier, a typo, or the code of a different rule matches nothing.
+- **Check the code.** It must be the rule code shown on the finding. Another tool's rule identifier, a typo, or the code of a different rule matches nothing. A finding without a rule code can only be silenced with the bare form.
 - **Check the line.** The directive must be on the flagged line or on the line directly above it, with no blank line in between. For a finding that spans several lines, use its first line.
+- **For a secret, check the file.** The directive must be on the line that holds the secret in the current version of the file, or on the line above. A secret found only in your git history cannot be silenced with a directive: set it to **Ignored**.
 - **Check the brackets.** An unclosed bracket (`cybedefend-ignore[CD-IAC-0123: …`), empty brackets (`cybedefend-ignore[]: …`), or a directive glued to another word (`cybedefend-ignored`, `cybedefend-ignore-next-line`) is not a directive.
 - **Check the scanned code.** Confirm the change was committed and included in the scanned branch.
 
 ### The finding is still listed as open
 
-A directive keeps a finding from being created. A finding that was already open is marked **Resolved** by the next full scan of its branch, not by a diff scan.
+A directive keeps a finding from being created. A finding that was already open is marked **Resolved** by the next full scan of its branch, not by a diff scan. A secret that is also in the branch's git history stays open: set it to **Ignored**.
 
 ### Another finding disappeared unexpectedly
 
-The bare form suppresses every SAST, IaC and CI/CD rule on that line. Switch to the scoped form to keep other findings visible.
+The bare form suppresses every rule on that line, secrets included. Switch to the scoped form to keep other findings visible.
