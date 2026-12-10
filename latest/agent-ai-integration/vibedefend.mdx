@@ -388,6 +388,8 @@ This is the command the end-of-session review asks your agent to run on the file
 
 Before a package enters your project, VibeDefend checks it. The check runs when the agent installs or runs a package, and when it edits a manifest. The packages the call would add are resolved on your machine, CybeDefend checks them, and the call is allowed or refused. Only what the call adds or changes is checked: the dependencies your project already has are not.
 
+To resolve them, VibeDefend runs your package manager in a mode that only works out versions, in a folder of its own under `~/.cybedefend/sandboxes/` that it removes afterwards. Your project's files are only read: nothing is installed or built, and no install script runs. The package manager reaches the registries your project and your machine are set up with, as an install would. When the agent edits a manifest other than `package.json`, no package manager runs at all.
+
 | Ecosystem | Commands | Manifests |
 |---|---|---|
 | JavaScript | `npm install`, `npm update`, `npm exec`, `npx`, `npm create`; `pnpm add`, `pnpm update`, `pnpm dlx`, `pnpx`, `pnpm create`; `yarn add`, `yarn upgrade`, `yarn dlx`, `yarn create`; `bun add`, `bun update`, `bunx`, `bun create` | `package.json` |
@@ -404,20 +406,37 @@ Before a package enters your project, VibeDefend checks it. The check runs when 
 | The check finds | What happens |
 |---|---|
 | Nothing to report | The call runs. |
-| Only problems that do not block (a vulnerability below your [threshold](#thresholds), a recent version) | The call runs. On Claude Code, Codex and VS Code, the agent is told what was found. |
+| Only problems that do not block (a vulnerability below your [threshold](#thresholds), a recent version, or publication dates that could not be read, which leaves out the age thresholds) | The call runs. On Claude Code, Codex and VS Code, the agent is told what was found. |
 | A package that does not pass | The call is refused. The agent gets the list of packages and a link to the check in your dashboard, and is asked to use a version without the problem (the fixed version where one is named) or to ask you to review the packages there. For a malicious package, it is told not to install it and to choose another one. |
-
-Limits of the check (on Claude Code, Codex and VS Code, the agent is told when one applies):
-
-- A git or URL dependency, or a package whose version is only known at install time, is not verified.
-- With yarn 1, Maven, Gradle, .NET, Dart and Elixir, only the packages the command or the edit names are checked before the call, not what they pull in.
-- A requirements file has no lockfile: when the agent edits it, the lines it adds or changes are checked on their own. `pip install -r <file>` (and `uv pip install -r`, `uv pip sync`) then checks the lines the file added or changed since your last commit, with what they pull in. A file git does not track is checked whole. A file it includes (`-r`, `-c` inside the file) is not read.
-
-If the check cannot run (you are not signed in, CybeDefend cannot be reached, or diff scans are [stopped for your organization](#when-vibedefend-stops)), the call goes ahead. On Claude Code, Codex and VS Code, the agent is told the packages were not checked. A command not listed above is not checked before it runs; what it writes to one of the lockfiles VibeDefend reads is caught by [the end-of-turn check](#the-end-of-turn-check). Outside a CybeDefend project, nothing is checked.
 
 Each check counts as one **diff scan** in your [VibeDefend usage](#usage-and-monthly-limits). The same packages, checked again for the same kind of call on the same project by the same member within **10 minutes**, do not count again: if you allow a package within those 10 minutes, the agent's retry is free. A call that adds no package from a registry does not count.
 
+A run command (`npx`, `pnpm dlx`, `bunx`, `uvx`, `pipx run`, …) whose packages all name an exact version, and that passed with nothing to report, is not checked again on this machine for **24 hours** when it is typed the same way. `npx <name>` that runs a tool your project already installed fetches nothing and is not checked.
+
 The installer asks whether to turn the check on (on by default). To change your answer, run `vibedefend install` again, or set `"enablePackageCheck": false` under `hooks` in `~/.cybedefend/runtime-config.json`.
+
+### Limits of the check
+
+What a package pulls in is checked with it, except in the cases below, where only the packages the command or the edit names are checked. On Claude Code, Codex and VS Code, the agent is told when one applies.
+
+- yarn 1, Poetry, Maven, Gradle, .NET, Dart and Elixir: always.
+- An edit of a manifest other than `package.json`: the packages the edit adds or changes.
+- A command that names its own registry or index (`--registry`, `--index-url`, `--source`, a `GOPROXY` set on the command line), or a `gem install` when your `.gemrc` lists another source.
+- Resolving would need files VibeDefend does not copy: a Go `replace` by a local directory or a `go.work` above the module, a Cargo path dependency outside the project, a Composer `path` or `artifact` repository.
+- The package manager is missing, or too old to resolve without installing: yarn 2 to 4.13, bun before 1.2 or a project with only `bun.lockb`, a Python without pip.
+- Resolving takes longer than the check allows (20 seconds at most), or the workspace has more manifests than a check reads.
+
+Some packages are not verified at all, and the agent is told which:
+
+- a git or URL dependency, or a package whose version is only known at install time;
+- a Python package with no wheel: the check never builds a source distribution;
+- a file a requirements file includes (`-r`, `-c` inside the file).
+
+A requirements file has no lockfile: when the agent edits it, the lines it adds or changes are checked on their own. `pip install -r <file>` (and `uv pip install -r`, `uv pip sync`) then checks the lines the file added or changed since your last commit, with what they pull in. A file git does not track is checked whole.
+
+A check holds at most 5,000 packages: past that, the agent is told how many were not checked.
+
+If the check cannot run (you are not signed in, CybeDefend cannot be reached, or diff scans are [stopped for your organization](#when-vibedefend-stops)), the call goes ahead. On Claude Code, Codex and VS Code, the agent is told the packages were not checked. A command not listed above is not checked before it runs; what it writes to one of the lockfiles VibeDefend reads is caught by [the end-of-turn check](#the-end-of-turn-check). Outside a CybeDefend project, nothing is checked.
 
 ### Thresholds
 
@@ -853,8 +872,16 @@ The call went ahead without a [package check](#package-check), and the message s
 |---|---|
 | no CybeDefend sign-in was found on this machine | Run `vibedefend login`. |
 | CybeDefend could not be reached, did not answer in time, or could not check them right now | Nothing: the next call is checked as usual, and the end-of-turn check tries again for what reached a lockfile. |
+| the check could not run in time: the hook had no time left to ask CybeDefend | Resolving the packages used the time your agent gives its hooks. Nothing to do: the end-of-turn check tries again for what reached a lockfile. |
+| CybeDefend did not accept the request | Run `vibedefend update`. If it keeps happening, check with an organization administrator that VibeDefend is given to you in this organization. |
 | VibeDefend diff scans are paused for your organisation | See [When VibeDefend stops](#when-vibedefend-stops). |
 | VibeDefend could not tell which directory the command runs in | The command changes directory in a way only known when it runs (`cd $DIR`, `cd -`). Run it from the project folder. |
+
+</Accordion>
+
+<Accordion title="My agent says some packages were not verified, or their dependencies were not checked">
+
+The call was checked, but not all of it. The message gives the reason, one of the [limits of the check](#limits-of-the-check). What later reaches a lockfile is checked by [the end-of-turn check](#the-end-of-turn-check).
 
 </Accordion>
 
