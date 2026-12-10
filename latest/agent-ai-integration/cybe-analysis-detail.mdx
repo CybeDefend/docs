@@ -45,7 +45,7 @@ Using custom tools built specifically to interact with the knowledge graph, the 
 
 1. Navigate to **Project Settings**
 2. Find the **Cybe Analysis** section
-3. Toggle **Enable Cybe Analysis**
+3. Turn on **Analyze and prioritize vulnerabilities with Cybe**
 4. Save your settings
 
 <Warning>
@@ -82,6 +82,30 @@ Once configured, Cybe Analysis automatically:
 3. **Adds detailed comments** to vulnerabilities like a security expert would
 4. **Updates vulnerability status** (confirmed, false positive, etc.)
 
+### Following an Analysis in Progress
+
+Scanner results reach the results pages as soon as the scanners finish, so you can start triaging while Cybe is still reviewing. The **Scan progress** panel on the results pages shows where the **Cybe AI analysis** stands:
+
+| Step | What is happening |
+|------|-------------------|
+| **Indexing code** | Cybe builds the knowledge graph of your code. |
+| **Waiting for scanner results** | Cybe waits for the SAST and IaC scanners to finish. |
+| **Waiting for an AI slot** | Your analysis waits its turn. The panel shows its approximate position. |
+| **AI analysis** | Cybe reviews the findings. The panel shows how many it has covered. |
+
+### When an Analysis Stops Early
+
+When the analysis does not run to the end, the panel shows **AI analysis skipped**, **AI analysis interrupted** or **AI analysis failed**, with the reason. The findings Cybe reviewed before it stopped keep their verdicts, and your scanner findings are not affected.
+
+| Reason shown | What to do |
+|--------------|------------|
+| There were no SAST or IaC results to analyze. | Nothing: the scan left no new finding for Cybe to review. |
+| AI result improvement is turned off for this project.<br />Cybe did not analyze this scan, for instance because Cybe Analysis is turned off for the project. | Turn on **Analyze and prioritize vulnerabilities with Cybe** in the project settings, then run a new scan. |
+| Your organization's analysis quota is used up. | Check your Cybe Analysis credits in [AI Usage & Entitlements](/latest/plateform-overview/plan-&-pricing/ai-usage-tracking). |
+| The code could not be indexed.<br />Indexing the code took longer than allowed.<br />Indexing the code never reported its end. | Run a new scan: Cybe needs your code indexed before it can review findings. |
+| No AI slot came free within the allowed wait.<br />The analysis ran past its time limit.<br />The scan reached its maximum duration. | Run a new scan: Cybe reviews the findings it has not covered yet. |
+| The analysis ran into an error.<br />The AI analysis service could not be reached. | Run a new scan. |
+
 ### Priority Assignment
 
 If **vulnerability triage** is enabled in settings:
@@ -104,6 +128,23 @@ Each analyzed vulnerability receives a comment from Cybe
 <Frame>
   <img src="/images/agent-ai/false-positive-detection.png" alt="Cybe Analysis False Positive Detection" style={{ borderRadius: '0.5rem' }} />
 </Frame>
+
+### In Your Reports
+
+With **Detailed Report** on (the default), the project's **OWASP Top 10**, **CWE Top 25** and **Reports by Scanner Type** reports in HTML and PDF print a **Cybe Analysis** box for the findings Cybe reviewed: its verdict, **Why it matters**, and **How to fix** (**Recommended action** for a false positive). Organization and team reports do not include it.
+
+### When an Analysis Is Out of Date
+
+A verdict reflects the finding and the project's security context at the time Cybe reviewed it. On SAST, IaC and CI/CD findings, CybeDefend flags a verdict that may be out of date:
+
+| Flag | When it appears |
+|------|-----------------|
+| **This agent analysis predates the latest security context** | You changed the project's **Security Context** settings after the verdict. |
+| **This agent analysis dates from a previous scan** | A scan of the same type ran after the verdict. |
+
+- In the results list, an amber warning icon next to the finding's analysis marks gives the reason when you hover it.
+- On the finding's page, a banner gives the reason, with **Re-run agent analysis** to have Cybe review that finding again.
+- On the SAST, IaC and CI/CD results pages, a banner counts the analyses that predate the security context, with **Re-run all**.
 
 ---
 

@@ -27,7 +27,7 @@ Looking for the CybeDefend editor extension (scans, DeepFix, gutter icons)? See 
 
 <Steps>
   <Step title="Install">
-    Run the installer, pick your region, and keep **OpenCode** ticked in the list of detected agents:
+    Run the installer, pick where to set it up (asked when you run it in a repository or a folder; see One repository or folder only below) and your region, and keep **OpenCode** ticked in the list of detected agents:
 
     ```bash
     npx -y @cybedefend/vibedefend@latest install
@@ -92,6 +92,10 @@ Both versions read the same config folder, so the one plugin file and the one `c
 VibeDefend can also update itself in the background, which rewrites the plugin without printing anything. A running V2 goes on using the plugin it loaded, with its guards on, until the next `opencode service restart`.
 
 ---
+
+## One repository or folder only
+
+To set OpenCode up for a single repository or folder instead of your whole machine, run `vibedefend install --repo` there. VibeDefend writes two files there: `.opencode/plugins/cybedefend-vibedefend.js` and the `cybedefend` entry in `opencode.json` (or `opencode.jsonc` if you have one). Both are kept out of git. If your repository versions `opencode.json` (or `opencode.jsonc`), VibeDefend leaves it untouched and writes the `cybedefend` entry to `.opencode/opencode.json` (or `.opencode/opencode.jsonc`) instead, which OpenCode reads after the root file. Only when git tracks both files does VibeDefend leave the MCP server out; the plugin file is still written. On OpenCode V2, run `opencode service restart`, then sign in from the repository with `opencode mcp auth cybedefend`. Run the install again in each worktree you use. See [One repository or folder only](/latest/agent-ai-integration/vibedefend#one-repository-or-folder-only).
 
 ## Uninstall
 

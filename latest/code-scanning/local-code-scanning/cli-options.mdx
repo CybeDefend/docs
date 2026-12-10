@@ -19,20 +19,28 @@ Usage:
 
 Available Commands:
   completion  Generate the autocompletion script for the specified shell
+  compliance  View compliance and policy violation data
+  container   Container image scanning
   help        Help about any command
-  login       Authenticate with CybeDefend (OAuth browser flow or PAT)
-  logout      Clear stored credentials
+  login       Authenticate with CybeDefend
+  logout      Remove stored CybeDefend credentials
+  overview    Get security overviews
+  project     Manage projects
+  report      Generate security reports
   results     Get scan results
   scan        Start a new scan
+  team        Manage teams
   version     Show the version of cybedefend
 
 Flags:
-      --api-url string    API URL (default "https://api-us.cybedefend.com")
-      --region string     Platform region: us or eu (default "us")
-      --ci                CI mode
-      --config string     Config file (default is $HOME/.cybedefend/config.yaml) (optional)
-      --debug             Debug mode
-  -h, --help              help for cybedefend
+      --api-url string         API URL (default "https://api-us.cybedefend.com")
+      --auth-endpoint string   Auth endpoint URL (optional, derived from --region by default)
+      --ci                     CI mode
+      --config string          Config file (default is $HOME/.cybedefend/config.yaml) (optional)
+      --debug                  Debug mode
+  -h, --help                   help for cybedefend
+      --pat string             Personal Access Token (PAT) — create one in Account Settings → Personal Access Tokens
+      --region string          Platform region to use: us or eu (ignored if --api-url is provided) (default "us")
 
 Use "cybedefend [command] --help" for more information about a command.
 ```
@@ -328,13 +336,113 @@ cybedefend results --project-id your-project-id --type sca --grouped
 cybedefend results --project-id your-project-id --type sast --all=false --page 2
 ```
 
-### 3. `version`
-Displays the CLI version:
+### 3. `compliance`
+
 ```bash
-cybedefend version
+cybedefend compliance history [flags]
+cybedefend compliance violations [flags]
+cybedefend compliance stats [flags]
 ```
 
-### 4. `completion`
+Reads the results of your [policies](/latest/plateform-overview/key-features/policy-management) on a project and prints them as JSON on stdout. No file is written. Each subcommand takes `--project-id`, or reads `project_id` from the config file or `CYBEDEFEND_PROJECT_ID`.
+
+| Subcommand | Flags (default) | Prints |
+|------------|-----------------|--------|
+| `history` | `--page` (`1`), `--page-size` (`20`), `--start-date`, `--end-date` | The project's completed policy evaluations, newest first: `entries`, `total`, `page`, `pageSize` |
+| `violations` | `--page` (`1`), `--limit` (`20`) | Every policy violation recorded on the project, newest first: `violations`, `total`, `page`, `limit` |
+| `stats` | `--start-date`, `--end-date` | The violation counters and the compliance status of the project |
+
+`--page-size` and `--limit` accept 1 to 1000.
+
+`--start-date` and `--end-date` take a date (`2026-12-01`) or a UTC date and time (`2026-12-01T09:00:00Z`). The range applies only when you pass both: with one of them alone, no range is applied. A date without a time means midnight UTC, so to include the whole last day, pass the day after it as `--end-date`.
+
+`compliance stats` prints:
+
+```json
+{
+  "totalViolations": 1,
+  "blockedCount": 1,
+  "warnedCount": 0,
+  "applicablePoliciesCount": 1,
+  "complianceStatus": "Non-Compliant"
+}
+```
+
+`blockedCount` and `warnedCount` split `totalViolations` by the action of the rule that was broken (`block` or `warn`). `applicablePoliciesCount` is the number of policies that apply to the project.
+
+| `complianceStatus` | Meaning |
+|--------------------|---------|
+| `Pending` | The project has not been evaluated yet, or an evaluation is running |
+| `Non-Compliant` | At least one violation of a `block` rule is counted |
+| `Compliant` | Any other case |
+
+### 4. `overview`
+
+```bash
+cybedefend overview project [flags]
+```
+
+Prints the finding counts of a project and its CybeRisk Score as JSON on stdout.
+
+| Flag | Default | What it does |
+|------|---------|--------------|
+| `--project-id` | from config / env | Project to summarize |
+| `--branches` | all branches | Comma-separated branch names. Only findings on these branches are counted |
+
+```json
+{
+  "totalBySeverity": [
+    { "severity": "CRITICAL", "count": 2 },
+    { "severity": "HIGH", "count": 5 },
+    { "severity": "MEDIUM", "count": 9 }
+  ],
+  "totalByState": [
+    { "state": "to_verify", "count": 12 },
+    { "state": "confirmed", "count": 4 },
+    { "state": "resolved", "count": 21 }
+  ],
+  "totalByAnalysisType": [
+    { "analysisType": "SAST", "count": 7 },
+    { "analysisType": "IAC", "count": 2 },
+    { "analysisType": "SCA", "count": 6 },
+    { "analysisType": "CONTAINER", "count": 0 },
+    { "analysisType": "CICD", "count": 0 },
+    { "analysisType": "SECRET", "count": 1 }
+  ],
+  "vulnerabilitiesOverTime": [
+    { "date": "2026-12-08", "severity": "critical", "count": 2 },
+    { "date": "2026-12-08", "severity": "high", "count": 5 },
+    { "date": "2026-12-08", "severity": "medium", "count": 9 }
+  ],
+  "riskScore": 89,
+  "riskLevel": "critical"
+}
+```
+
+| Key | What it holds |
+|-----|---------------|
+| `totalBySeverity` | Findings still to handle (`to_verify` and `confirmed`) per severity: `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `NONE`. A severity without findings is left out |
+| `totalByState` | Every finding per triage state, resolved and ignored ones included |
+| `totalByAnalysisType` | Findings still to handle per scan type: `SAST`, `IAC`, `SCA`, `CONTAINER`, `CICD`, `SECRET` |
+| `vulnerabilitiesOverTime` | Findings open (not resolved, ignored or not exploitable) at the end of each day, per severity, from the day of the first finding to today |
+| `riskScore`, `riskLevel` | The project's [CybeRisk Score](/latest/plateform-overview/key-features/cyber-risk-score) and its [level](/latest/plateform-overview/key-features/cyber-risk-score#risk-levels): `critical`, `high`, `medium` or `low` |
+
+`--branches` filters the counts, not the score: `riskScore` and `riskLevel` always describe the branch the CybeRisk Score is computed on.
+
+<Note>
+`compliance` and `overview` write their JSON to stdout together with the CLI's own lines: the banner, unless you pass `--ci`, and a `Using config file: …` line whenever the CLI finds a config file. Before you pipe the output into `jq` or save it to a file, pass `--ci` and give your settings by flag or environment variable rather than in a config file.
+</Note>
+
+### 5. `version`
+Displays the CLI version:
+```bash
+cybedefend version --ci
+```
+```text
+2026-12-09 10:24:17 [INFO] CybeDefend CLI version 2.1.2
+```
+
+### 6. `completion`
 Generates shell autocompletion for bash, zsh, etc.:
 ```bash
 cybedefend completion [shell]

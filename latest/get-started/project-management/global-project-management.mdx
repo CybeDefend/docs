@@ -36,6 +36,12 @@ The table supports searching by project name. You can also click a project row t
 (PS: of course our API is not vulnerable, it's just an example :) )
 </Note>
 
+## Branch Filter
+
+The stats and the project table count the branches selected in the branch filter. It reads **All branches** when the page opens. When you open it, each project's reference branch, marked ★, is selected, so the totals count only reference branches. Tick branches per project to change the selection, or click **All branches** to count every branch again.
+
+A project's reference branch is its default branch when that branch has been scanned, otherwise `main` or `master`. When none of the listed projects has one, every branch stays selected.
+
 ---
 
 ## Recommended Usage

@@ -13,7 +13,6 @@ description: "Scan container images stored in Red Hat Quay registry."
 | **Namespace (Organization/User)** | Organization or username | `myorganization` |
 | **Robot Account Username** | Robot account username | `myorganization+deploy_robot` |
 | **Robot Account Token** | Robot account token | `*****` |
-| **Description** | Optional description | `Production Quay registry` |
 
 ## How to Configure Quay.io Container Registry
 
@@ -63,6 +62,13 @@ The robot token is only displayed once when created. Make sure to copy it immedi
     - Verify robot username format: `organization+robot_name`
     - Check if the robot account has been deleted
     - Ensure the token is correct
+    - Ensure the Quay Host is correct. When you save a credential, a host that CybeDefend cannot use is also reported as invalid credentials (see **Registry Host Refused**).
+  </Accordion>
+  <Accordion title="Registry Host Refused" icon="plug-circle-xmark">
+    CybeDefend sends your robot token only to a host that answers as a container registry, over HTTPS, from the public internet. Otherwise saving the credential, browsing images and starting a scan fail, and the token is not sent. Browsing images then reports *The host did not answer like a container registry*, or that the host must be a public HTTPS host.
+
+    - Check the **Quay Host** for a typo, and enter the registry host alone: `quay.io`, or the host of your self-hosted Quay.
+    - A Quay reachable only on a private network or through a VPN cannot be connected.
   </Accordion>
   <Accordion title="Permission Denied" icon="ban">
     - Verify robot account has read access to the repository

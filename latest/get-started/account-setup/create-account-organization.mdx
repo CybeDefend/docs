@@ -102,7 +102,24 @@ You can create multiple organizations if you manage different companies, clients
 
 ---
 
-## 3. Connect Your Repositories
+## 3. Choose Your Products
+
+Once the organization exists, CybeDefend asks **Which product do you want to activate?** Tick one product or both, then confirm.
+
+| Product | What it does | To start |
+|---|---|---|
+| **AppSec Platform** | Finds and fixes the vulnerabilities of your repositories: SAST, SCA, secrets, IaC and container scans. | Free trial: 10 scans and 50 Cybe credits, no card needed. |
+| **VibeDefend** | Secures the code your coding agents write (Claude Code, Cursor, Codex…). | Free monthly allowance, no card needed. |
+
+The AppSec Platform trial is offered once per organization. To keep scanning once it is used up, choose a plan in [Billing & Subscription](/latest/plateform-overview/plan-&-pricing/manage-billing-subscription).
+
+You can activate the other product later, or deactivate one, in **Organization Settings** → **Billing & Subscription**, under **Products**. Deactivating a product deletes nothing: reactivate it to find everything as it was.
+
+Each member holds only the products you give them: see [Per-member product access](/latest/get-started/account-setup/managing-access-org-teams#per-member-product-access).
+
+---
+
+## 4. Connect Your Repositories
 
 1. **Select Your Version Control Platform**  
    CybeDefend supports GitHub. Check out our [Detailed Integration Guides](/latest/get-started/connect-your-source-code/connect-github) for each platform.
@@ -120,3 +137,50 @@ You can create multiple organizations if you manage different companies, clients
 <Tip>
 Once your repositories are connected, scans start automatically—no extra steps required.
 </Tip>
+
+---
+
+## Delete an Organization
+
+An organization is deleted over the API, by the account that created it, with a 6-digit code e-mailed to that account's address.
+
+<Warning>
+Deleting an organization cannot be undone. As soon as the code is accepted, the organization is gone for every member, and its teams, projects, scans, findings, policies, stored files, integrations and pending invitations are erased. Its subscriptions are cancelled at once: usage not billed yet is invoiced, and the rest of the period is not refunded. Member accounts, yours included, are kept.
+
+Nothing changes on GitHub, GitLab, Jira, Linear or Slack: remove the CybeDefend app there yourself if you no longer need it.
+</Warning>
+
+1. Ask for the code. It is sent to the creator's e-mail address, and the answer (`202`) gives its expiry as `expiresAt`:
+
+   ```bash
+   curl -X POST "https://api-eu.cybedefend.com/organization/$ORG_ID/deletion-code" \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+2. Send the code as `code` in the body of the delete call:
+
+   ```bash
+   curl -X DELETE "https://api-eu.cybedefend.com/organization/$ORG_ID" \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"code":"012345"}'
+   ```
+
+Use `https://api-us.cybedefend.com` if your organization is on the US cloud. To get a token, see the [API introduction](/latest/api-reference/introduction). A delete call without a 6-digit `code` in its body is refused with `400`.
+
+| Limit | Value |
+|---|---|
+| A code is valid | 10 minutes, once. Asking for a new code replaces the previous one. |
+| Tries per code | 5, then ask for a new code |
+| Codes sent | 3 an hour, at least 60 seconds apart |
+| Wrong codes | 10 within 24 hours lock the deletion for 24 hours, and the creator is told by e-mail |
+
+A refusal carries its reason as `code` in the response body:
+
+| `code` | HTTP | Meaning |
+|---|---|---|
+| `NOT_ORGANIZATION_CREATOR` | 403 | The call was not made with the account that created the organization. |
+| `DELETION_CODE_INVALID` | 400 | The code is wrong, expired or already used. |
+| `DELETION_CODE_ATTEMPTS_EXCEEDED` | 400 | The code's 5 tries are used: ask for a new code. |
+| `DELETION_CODE_RATE_LIMITED` | 429 | A code was sent less than 60 seconds ago, or 3 codes were sent this hour: wait before asking again. |
+| `DELETION_LOCKED` | 429 | Too many wrong codes: the deletion is locked for 24 hours. |

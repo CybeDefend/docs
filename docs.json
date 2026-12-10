@@ -97,6 +97,7 @@
                 "group": "Agent & AI Integration",
                 "pages": [
                   "/latest/agent-ai-integration/vibedefend",
+                  "/latest/agent-ai-integration/vibedefend-mcp-proxy",
                   "/latest/agent-ai-integration/cybe-mcp",
                   "/latest/agent-ai-integration/cybe-chat-detail",
                   "/latest/agent-ai-integration/cybe-analysis-detail",
@@ -197,7 +198,8 @@
               {
                 "group": "Issue Tracker Integrations",
                 "pages": [
-                  "/latest/issue-tracker-integrations/jira"
+                  "/latest/issue-tracker-integrations/jira",
+                  "/latest/issue-tracker-integrations/linear"
                 ]
               },
               {

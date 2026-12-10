@@ -1,0 +1,303 @@
+---
+title: "Checking the MCP Servers Your Agents Use"
+description: "Put VibeDefend between your coding agents and their MCP servers so every server and tool is checked against your organization's MCP policy, then see and block those servers from the dashboard."
+---
+
+Your coding agents reach third-party MCP servers: a ticket tracker, a database, a documentation server, anything you added to their config. VibeDefend can sit between the agent and each of those servers. Every server and every tool your agent calls is then checked, and your **organization's MCP policy** decides what the agent may do with a flagged one. Your own decision on a server outranks the verdict in both directions, except for a server your organization blocks: nothing on your machine reopens it.
+
+This is separate from the [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) server, which is CybeDefend's own. The proxy never wraps it.
+
+<Note>
+The proxy works machine-wide. When VibeDefend is set up for [one repository or folder only](/latest/agent-ai-integration/vibedefend#one-repository-or-folder-only), it is off: see [In a repository or folder setup](#in-a-repository-or-folder-setup).
+</Note>
+
+---
+
+## Turn it on
+
+`vibedefend install` asks **Put the VibeDefend proxy in front of your MCP servers?**, yes by default. It wraps the MCP servers already configured in each supported client and keeps a copy of every config file it rewrites, next to it, as `<file>.vibedefend-<timestamp>.bak`. It then takes over the sign-ins Claude Code or Codex already hold for the HTTP servers, and offers to open your browser for the ones left (see [Signing in to an HTTP server](#signing-in-to-an-http-server)).
+
+Answer no and your configs are left alone. On a machine where the proxy is already in place, the question reads **Keep the VibeDefend proxy in front of your MCP servers?**, and answering no takes it back out.
+
+Any time after that, one command does the same thing:
+
+```bash
+vibedefend sync                   # put the proxy in front of every configured server
+vibedefend sync --dry-run         # show what would change, write nothing
+vibedefend sync --client cursor   # one client only
+```
+
+Running it again only wraps what was added since, so it is safe to re-run whenever you add a server. Pass `--no-backup` to skip the `.bak` copies, `--json` for machine-readable output.
+
+| Client | File VibeDefend rewrites | `--client` |
+|---|---|---|
+| **Claude Code** | `~/.claude.json`: your user-level servers, and the ones `claude mcp add` records for a folder | `claude-code` |
+| **Cursor** | `~/.cursor/mcp.json` | `cursor` |
+| **VS Code** | `Code/User/mcp.json` in your user settings folder (`~/Library/Application Support/` on macOS, `%APPDATA%` on Windows, `~/.config/` on Linux) | `vscode` |
+| **Windsurf** | `~/.codeium/windsurf/mcp_config.json` | `windsurf` |
+| **Claude Desktop** | `Claude/claude_desktop_config.json` in the same user settings folder | `claude-desktop` |
+
+A wrapped entry runs `vibedefend mcp --name <server>`. The original entry is kept in `~/.cybedefend/mcp/upstreams.json`, which is what [`vibedefend unwrap`](#taking-it-back-out) restores from.
+
+These stay out of the proxy:
+
+- CybeDefend's own MCP server.
+- The MCP servers of Codex, Antigravity and OpenCode: VibeDefend does not rewrite their configs.
+- A server declared in a file inside a project (such as `.mcp.json`), the MCP servers that come with a Claude Code plugin, and connectors added from a claude.ai account.
+- A VS Code entry that uses an `${input:…}` placeholder: only VS Code can ask you for its value. Replace the placeholder with an environment variable, then run `vibedefend sync`.
+- Every server of a config file that contains comments or trailing commas: the file cannot be rewritten without dropping them. Remove them, then run `vibedefend sync`.
+
+<Note>
+The entries the proxy writes run `vibedefend mcp`, so they need a `vibedefend` on your **PATH** that has the `mcp` command. If there is none (you installed through `npx` with `--no-global`), or it is an older release, VibeDefend says so and leaves every config untouched. Install or upgrade the CLI globally with `npm install -g @cybedefend/vibedefend@latest`, then run `vibedefend sync`. If you switch Node versions (with nvm, for one), each version has its own global install: install VibeDefend under the version you use.
+</Note>
+
+### Keeping servers you add later wrapped
+
+Once the proxy is in place, a server you add later is wrapped on its own: each time your agent starts a server that is already behind the proxy, VibeDefend puts any server added since behind it too. The added server runs through the proxy the next time your client starts it.
+
+For Claude Code, you can also run that check at the start of every session:
+
+```bash
+vibedefend sync --hook claude-code                # add the hook
+vibedefend sync --hook claude-code --remove-hook  # remove it
+```
+
+This adds a `SessionStart` hook to `~/.claude/settings.json` that runs `vibedefend sync --quiet`. It prints nothing unless something needs saying (a server it wrapped, a config file it could not read, a server it left alone), and what it prints lands in the agent's context. `--hook` accepts `claude-code` only. If your `settings.json` contains comments, VibeDefend does not edit it: add the hook by hand.
+
+---
+
+## Signing in to an HTTP server
+
+A server reached over HTTP usually wants an authorization of its own. `vibedefend connect` takes over the sign-in **Claude Code** or **Codex** already holds for that server (nothing opens, nothing is asked), and otherwise runs the OAuth flow in your browser. A server started as a local command needs nothing.
+
+```bash
+vibedefend connect --all        # every HTTP server, skipping the connected ones
+vibedefend connect <name>       # one server
+vibedefend connect --url <url>  # a URL that is not in your client config yet
+```
+
+Give it a name, `--url` or `--all`: it never picks for you.
+
+| Option | What it does |
+|---|---|
+| `--token <bearer>` | Store this bearer token instead of running the browser flow (CI). One server at a time. |
+| `--no-browser` | Print the authorization URL instead of opening a browser (headless, SSH). |
+| `--no-reuse` | Always run the browser flow: do not take over an agent's sign-in. |
+| `--force` | Authorize again even when a usable token is stored. |
+| `--client-id <id>` / `--client-secret <secret>` | Use a client registered by hand, for a server with no dynamic client registration. |
+| `--callback-port <port>` | Listen on this loopback port for the callback, for a client whose redirect URI was registered by hand. Remembered per server with `--client-id`. |
+| `--scope <scope>` | Override the scopes the server advertises. |
+| `--strict-issuer` | Refuse an authorization server that does not implement RFC 9207, instead of warning. On anyway when your organization's policy turns on **Strict OAuth issuer**. |
+| `--json` / `--quiet` | Machine-readable output / print the outcome only. |
+
+When a server has no token it accepts (none was stored, or it was revoked and could not be renewed), your agent sees a single tool, `vibedefend_connect_required`, which asks you to run `vibedefend connect <name>` in a terminal and start another session.
+
+---
+
+## What your agent sees
+
+Each server and each tool your agent calls gets a verdict, and your organization's policy decides what the agent is given:
+
+| The server is | Your agent gets |
+|---|---|
+| **Clean**, not checked yet, or allowed by you | Every tool, as the server sent it. |
+| **Suspicious** (in either mode), or its tool list changed during the session | Every tool, plus `vibedefend_alert`. You confirm the call before it is sent. |
+| **Malicious** or named in a malware advisory, and your organization's mode is **Warn** | Every tool, plus `vibedefend_alert`. The call goes through, and its result comes back with a warning in front of it. |
+| **Malicious** or named in a malware advisory, and the mode is **Block**. Or denied by you, or [blocked by your organization](#blocking-a-server-for-the-whole-organization), whatever the verdict | A single tool, `vibedefend_blocked`. Every call to the server is refused. |
+
+When `vibedefend_alert` is added, a flagged tool keeps its name and parameters, but its description is replaced by a notice saying what was found. Calling `vibedefend_alert` or `vibedefend_blocked` gives your agent the server, the finding, the tools involved, and the command that changes the outcome (`vibedefend allow <server>` or `vibedefend deny <server>`). For a server your organization blocks, the agent is told that only your organization can lift the block.
+
+**Confirming a call.** Before a call to a suspicious server, your client asks you **Send the call anyway?**, naming the server, the tool and what was found. **Do not ask again for this server during this session** is ticked by default. Answer no and the call is not sent, and you are asked again at the next call. A question left unanswered for 5 minutes counts as a no. If your client cannot show such a question, the call goes through, and `vibedefend_alert` tells your agent to tell you what was flagged before it uses the server.
+
+**Tool results.** Whatever the verdict, VibeDefend reads each tool result on your machine. A result that tries to give your agent instructions comes with a warning in front of it under **Warn**, and is withheld under **Block**.
+
+---
+
+## Your own decision
+
+```bash
+vibedefend allow <server>           # use it even when VibeDefend flags it
+vibedefend deny <server>            # refuse it whatever the verdict
+vibedefend allow <server> --clear   # back to VibeDefend's own verdict (deny --clear does the same)
+```
+
+`<server>` is the name `vibedefend status` shows, usually the name of the entry in your client config: the one `vibedefend_alert` tells your agent to give you. An unknown name makes the command list the names it knows. The decision applies on this machine and outranks the verdict in both directions: an `allow` makes a flagged server's tools available, a `deny` makes a clean server's tools unavailable. A server [your organization blocks](#blocking-a-server-for-the-whole-organization) is the one thing an `allow` cannot reopen.
+
+---
+
+## Where you stand
+
+```bash
+vibedefend status
+vibedefend scan
+vibedefend scan --name <server>
+vibedefend scan --json
+```
+
+`vibedefend status` ends with the proxy's section: whether the proxy is installed, whether the `vibedefend` on your PATH can run it, then one line per server VibeDefend has checked, with its verdict, how many tools it offers, which of them were flagged, and your own decision when you made one. It also names any `${VARIABLE}` a wrapped entry uses that is not set in your environment, the usual reason an otherwise correct server answers `401`.
+
+During a session, a tool is judged when your agent first calls it. `vibedefend scan` starts every registered server once, with no agent in the loop, and has all of their tools judged: the quick way to see what VibeDefend makes of a server you just added. It points to `vibedefend connect <name>` for an HTTP server that needs a sign-in, and exits with code `1` when a server cannot be reached, is malicious, or is denied by you.
+
+---
+
+## The organization's MCP policy
+
+The policy lives on the organization and applies on every machine that works under it. Set it in **Organization settings → VibeDefend**, in the **VibeDefend MCP policy** card, then **Save policy**:
+
+| Setting | What it does |
+|---|---|
+| **On a malicious verdict**: **Warn** or **Block** | **Warn** keeps a malicious server's tools available and alerts your agent and you. **Block** refuses the calls and replaces the server's tools with `vibedefend_blocked`. A suspicious verdict always asks you before the call, in both modes. |
+| **Strict OAuth issuer** | Signing in to an MCP server, with `vibedefend connect` or during `vibedefend install`, is refused when its authorization server does not implement RFC 9207, instead of a warning. Most public servers do not implement it yet. |
+
+An organization that never changed the policy works under **Block**, with **Strict OAuth issuer** off. If you cannot change these settings, ask an organization administrator. The **MCP servers** page shows the mode in its header.
+
+To see which organization your machine works under, and its policy:
+
+```bash
+vibedefend org          # the organization and its policy, e.g. "Policy: mode=block, strict issuer: off"
+vibedefend org <id>     # work under another organization you belong to
+```
+
+The organization you select decides which policy and which blocks apply on your machine, and where its reports go.
+
+---
+
+## What leaves your machine
+
+- To check a server: its URL, or its package name and version. For any other local command, a fingerprint of it and the name of its entry in your config.
+- To judge a tool: its definition (name, description and parameters), the first time CybeDefend meets that exact definition.
+- The reports described below.
+
+The arguments of a call and what a tool returned never leave your machine.
+
+---
+
+## What your organization sees
+
+Each machine running the proxy reports the MCP servers its agents use (with the verdict, the action applied, how many tools each offers and which are flagged), and the calls the proxy refused, asked you about, warned on, or whose result it flagged. A report names the server, the tool, the coding agent and the outcome, never the arguments of a call or what it returned. A server shows up shortly after an agent session starts it, and calls follow within about a minute. When CybeDefend cannot be reached, reports wait on your machine and are sent later.
+
+A report also carries the project the session works on, when VibeDefend can tell which one it is. **Claude Code** gets it from the `.cybedefend/config.json` or the git `origin` of the folder the agent was launched in. Any other agent needs it named outright: set `CYBEDEFEND_PROJECT_ID` to a project UUID in the environment the agent starts from, and every report from that session carries that project. It also wins over `.cybedefend/config.json` for Claude Code. Calls reported without a project still reach the dashboard, but filtering the activity timeline on a project leaves them out.
+
+Open **MCP** in the VibeDefend navigation. The **MCP servers** page has one row per server: a remote server, a package, or a local command.
+
+| Column | What it holds |
+|---|---|
+| **Server** | The host, the npm or PyPI package (with its version when there is one), or the name of the entry in the client config, above the kind: **Remote server**, **Package** or **Local command**. |
+| **Verdict** | **Malicious**, **Suspicious**, **Clean** or **Unverified**. |
+| **Action applied** | What the agent was given: **Allowed**, **Asks the user**, **Warns**, **Blocked** or **Pending**. |
+| **Tools** | How many tools the server offers, and how many of them are flagged. |
+| **Members · agents** | Who uses it, and from which coding agent. |
+| **Seen** | When it was last seen. |
+
+Filter on the verdict, on blocked or not blocked, on a coding agent, or search a host, a package or a name. Open a row for who uses the server (from which agent, on which project), its flagged tools with the reason each was flagged, its malware advisories, and its latest flagged calls. Depending on your access, the page lists every member's servers and calls, with a **User** filter, or only your own: then it says **You only see your own servers and calls.**
+
+<Note>
+A machine appears here, and applies your organization's blocks, when it runs **VibeDefend 1.7.0 or later**. An earlier version reports nothing.
+</Note>
+
+The same calls appear on the VibeDefend [Activity](/latest/agent-ai-integration/vibedefend#in-the-dashboard) page.
+
+---
+
+## Blocking a server for the whole organization
+
+A block refuses a server on every member's machine, for the calls that go through VibeDefend, **whatever the mode** and whatever the member's own `allow`. It reaches sessions that are already open within **15 minutes**, and so does lifting it. A block stays in force even when VibeDefend is turned off for your organization.
+
+<Warning>
+A block reaches a server only where VibeDefend is in front of it: an entry the proxy wrapped in a [supported client's config](#turn-it-on), on a machine running VibeDefend 1.7.0 or later set up machine-wide. These never go through the proxy, so a block does not refuse them:
+
+- connectors added from a claude.ai account: block those in your claude.ai organization settings;
+- MCP servers that come with a Claude Code plugin;
+- servers declared in a project's `.mcp.json`;
+- the MCP servers of Codex, Antigravity and OpenCode, and every server on a machine where VibeDefend is set up for one repository or folder only.
+</Warning>
+
+On the **MCP servers** page:
+
+| How | What it blocks |
+|---|---|
+| Open a row, then **Block for the whole organization** | That row's server: its host for a remote server, its package (every version) for a package, that command for a local command. |
+| **Add a server to block**, type **Host** | A remote server at that host. Enter the host name alone, for example `mcp.example.com`: no scheme, path, port, wildcard or IP address. |
+| **Add a server to block**, type **Package** | An npm or PyPI package, every version. Choose the **Package registry** and enter the name without a version, for example `postmark-mcp` or `mcp-server-fetch`. |
+
+An organization holds up to **500** blocked servers at a time. The blocked servers are listed beside the server list, under **Blocked by the organization**, and in **Organization settings → VibeDefend**, under **Blocked MCP servers**. Each one shows who added it and when, with an **Unblock** button. If **Block for the whole organization**, **Add a server to block** or **Unblock** is not offered to you, ask an organization administrator.
+
+<Accordion title="Over the API">
+
+Use your region's base URL (`https://api-eu.cybedefend.com` or `https://api-us.cybedefend.com`) and an access token, as described in the [API introduction](/latest/api-reference/introduction).
+
+| Action | Request |
+|---|---|
+| Read the MCP policy | `GET /mcp/organization/{organizationId}/policy` (the policy is under `data`) |
+| Replace the MCP policy | `PUT /mcp/organization/{organizationId}/policy` with both `mode` (`warn` or `block`) and `strictIssuer` (`true` or `false`) |
+| List the blocked servers | `GET /organization/{organizationId}/mcp/blocks` |
+| Block a server | `POST /organization/{organizationId}/vibedefend/mcp/blocks` |
+| Lift a block | `DELETE /organization/{organizationId}/mcp/blocks/{blockId}` |
+
+```bash
+# Replace the policy: send both fields
+curl -X PUT https://api-eu.cybedefend.com/mcp/organization/$ORG_ID/policy \
+  -H "Authorization: Bearer $CYBEDEFEND_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "mode": "block", "strictIssuer": true }'
+
+# Block a host for the organization
+curl -X POST https://api-eu.cybedefend.com/organization/$ORG_ID/vibedefend/mcp/blocks \
+  -H "Authorization: Bearer $CYBEDEFEND_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "target": { "type": "host", "value": "mcp.example.com" } }'
+```
+
+`target.type` is `host` (the host name alone) or `package` (`npm:<name>` or `pypi:<name>`, without a version). Each block in the list carries its `id`, which lifting it takes, who added it and when.
+
+</Accordion>
+
+---
+
+## In a repository or folder setup
+
+When VibeDefend is set up for [one repository or folder only](/latest/agent-ai-integration/vibedefend#one-repository-or-folder-only), the proxy is off: your MCP servers are not checked, not reported to your organization, and not reached by its blocks.
+
+- `vibedefend install --repo` offers to remove a machine-wide setup, the proxy included.
+- `vibedefend sync` and `vibedefend connect` stop and point to `vibedefend install --machine`, which sets VibeDefend up for the whole machine.
+- `vibedefend scan`, `vibedefend allow` and `vibedefend deny` act only on servers an earlier machine-wide setup left behind the proxy, and say so. `vibedefend status` lists those servers, and `vibedefend unwrap` takes them out.
+
+---
+
+## Taking it back out
+
+```bash
+vibedefend unwrap               # restore every original entry
+vibedefend unwrap --dry-run     # show what would change, write nothing
+vibedefend unwrap --client vscode
+```
+
+Each entry is restored from `~/.cybedefend/mcp/upstreams.json`; the `.bak` copies are left for you. If you added the Claude Code `SessionStart` hook, remove it too (`vibedefend sync --hook claude-code --remove-hook`), or it puts the proxy back at your next Claude Code session. `vibedefend uninstall` does both first, so removing VibeDefend leaves your MCP servers as it found them.
+
+---
+
+## Commands
+
+```text
+vibedefend sync               Put the proxy in front of the MCP servers your clients configure
+vibedefend unwrap             Take the proxy back out, restoring each original entry
+vibedefend connect            Authorize VibeDefend against an HTTP MCP server
+vibedefend scan               Reach every registered server once and report what it answers
+vibedefend allow <server>     Use a server even when VibeDefend flags it
+vibedefend deny <server>      Refuse a server whatever the verdict
+vibedefend org [id]           Show or select the organization, and show its MCP policy
+vibedefend status             The install state, ending with the proxy's verdicts
+```
+
+---
+
+## Related docs
+
+<CardGroup cols={2}>
+  <Card title="VibeDefend, one command to wire every agent" icon="bolt" href="/latest/agent-ai-integration/vibedefend">
+    The installer, what it sets up in each coding agent, and setting it up for one repository or folder only.
+  </Card>
+  <Card title="Cybe MCP, connect every AI agent" icon="plug" href="/latest/agent-ai-integration/cybe-mcp">
+    CybeDefend's own MCP server and its tools: the one server the proxy never wraps.
+  </Card>
+</CardGroup>

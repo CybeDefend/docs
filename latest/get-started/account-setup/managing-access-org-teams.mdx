@@ -42,9 +42,24 @@ Each organization has at least **one** Team Manager, who can manage team members
   <img src="/images/get-started/setting-up-account/invite-dialog.png" alt="Invite Organization Member Popup" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
+The dialog offers only the roles your own role lets you give:
+
+| Your role | Roles you can give |
+|---|---|
+| Creator | Administrator, Manager, Billing Manager, Member |
+| Administrator | Manager, Billing Manager, Member |
+| Manager | Member |
+
+In **Team Assignments (Optional)**, pick only teams where you are a Team Manager (the creator and administrators can pick any team): any other team gets the whole invitation refused.
+
+<Note>
+An invitation gives only what its sender can still give when it is accepted. If the sender has left the organization, or their role no longer lets them give the invited role, the invitation can no longer be accepted: send a new one. Teams and products the sender can no longer give are left out.
+</Note>
+
 2. **Pending Invitations**  
    - Once invited, the user appears in the member list with a **Pending** status.
    - You can cancel the invite at any time if needed.
+   - An invitation that gives the AppSec Platform (an Administrator's always does) holds an AppSec Platform seat until it is accepted, cancelled or expires, and it is refused when no seat is free. An invitation that gives VibeDefend alone takes no seat. See [Seats and Invitations](/latest/plateform-overview/plan-&-pricing/manage-billing-subscription#seats-and-invitations).
 
 <Frame>
   <img src="/images/get-started/setting-up-account/invite-pending-list.png" alt="Pending Invitation List" style={{ borderRadius: '0.5rem' }} />
@@ -62,6 +77,30 @@ Each organization has at least **one** Team Manager, who can manage team members
 <Note>
 Admins can revoke an invitation before it’s accepted, ensuring you maintain full control over who joins your organization.
 </Note>
+
+### Per-member product access
+
+Each member holds only the products given to them: the **AppSec Platform**, **VibeDefend**, both, or none. A member who opens a product they do not hold sees that they don't have access to it, and is asked to request it from an administrator.
+
+- **When inviting**: tick the products under **Products** in the invite dialog. It offers only the products active on the organization and, if you are a Manager, only those you hold yourself.
+- **Afterwards**: the creator and administrators change a member's products with **Manage** in the member list. Unticking every product is allowed: the member stays in the organization with no product.
+- The creator and administrators always hold both products. Making a member an Administrator gives them both, so a member without the AppSec Platform needs a free seat for it.
+
+Over the API, `products` is a field of the invitation (`appsec`, `vibedefend`); leave it out to give every active product you can give. A member's products are set in one call:
+
+```bash
+curl -X POST "https://api-eu.cybedefend.com/organization/$ORG_ID/invite" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"dev@example.com","role":"member","products":["vibedefend"]}'
+
+curl -X PUT "https://api-eu.cybedefend.com/organization/$ORG_ID/members/$USER_ID/products" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"products":["appsec","vibedefend"]}'
+```
+
+Use `https://api-us.cybedefend.com` if your organization is on the US cloud.
 
 ---
 

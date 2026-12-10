@@ -134,6 +134,25 @@ Access tokens expire after 10 minutes. Repeat the exchange in Step 2 to obtain a
 
 ---
 
+## Request Format
+
+Send request bodies uncompressed, with no `Content-Encoding` header.
+
+<Warning>
+**A compressed request body is refused with `400`.** A body sent with `Content-Encoding: br`, `gzip` or `deflate` is not decoded, so it fails JSON parsing. If your HTTP client or an outbound proxy compresses what it sends, turn that off for the CybeDefend API.
+</Warning>
+
+| Direction | Compression |
+|---|---|
+| Request body | Not accepted: send it uncompressed. |
+| Response body | Send `Accept-Encoding: br` or `gzip`: responses over 1 KB come back encoded. |
+
+### Request Body Size
+
+A request body is read up to **1 MiB**. A larger body is refused with `413` before the request is processed: split a bulk call into several requests. The routes that take a file upload are the exception: their multipart files have their own limits.
+
+---
+
 ## API Key — Deprecated
 
 <Warning>
