@@ -1,0 +1,142 @@
+---
+title: "Unattended agents"
+sidebarTitle: "Unattended Agents"
+description: "How VibeDefend finds a coding agent that acts without asking, what it still enforces when nobody approves each step, and the settings to use for an agent left to run on its own."
+---
+
+An agent that approves its own actions (an auto-approve setting, a mode that skips confirmations, a headless or scripted run, a session nobody watches) has nobody to stop a bad step. What still checks each step is VibeDefend's hooks. Action Guards and the package check decide on their own, before the call runs: neither one waits for an answer.
+
+---
+
+## Finding an agent that acts without asking
+
+The [agent access map](/latest/vibedefend/agent-access-map) flags such an agent as **Acts without asking**. VibeDefend reads it from the agent's own settings on the workstation, each time it takes a map. Only the answer leaves the machine: the map carries an access of kind `auto-approve` (see `vibedefend access-map --json --no-send`), never the setting behind it.
+
+| Agent | What VibeDefend reads | Flagged when |
+|---|---|---|
+| Claude Code | `~/.claude/settings.json`, and the `.claude/settings.json` and `.claude/settings.local.json` of the repository the map is taken in | `permissions.defaultMode` is `bypassPermissions` or `auto`, or `permissions.allow` lets every shell command run (`Bash`, `Bash(*)`, `Bash(:*)` or `Bash(*:*)`) |
+| Claude Code | The mode of the last Claude Code session the VibeDefend hooks saw | That session ran in `bypassPermissions` (the mode `--dangerously-skip-permissions` starts) or `auto`, in the last 7 days |
+| Codex | `config.toml` in `CODEX_HOME`, by default `~/.codex` | `approval_policy = "never"` or `sandbox_mode = "danger-full-access"`, at the top of the file or in a profile |
+| Cursor, Windsurf, VS Code Copilot, Google Antigravity, OpenCode | Nothing | Never: the map does not show **Acts without asking** for them |
+
+Other Claude Code modes, and a narrow rule such as `Bash(npm test:*)`, are not flagged. In `config.toml`, a commented-out line is ignored, and an option you pass to Codex on its command line is not read.
+
+### What the map shows
+
+In the agent's coverage, under **Autonomy**:
+
+| | |
+|---|---|
+| Access | **Acts without asking**, target `approvals turned off in its settings` |
+| Risk | **Critical** |
+| State | **Protected** when the agent's VibeDefend hooks run: *Action Guards check each action before it runs; nobody is asked*. **No guardrail** otherwise. |
+| Fix offered | Hooks not wired: `vibedefend install` (for Codex: *Codex acts without asking and nothing checks what it does: install VibeDefend to wire its Action Guards hooks.*). Hooks wired but not run this week: `npx -y @cybedefend/vibedefend@latest doctor`. |
+
+On the workstation, the notice **VibeDefend found what only you can fix on this machine**, shown at session start at most once a day, includes `<Agent> acts without asking: turn off automatic approval in <Agent>'s settings.`
+
+### Fixing it
+
+- **Keep the agent autonomous, and checked.** Wire its hooks with `vibedefend install` and make sure they run (`vibedefend status`, `vibedefend doctor`). The access then shows **Protected**.
+- **Or turn automatic approval off.** In Claude Code: another `permissions.defaultMode`, no rule that allows every shell command, and no session started with `--dangerously-skip-permissions` (the next session the hooks see in another mode replaces the one on record). In Codex: another `approval_policy` and `sandbox_mode`.
+
+Then run `vibedefend access-map` on the workstation to send a fresh map.
+
+---
+
+## What still runs when nobody approves
+
+Once an agent's hooks run, the map counts **Acts without asking** as **Protected**: Action Guards check each action before it runs, and nobody is asked. What runs in each agent's unattended modes:
+
+| Agent | Mode | What VibeDefend does |
+|---|---|---|
+| Claude Code | `bypassPermissions` or `auto`, from the settings or `--dangerously-skip-permissions` | The hooks run, and Claude Code passes them the mode of the session. Action Guards check each call before it runs. |
+| Claude Code | Print mode (`claude -p`) | The hooks run. In print mode, Claude Code runs no hook from a project folder it does not trust, and a setup for [one repository only](/latest/agent-ai-integration/vibedefend#one-repository-or-folder-only) puts them in that repository's `.claude/settings.local.json`. |
+| Codex | Any, `codex exec` included | `codex exec` runs the hooks too. Codex runs no hook you have not trusted: on that machine, open Codex, run `/hooks` and trust the `cybedefend` entries (in a setup for one repository, trust the folder first). See [Codex setup gotcha](/latest/agent-ai-integration/vibedefend#codex-setup-gotcha). |
+| Google Antigravity | `agy --dangerously-skip-permissions` | No hook runs, on any event: no rules, no Action Guards, no package check, no session review. |
+| OpenCode | Any mode that loads its plugin | A guard blocks the call or lets it through, on every tool call (MCP tools and sub-agents included). It never waits for an answer. |
+| OpenCode V1 | `--pure` or `OPENCODE_PURE=1` | No plugin is loaded: no rule and no guard run. |
+| OpenCode | `opencode run` | On V1, the end-of-session review, and the end-of-turn package check that runs with it, need a session that stays open after the answer. On V2 they run in the background after `opencode run` exits, and it prints none of it. |
+
+VS Code Copilot runs no guard hook, so nothing blocks its tool calls. For what runs on Cursor and Windsurf, see [Supported agents](/latest/agent-ai-integration/vibedefend#supported-agents).
+
+### When a call goes through unchecked
+
+In any mode, these cases let calls through unchecked:
+
+| When | What goes unchecked |
+|---|---|
+| The machine holds no usable VibeDefend sign-in (run `vibedefend login`) | Action Guards may not be enforced, and the package check does not run. |
+| The folder has no CybeDefend project | Everything: VibeDefend is off for that session. See [A folder with no project](/latest/agent-ai-integration/vibedefend#a-folder-with-no-project). |
+| Your organization's **Guard judgments** are stopped | Action Guards stop blocking, for the whole organization. See [When VibeDefend stops](/latest/vibedefend/usage-and-limits#when-vibedefend-stops). |
+| Your organization's **Diff scans** are stopped | Every package check lets the call through. |
+| The package check cannot run (CybeDefend cannot be reached, for example) | The packages of that call. |
+| Action Guards find no file, command or URL to check in the tool call | That call, unless `CYBEDEFEND_GUARDS_STRICT=1` is set (see [Recommended settings](#recommended-settings)). |
+
+<Warning>
+An unattended run has nobody to see that a call went through unchecked. Run `vibedefend status` on the machine before you leave an agent running: it reports the sign-in and a live check.
+</Warning>
+
+---
+
+## Deny, Warn, and nobody to ask
+
+| Verdict | The call | The agent | A person |
+|---|---|---|---|
+| Action Guards **Deny** | Not run | Reads the reason, which starts with `[VibeDefend Action Guards]`, as the call's error. A refusal does not end the session: the agent goes on. | Nobody is asked. The refusal shows as **Block** in Activity. |
+| Action Guards **Warn** | Runs | Claude Code, Codex and OpenCode give the agent the warning, which starts with `[VibeDefend Action Guards · WARN]`. Cursor and Antigravity do not pass it to the agent. | Nobody is asked. The warning shows as **Warn** in Activity. |
+| A package that does not pass the [package check](/latest/vibedefend/package-check) | Not run, on every agent that checks before the call: the check refuses, it never asks | Gets the packages, the reasons and a link to the check | Open the check and [**Allow for the project**](/latest/vibedefend/package-check#allowing-a-refused-package): the same call then passes. Until then, it is refused every time. |
+
+Unattended, a **Warn** is a record you read afterwards. Set the guards that must stop an agent to **Deny**.
+
+A call to an MCP server the proxy finds suspicious waits for your answer in the client: unanswered for 5 minutes, it is not sent, and a client that cannot show the question sends it. See [What your agent sees](/latest/agent-ai-integration/vibedefend-mcp-proxy#what-your-agent-sees).
+
+### Non-blocking mode
+
+By default, the agent stops for you twice on business-rule proposals: the Accept / Reject picker for pending proposals at session start, and the question before it proposes a rule at the end of a session. With nobody in the chat, it waits on them.
+
+With non-blocking mode on:
+
+- no hook asks anything;
+- the agent is told not to list, accept or reject pending proposals: they stay for a person to review in the dashboard;
+- at the end of a session, the agent proposes at most one missing rule, which waits in the dashboard like the others.
+
+Nothing else changes: Action Guards and the package check never wait for an answer, with or without it. To turn it on for the unattended agent only, set `CYBEDEFEND_NON_BLOCKING=1` in its environment: the questions stay for you on the same machine. See [Non-blocking mode](/latest/agent-ai-integration/vibedefend#non-blocking-mode).
+
+---
+
+## Seeing what an unattended agent did
+
+The **Activity** page of the VibeDefend dashboard holds the record (details in [Audit trail](/latest/vibedefend/audit-trail#where-to-read-it)):
+
+- **Latest activity** lists, newest first, the actions a guard refused (**Action refused by a guard**) or flagged (**Guard warning**) with the rule, the tool and the agent, the diff scans and package checks, and the MCP calls. Filter **Type** on **Block** or **Warn**, and **Coding agent** on the agent.
+- **Active sessions** lists the coding agents seen in the last 15 minutes, through MCP or a guard trigger.
+
+A tool call Action Guards allow leaves no event: the timeline shows what was refused, flagged, scanned or called through MCP, not every step the agent took.
+
+When Claude Code, Codex or OpenCode served during the week without the VibeDefend hooks running, the access map says so: *served this week without the VibeDefend hooks running: nothing checked what it did*, with `npx -y @cybedefend/vibedefend@latest doctor` as the fix.
+
+---
+
+## Recommended settings
+
+For an agent that runs unattended, combine:
+
+| Setting | Where | What it gives you |
+|---|---|---|
+| The agent's hooks wired and running | `vibedefend install`, then `vibedefend status` (`vibedefend doctor` repairs). On Codex, trust the `cybedefend` hooks in `/hooks`. | Each call checked before it runs. The map shows **Acts without asking** as **Protected**. |
+| A mode that runs the hooks | Not `agy --dangerously-skip-permissions`. On OpenCode V1, not `--pure` or `OPENCODE_PURE=1`. | In those modes no VibeDefend hook runs. |
+| A valid sign-in | `vibedefend login` on the machine, checked by `vibedefend status` | Without one, Action Guards may not be enforced. |
+| Guards set to **Deny** | The project's **Action Guards** tab (filter **Action** on **Warn** to find what only warns; see [AI Detection and Response](/latest/vibedefend/ai-detection-and-response)), or **Switch to deny on N projects** in the [agent access map](/latest/vibedefend/agent-access-map) | A denied call is refused with nobody there. A warned one runs. |
+| **Package check** on | On by default: the install question, or `"enablePackageCheck": false` under `hooks` in `~/.cybedefend/runtime-config.json` to turn it off | A package that does not pass is refused before it is on disk. On VS Code Copilot, install commands are checked at the end of the turn only. On OpenCode, also keep the **End-of-session gap analysis** on: its end-of-turn check is the only one there. |
+| **Non-blocking mode** | `CYBEDEFEND_NON_BLOCKING=1` in the agent's environment | No hook waits on a proposal question. |
+| Strict Action Guards | `CYBEDEFEND_GUARDS_STRICT=1` in the agent's environment | A tool call Action Guards cannot check is refused instead of let through. Tools that carry no file, command or URL (a todo list, a sub-agent) still pass. |
+| **On a malicious verdict**: **Block** (the default) | **Settings → VibeDefend**, **VibeDefend MCP policy** | Every call to a malicious MCP server is refused instead of warned. If you cannot change it, ask an organization administrator. |
+
+<CardGroup cols={2}>
+  <Card title="Agent access map" icon="map" href="/latest/vibedefend/agent-access-map">
+    What each agent on a workstation can reach, and which guardrail covers it.
+  </Card>
+  <Card title="Audit trail" icon="clock-rotate-left" href="/latest/vibedefend/audit-trail">
+    The timeline of what your agents did, and the agents at work.
+  </Card>
+</CardGroup>

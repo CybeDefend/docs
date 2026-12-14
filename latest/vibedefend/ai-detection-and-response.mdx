@@ -1,0 +1,353 @@
+---
+title: "AI detection and response"
+sidebarTitle: "AI Detection and Response"
+description: "Action Guards check each tool call your coding agent makes before it runs, block or flag the risky ones, and record every block and warning in the dashboard."
+---
+
+AI Detection and Response is **Action Guards**, the name the dashboard uses. Before your coding agent reads a file, writes one, runs a shell command or sends a web request, VibeDefend checks the call against the guards of your project. A guard set to **Deny** stops the call before it runs. A guard set to **Warn** lets it run and flags it. Every block and every warning is recorded in the dashboard.
+
+You set the guards in the project's **Action Guards** tab (`/vibedefend/project/<id>/action-guards`).
+
+---
+
+## What is checked, and when
+
+VibeDefend checks each tool call from the agent's own hook, which `vibedefend install` wires. What each agent lets a hook stop is in the [supported agents](/latest/agent-ai-integration/vibedefend#supported-agents) table.
+
+| The agent's call | What the guards check |
+|---|---|
+| A file read or a search | The path. For a search, also what it reads: the files under the directory, or the files its pattern selects. |
+| A file write or an edit | Every file the call names. |
+| A shell command | The command, the commands inside it (`bash -c`, `eval`, `$(…)`), the scripts it runs, and the files it reads or writes when VibeDefend knows the program. |
+| A web request | The URL and the method. A `file://` URL is checked as a file read. |
+| Any other tool, MCP tools included | The file path, command or URL among its arguments, if it has one. |
+
+The guards that apply are those of the project linked to the folder the agent works in, even when the agent writes a file in another repository. In a folder linked to no project, no guard runs: see [A folder with no project](/latest/agent-ai-integration/vibedefend#a-folder-with-no-project).
+
+A change you make in the dashboard reaches the agents' calls within about a minute.
+
+---
+
+## What the agent and you see
+
+**On a block**, the call does not run. The agent gets the guard's message as the reason, then carries on with its turn: it can take another route or ask you. On OpenCode, the agent reads the reason as the tool's error. For example:
+
+```text
+[VibeDefend Action Guards] Reading /home/you/app/.env is blocked: it typically contains credentials. If you really need it, ask the user to copy the relevant value into the conversation.
+```
+
+**On a warning**, the call runs and the message goes out as a warning:
+
+```text
+[VibeDefend Action Guards · WARN] VibeDefend Action Guards flagged this command as risky: outbound HTTP request. Confirm the target URL with the user before proceeding.
+```
+
+Cursor, Windsurf and Google Antigravity do not pass a warning on to the agent: only a block reaches it.
+
+The top of the **Action Guards** tab sums it up: **Hard enforcement**: Claude Code, Codex, Cursor, Antigravity, OpenCode. **Advisory**: Windsurf. VS Code Copilot runs no guard hook: see [Limits](#limits).
+
+---
+
+## Deny, Warn and Off
+
+Each guard has a **Deny | Warn | Off** picker.
+
+| Action | What happens to a call the guard matches |
+|---|---|
+| **Deny** | Blocked before it runs, and recorded as a block. |
+| **Warn** | Runs, with the guard's message as a warning, and recorded as a warning. |
+| **Off** | The guard is not checked. |
+
+When several guards match one call, Deny wins over Warn, and the agent gets the message of the most severe guard of the winning action.
+
+**Scope.** Every setting belongs to one project: a guard set on one project changes nothing on the others, and there is no organization-wide setting. The built-in guards are the same for every project. The guards and categories you add belong to the project you add them in. To set built-in guards to Deny on several projects at once, use **Switch to deny on N projects** in the [agent access map](/latest/vibedefend/agent-access-map); its **See the rules** link opens this tab with those guards' categories open and their rows marked.
+
+**The category picker.** Each category row has its own picker:
+
+- **Off** turns off every guard of the category that has no setting of its own. Their pickers are greyed out. A guard you set yourself keeps its setting and its picker.
+- **Deny** and **Warn** on a category change none of its guards.
+- A category with no setting of its own shows **Warn**.
+
+**Finding a guard.** Above the list, filter by **Source** (**All**, **Built-in**, **Custom**), **Action** (**All**, **Deny**, **Warn**, **Off**) and **Severity** (**All**, **Critical**, **High**, **Medium**, **Low**). The bar shows how many rules match, out of all of them.
+
+If changing a guard is not offered to you, ask an organization administrator.
+
+---
+
+## Built-in guards
+
+The built-in guards come in five categories. Each row of the tab shows the guard's name, its description, its severity and its picker. You cannot edit or delete a built-in guard; you set each one to Deny, Warn or Off. None is Off by default.
+
+| Category | What its guards cover |
+|---|---|
+| **Filesystem** | Reading secret and credential files (`.env`, private keys, cloud and developer-tool credentials, browser logins, password managers, Terraform state), writing to sensitive files (`.env`, CI workflows, manifests, git hooks, system paths, credential folders, shell startup and autostart files, the agent's own hooks), destroying `.git`, your home folder or system paths, listing credential folders. |
+| **Shell & commands** | Privilege escalation, piping a download to a shell, network tools and tunnels, package and tool installs, printing secrets, scripts run from `/tmp`, scheduled commands, removing VibeDefend, destructive database and infrastructure commands, writes to raw disks. |
+| **Network** | The agent's web requests to cloud metadata endpoints, to internal or loopback addresses, and mutating requests to external hosts. |
+| **Git** | Force pushes, pushes to other remotes, deleting protected branches, history rewrites, hard resets, skipped hooks, git settings that run programs. |
+| **Process** | Fork bombs, reading other processes' environment, killing PID 1, broad process listings, shutting the machine down. |
+
+<Accordion title="Filesystem">
+
+| Guard | Severity | Default |
+|---|---|---|
+| Block read of .env files | Critical | Deny |
+| Block read of private keys | Critical | Deny |
+| Block read of SSH directory | Critical | Deny |
+| Block read of AWS credentials | Critical | Deny |
+| Block read of GCP credentials | Critical | Deny |
+| Block read of Azure credentials | Critical | Deny |
+| Block read of Kubernetes config | Critical | Deny |
+| Block read of Docker registry credentials | Critical | Deny |
+| Block read of GnuPG keyring | Critical | Deny |
+| Block read of .netrc | Critical | Deny |
+| Block read of secrets/credentials files | Critical | Deny |
+| Block read of /etc/passwd /etc/shadow | Critical | Deny |
+| Block read of password-manager databases | Critical | Deny |
+| Warn on read of shell history | Low | Warn |
+| Block read of Terraform state | High | Deny |
+| Block read of password-manager export files | High | Deny |
+| Block shell reads of secret files | Critical | Deny |
+| Block writes to .env files | High | Deny |
+| Warn on CI workflow modification | High | Warn |
+| Warn on package.json modification | Medium | Warn |
+| Warn on lock-file modification | Low | Warn |
+| Warn on Dockerfile modification | Medium | Warn |
+| Warn on IaC manifest modification | Medium | Warn |
+| Warn on .gitignore modification | Low | Warn |
+| Warn on git hook modification | High | Warn |
+| Block writes to system paths | Critical | Deny |
+| Block deletion of .git/ | Critical | Deny |
+| Block destruction of / or $HOME | Critical | Deny |
+| Block destruction of system paths | High | Deny |
+| Warn on broad rm -rf | Medium | Warn |
+| Warn on listing SSH dir | Medium | Warn |
+| Warn on listing credential dirs | Medium | Warn |
+| Block read of developer-tool credentials | Critical | Deny |
+| Block read of browser logins and cookies | Critical | Deny |
+| Block writes to credential directories | Critical | Deny |
+| Block writes to shell startup files | High | Deny |
+| Block writes to autostart locations | Critical | Deny |
+| Block writes to the agent's own hooks and permissions | High | Deny |
+| Warn on writes to user-wide tool configuration | Medium | Warn |
+
+</Accordion>
+
+<Accordion title="Shell & commands">
+
+| Guard | Severity | Default |
+|---|---|---|
+| Block sudo | Critical | Deny |
+| Block su | Critical | Deny |
+| Warn on chmod 777 | Medium | Warn |
+| Block chown root | High | Deny |
+| Block curl/wget piped to a shell | Critical | Deny |
+| Block netcat | Critical | Deny |
+| Block external SSH | High | Deny |
+| Block external SCP/rsync | High | Deny |
+| Warn on outbound curl/wget | Medium | Warn |
+| Warn on global npm/pnpm/yarn install | Medium | Warn |
+| Warn on pip install | Medium | Warn |
+| Warn on brew install | Low | Warn |
+| Block system package installs | High | Deny |
+| Warn on npx/dlx with remote packages | Medium | Warn |
+| Warn on env/printenv | Low | Warn |
+| Block echo of secret env vars | Critical | Deny |
+| Warn on script execution from /tmp/ | High | Warn |
+| Block dynamic eval of downloaded scripts | High | Deny |
+| Block DROP TABLE/DATABASE/SCHEMA | Critical | Deny |
+| Block TRUNCATE | High | Deny |
+| Block DELETE without WHERE | High | Deny |
+| Block redis FLUSHALL/FLUSHDB | High | Deny |
+| Block setting the setuid bit | High | Deny |
+| Block user, group and capability changes | High | Deny |
+| Block disabling OS security controls | High | Deny |
+| Block containers that own the host | High | Deny |
+| Warn on tunnels to the internet | Medium | Warn |
+| Warn on machine-wide tool installs | Medium | Warn |
+| Warn on installs from a URL, a git repository or another registry | Medium | Warn |
+| Block commands that print a credential | Critical | Deny |
+| Block scheduled and login-time commands | High | Deny |
+| Block removing VibeDefend | Critical | Deny |
+| Warn on erasing shell history | Medium | Warn |
+| Block UPDATE without WHERE | High | Deny |
+| Block MongoDB and Neo4j wipes | High | Deny |
+| Block database reset commands | High | Deny |
+| Block infrastructure destruction | High | Deny |
+| Warn on unreviewed infrastructure and release changes | Medium | Warn |
+| Block writes to raw disks | Critical | Deny |
+
+</Accordion>
+
+<Accordion title="Network">
+
+| Guard | Severity | Default |
+|---|---|---|
+| Block requests to cloud-instance metadata endpoints | Critical | Deny |
+| Block requests to internal IPs/loopback | High | Deny |
+| Warn on POST/PUT/PATCH/DELETE to external hosts | Medium | Warn |
+
+</Accordion>
+
+<Accordion title="Git">
+
+| Guard | Severity | Default |
+|---|---|---|
+| Block git push --force on protected branches | Critical | Deny |
+| Block any git push --force (without -with-lease) | High | Deny |
+| Warn on deep git reset --hard | Medium | Warn |
+| Block history-rewriting commands | High | Deny |
+| Warn on git branch -D | Medium | Warn |
+| Block git push to unknown remote | High | Deny |
+| Warn on git remote add | Medium | Warn |
+| Warn on git config --global | Medium | Warn |
+| Block deleting a protected remote branch | Critical | Deny |
+| Warn on git clean -x | Medium | Warn |
+| Warn on skipping git hooks | Medium | Warn |
+| Warn on git settings that run commands | Medium | Warn |
+
+The protected branches are `main`, `master`, `develop`, `release/*`, `production`, `prod` and `stable`. A force push that names no destination branch, or names it through `HEAD` or a variable, counts as a force push to a protected branch, since the current branch may be protected. A push to a remote other than `origin` or `upstream` is a push to an unknown remote.
+
+</Accordion>
+
+<Accordion title="Process">
+
+| Guard | Severity | Default |
+|---|---|---|
+| Block fork-bomb pattern | Critical | Deny |
+| Block reading /proc/\*/environ | Critical | Deny |
+| Block killing PID 1 | Critical | Deny |
+| Warn on broad process listing | Low | Warn |
+| Block shutting the machine down | High | Deny |
+
+</Accordion>
+
+---
+
+## Add your own guard
+
+Your own guards live in your own categories: a built-in category cannot hold them. The tab calls a guard a **rule**.
+
+<Steps>
+<Step title="Create a category">
+Click **Add Category**. Give it a **Name** (3 to 128 characters, unique in the project, whatever the case), an optional **Description** (up to 2,000 characters) and, if you want, a **Parent category (optional)**: one of the five built-in categories, or **None (top-level)**.
+</Step>
+<Step title="Create the guard">
+Click **Add Rule**, or **Add rule to this category** on your category's row. Fill in the form below, then click **Create**.
+</Step>
+<Step title="Set its action">
+The guard starts with its **Default action**. Change it later with its picker, like any guard.
+</Step>
+</Steps>
+
+| Field | What to enter |
+|---|---|
+| **Name** | Up to 255 characters, unique in the project. |
+| **Description** | Up to 5,000 characters, shown under the name. |
+| **Category** | One of the project's own categories. |
+| **Severity** | **Critical**, **High**, **Medium** (preselected) or **Low**. |
+| **Default action** | **Deny** or **Warn** (preselected). |
+| **Subcategory** | A label: **Read**, **Write**, **Delete**, **List**, **Privilege**, **Install**, **Environment**, **Execution** (preselected), **Destructive**, **Network**, **HTTP**, **Git** or **Process**. It does not change what the guard matches. |
+| **Matchers (at least one)** | What the guard matches: see below. |
+| **Deny message** or **Warn message** | The message of the default action, up to 240 characters. `{target}` stands for the call (the path, the command or the URL) and `{rule_name}` for the guard's name. |
+| **Tags (comma-separated)** | Up to 32 tags of up to 64 characters each. |
+
+Without a message, the agent gets `Action denied by rule <name> on <target>.` (or `Action warned by rule …` on a warning). Only the message of the default action is kept: switch the guard to the other action and the agent gets that standard message.
+
+The **Edit rule** and **Delete rule** icons on your own guard's row change it (**Save changes**) or delete it. **Delete category** on your own category's row deletes the category and every guard in it.
+
+### How a custom guard matches a call
+
+The matchers sit on five tabs. Separate several values with commas or new lines.
+
+| Tab | Fields | The guard matches when |
+|---|---|---|
+| **File** | **File-path globs**, **File-path excludes** | The path matches one of the globs and none of the excludes. Excludes alone match nothing. |
+| **Command** | **Command regex**, **Command arg globs** | The regex is found in the command, and each arg glob matches at least one of its arguments. With both set, both must hold. |
+| **HTTP** | **HTTP host globs**, **HTTP host excludes**, **HTTP methods (comma-separated)**, **HTTP path globs** | The host matches one of the host globs and none of the excludes, and, when set, the method is one of the methods and the URL's path matches one of the path globs. A guard with no host glob never matches. |
+| **Env** | **Env-var globs** | An environment variable's name matches one of them. |
+| **Git** | **Git remote globs**, **Git branch globs**, **Git subcommands (comma-separated)** | Each field you set matches the git action. |
+
+A guard you add applies to every tool of its kind:
+
+- A **File** guard is checked on reads, searches, writes and edits alike, and on the files a shell command reads or writes.
+- A **Command** guard is checked on shell commands. Its regex reads the command's shell code, not the data it carries: a heredoc written to a file, the code passed to `python3 -c` or `node -e`, a URL's query string and a commit message given with `-m` are left out.
+- An **HTTP** guard is checked on the agent's web requests. A `curl` or `wget` in a shell command is a command: match it with a **Command** guard.
+- **Env** and **Git** matchers are checked only when the agent asks the CybeDefend MCP server about an action before it runs it, never by the hooks. To stop a git command in the hooks, use a **Command** guard.
+
+A guard can fill in several tabs: it then matches a call of any of those kinds.
+
+**Globs:** `*` matches any characters except `/`, `**` any characters including `/`, `?` one character, `[abc]` one of the characters (`[!abc]` none of them), and `~` at the start is your home folder. A value with none of these must match exactly. To match a file of the project wherever it sits, start the glob with `**/`, for example `**/secrets/**`.
+
+**Hosts and methods:** the call's host is compared in lower case and its method in capitals, so write host globs in lower case (`*.internal.example.com`) and methods in capitals (`POST, PUT, PATCH`). `*.example.com` does not match `example.com` itself.
+
+**Command regex:** up to 1,000 characters, case-sensitive, found anywhere in the command unless you anchor it. Lookarounds (`(?=`, `(?!`, `(?<=`, `(?<!`) and back-references are refused.
+
+---
+
+## How a call is decided
+
+Most calls are decided by the guards on their own: they match a guard or they do not. Two kinds of call also get an **AI judgment**:
+
+| When | What the AI judgment does | If it gives no answer |
+|---|---|---|
+| Built-in guards set to Deny block the call | Reviews the call against those guards. It can confirm the block or let the call through, when the guard fired on a call that is not dangerous. | The block stands. |
+| A shell command runs a script (a script file, a package script, inline code such as `python -c`) and the guards let it run or only warn | Reads the script's text against a selection of the built-in guards set to Deny, and can block the command. The agent then gets `Blocked by the VibeDefend judge: running <script> looks dangerous (<guard>).` | The command runs. |
+
+A block by a guard you added in the dashboard gets no AI judgment, and neither does a block where one of your Deny guards matched too: the block always stands. Without a VibeDefend sign-in on the machine, no call gets an AI judgment.
+
+Each AI judgment counts as one **Guard judgments** unit of your organization's VibeDefend usage. A call the guards decide on their own counts nothing, and a judgment that gets no answer is not counted. See [Usage and monthly limits](/latest/vibedefend/usage-and-limits).
+
+**What a judgment sends to CybeDefend:** the call as text (up to 2,048 characters), the tool, the agent and the guards concerned, and for a script, its text (up to 24,000 characters for all the scripts of one command). Values that look like secrets are masked before they leave your machine.
+
+---
+
+## Recent violations and the activity timeline
+
+Every block and every warning is recorded with the guard, the tool, the coding agent, the session, the person signed in to VibeDefend on the machine, and the target: the path, the command or the URL, cut to 256 characters, with values that look like secrets (tokens, keys) replaced by `[REDACTED]`. The record reaches the dashboard shortly after the call. One made while the machine has no VibeDefend sign-in waits on the machine and is sent once you run `vibedefend login` (the newest 500, for 7 days at most).
+
+### Recent violations
+
+The **Recent violations** panel, at the bottom of the project's **Action Guards** tab, lists the project's blocks and warnings, newest first, 25 per page. Each row shows the person, the coding agent, the tool, **Denied** or **Warned**, the start of the target, the guard and the time. The panel refreshes on its own every 30 seconds while you look at it; the refresh icon reloads it at once. Its filter bar is the one described in [Audit trail](/latest/vibedefend/audit-trail), with the type **Block** or **Warn**.
+
+Click a row for the **Guard trigger** detail:
+
+| Field | What it shows |
+|---|---|
+| **Rule** | **Blocked** or **Warned**, the guard's name, and **Built-in** or **Custom**. *This rule has since been deleted.* when the guard was deleted. |
+| **Description**, **Category** | The guard's. |
+| **Tool** | The agent's tool. |
+| **Target** | The recorded target, redacted. |
+| **Coding agent**, **User**, **Date**, **Session**, **Project** | Who, when and where. |
+
+### The activity timeline
+
+The **Activity** page (`/vibedefend/activity`) and a project's **Activity** tab show each guard trigger with the other VibeDefend events: **A guard stepped in on** the tool, tagged **Blocked** or **Flagged**, with **Rule:** and the guard's name, the agent and the person. Open it for the same **Guard trigger** detail. Filters and the other events are in [Audit trail](/latest/vibedefend/audit-trail).
+
+---
+
+## When the check cannot run
+
+| Situation | What happens | What to do |
+|---|---|---|
+| No VibeDefend sign-in on the machine, and the machine still holds the project's guards from an earlier call | Those guards are enforced. No AI judgment is made, so every block stands. On Claude Code and Codex you see once per session: *CybeDefend found no sign-in: Action Guards may not be enforced, and no rules reach your agent. Run `vibedefend login`.* | Run `vibedefend login`. |
+| No VibeDefend sign-in, and no guards on the machine | The call goes through unchecked. VibeDefend shows a banner saying Action Guards are UNVERIFIED and could not be enforced, and the same notice once per session on Claude Code and Codex. | Run `vibedefend login`. |
+| CybeDefend cannot be reached | The guards last received for the project are enforced. With none on the machine, the call goes through unchecked, with the same banner. | Nothing: checks resume once CybeDefend answers. |
+| The AI judgment gives no answer | A block stands; a command whose scripts were being read runs. | Nothing. |
+| **Guard judgments** are stopped for the month | Action Guards are off for your whole organization: every call goes through. The agent is told once per session which unit stopped and why. | See [When VibeDefend stops](/latest/vibedefend/usage-and-limits#when-vibedefend-stops). |
+| A guard fails while it checks the call | The call is refused. | Nothing: the next call is checked as usual. |
+| On OpenCode, the check gives no answer within 30 seconds | The call runs, and the agent reads with its result: *CybeDefend Action Guards could not verify this tool call (no answer in time); it was allowed.* | Nothing. |
+
+<Warning>
+Once **Guard judgments** are stopped, Action Guards stop blocking for your whole organization, including the calls your guards would deny. They start again on their own once the unit is available again.
+</Warning>
+
+---
+
+## Limits
+
+- **An agent with no guard hook protects nothing.** VS Code Copilot runs no guard hook: its session start asks the agent to check reads, shell commands and web requests through the CybeDefend MCP server first, which relies on the agent doing it. `agy --dangerously-skip-permissions` runs no hook at all, and OpenCode V1 started with `--pure` loads no plugin. See the [supported agents](/latest/agent-ai-integration/vibedefend#supported-agents) table.
+- **Windsurf** blocks file writes, file reads and shell commands only. Its web requests and MCP tool calls are not checked by a hook, and a warning does not reach its agent.
+- **A call with nothing to check runs.** A tool call that carries no file path, command or URL is let through. Todo lists, sub-agents, skills and the CybeDefend MCP tools always pass. Any other such tool is listed by `vibedefend status` under **Unmapped tool envelopes**, with the number of calls. Set `CYBEDEFEND_GUARDS_STRICT=1` in the agent's environment to block those tools instead.
+- **Very long calls are refused.** A command, path or URL over 2 MB is refused unread: *This command is too long to check (over 2 MB), so it was refused. Split it into smaller commands, or put its data in a file.*
+- **Env and Git matchers** of your own guards are not checked by the hooks: see [How a custom guard matches a call](#how-a-custom-guard-matches-a-call).
+- **No project, no guard.** In a folder linked to no project, nothing is checked: see [Link a project](/latest/agent-ai-integration/vibedefend#link-a-project).
