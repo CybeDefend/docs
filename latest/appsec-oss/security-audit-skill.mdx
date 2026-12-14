@@ -1,0 +1,176 @@
+---
+title: "The /cybedefend audit skill"
+sidebarTitle: "Audit skill"
+description: "Type /cybedefend in your coding agent for a full security audit of the repository: open source scanners, an AI scanner your agent runs that proves each flaw with a test, a triage of every finding, and a verdict from your policies."
+---
+
+`/cybedefend` is a full security audit of the repository open in your coding agent, in one command. Open source scanners run, then your coding agent acts as the AI scanner: it reviews every entry point for the flaws static scanners cannot see and proves each one with an exploit written as a test. It judges every scanner finding against your code, sends everything to your AppSec OSS dashboard, and your policies give the verdict.
+
+The AI scanner is your own coding agent: no other model, no API key.
+
+## Install
+
+```bash
+npx skills add CybeDefend/cybedefend -g
+```
+
+This installs two skills: `cybedefend` (the audit) and `cybedefend-setup` (an instance on a server or with a cluster). They work with Claude Code, Codex, Cursor and every coding agent that reads skills.
+
+The machine needs Docker running, with Docker Compose 2.24.4 or later, about 4 GB of memory for Docker, git and Node.js.
+
+## Run it
+
+Open your coding agent in the repository to audit, and type:
+
+```text
+/cybedefend
+```
+
+There is no token to copy, no file to edit and no server to start.
+
+### What the first run sets up
+
+It asks nothing:
+
+1. It starts the dashboard on your machine with Docker Compose, on the first open port from 8080, bound to `127.0.0.1`. The first time, Docker downloads the images (about 6 GB, a few minutes). Later runs take seconds and change nothing. When the published images cannot be pulled, it builds them from the source and says so (15 to 30 minutes, once).
+2. It creates the first administrator and a personal access token, saved in `~/.cybedefend/appsec/credentials.json` (mode 600, never printed).
+3. It creates the project of your repository (its id goes in `.cybedefend/config.json`), and a default policy when your team has none: **CybeDefend pre-deploy check**, where critical and high findings block, so does any secret in the code, and medium findings warn. Edit it or turn it off in **Policies**.
+4. It connects the MCP server to Claude Code, for this repository, in Claude Code's own configuration (never in a file of the repository). It loads at the next session. Its name is `cybedefend`, or `cybedefend-local` when another server already holds that name. For another agent, it prints the address to add.
+
+The instance it starts is an ordinary Docker Compose install, kept under `~/.cybedefend/appsec/`: everything on [Install](/latest/appsec-oss/install) applies to it.
+
+---
+
+## What a run does
+
+| Step | What happens |
+|---|---|
+| **1. Scanners** | The open source scanners that fit the repository's stack run and send their results to the dashboard. |
+| **2. AI scanner** | Your agent lists every entry point (routes, message consumers, scheduled jobs, webhooks), with who may call it and the check that enforces it, writes down what the code must never allow, and hunts business logic, access rights, tenants, identity and races. Each flaw is proven by an exploit written as a test in your own test suite. |
+| **3. Triage** | Your agent judges every scanner finding against your code: a true positive (reachable, or proven), or set aside with the reason it checked. |
+| **4. Dashboard** | Everything is sent, and your policies give the verdict. |
+| **5. Report** | What blocks, and the fix for each. |
+
+The run shows live in your browser: each scanner as it runs, the AI scanner's count, each flaw the moment its test proves it, then the verdict. At the end, the audit opens as one page (`.cybedefend/out/audit-report.html`, and a PDF next to it when a browser of the machine can print it), and the project opens in the dashboard with the administrator's password in your clipboard.
+
+The first run reviews the whole repository. Later runs review what the branch changed and the entry points that reach it.
+
+### The scanners
+
+The stack of the repository decides which ones run. They run in Docker, from pinned images; nothing is installed on your machine.
+
+| Area | Tools | Runs when the repository has |
+|---|---|---|
+| Code | Opengrep; Bandit, gosec, Brakeman | Always; Python files, a `go.mod`, a Rails app |
+| Dependencies | Trivy fs, with the full package list (SBOM) | Always. It needs pinned versions: a lockfile or exact versions |
+| Secrets | Gitleaks | Always. It reads the files git sees, never an ignored `.env`, and not the git history |
+| Infrastructure as code | Trivy config; Checkov | Always; Terraform, Dockerfile, Kubernetes, Helm, Bicep, Serverless |
+| CI/CD | zizmor; poutine | `.github/workflows`; GitHub Actions, GitLab CI, Azure Pipelines, Tekton |
+| Containers | Trivy image | An image you name |
+| Entry points, for the AI scanner | OWASP Noir | Always. Its output stays on your machine |
+
+Scanner configuration files in the repository (`.gitleaks.toml`, `trivy.yaml`, `.trivyignore`, `.checkov.yaml` and the like) are never read: a file of the repository cannot change what the scanners detect. To keep a finding out, dismiss it in the dashboard, where the decision is kept.
+
+### The proofs
+
+A lead becomes a finding when a test in your own test framework fails for the reason it claims. Proof tests go in a `tests/security/` folder next to your tests, or in files named like `test_security_*` (Python), `*.security.test.*` (JavaScript, TypeScript) or `*_security_test.go` (Go). Each carries your framework's expected-failure mark (or stays out of the default run), so your suite stays green until the fix. A proof adds no dependency to your project.
+
+A lead it cannot prove goes to the dashboard as a note that cannot block, five at most.
+
+---
+
+## The verdict
+
+| Verdict | Means |
+|---|---|
+| **SHIP** | Nothing to fix. |
+| **SHIP, N things to fix** | It can ship, and here is what to fix: what your policies list, and the flaws proven below high. |
+| **NOT YET** | A flaw is proven by an exploit test at high or critical severity. |
+
+The command exits with code 1 whenever your policies block a finding, and on NOT YET; with 0 otherwise. So **SHIP, N things to fix** can exit 1, and its last line says why. With `CYBEDEFEND_VERDICT=policy`, the words follow your policies too: any blocking finding is NOT YET.
+
+A secret found in the code is always reported with its file, line and kind, never its value, and counts in what to fix. Its owner must revoke and rotate it, whatever the verdict: removing it from the code does not undo the exposure.
+
+---
+
+## Commands
+
+`/cybedefend` is the one to run before each deploy. The others run one step of it, or go further.
+
+| Command | What it does |
+|---|---|
+| `/cybedefend` | The full audit: the whole repository on the first run, what the branch changed after. |
+| `/cybedefend deep` | The heavy audit, for a release: every file, function and method reviewed, several agents at once, each proof challenged. It takes tens of minutes or more and costs several times `/cybedefend`. |
+| `/cybedefend fix` | Fixes what blocks, the most severe first, each fix proven by a test that fails before it and passes after it. Changes to a workflow, a Dockerfile or Terraform are shown to you before they are written. At most three rounds. |
+| `/cybedefend audit` | The whole repository again, then two agents that did not write the review check it: one looks for what it missed, one tries to break each proof. |
+| `/cybedefend scan` | The scanners and the verdict. `--quick` runs the core scanners only. |
+| `/cybedefend triage` | Every scanner finding judged against your code, then the verdict again. |
+| `/cybedefend live` | Replays the proven flaws on your application, started on your machine with throwaway data. Only when you ask. |
+| `/cybedefend import <file>` | Sends the SARIF file of another tool to your dashboard. |
+| `/cybedefend report` | The report of the last run. |
+| `/cybedefend open` | Opens the dashboard and the audit page of the last run. |
+| `/cybedefend replay` | Plays the page of the last run again, as it happened. Nothing runs again. |
+| `/cybedefend setup` | The setup alone. |
+| `/cybedefend-setup` | The second skill: a server, HTTPS, or scans on a Kubernetes cluster. |
+
+`/cybedefend live` starts your application only on `localhost`, refuses a port that already answers (it could be your own application with real data), sends a few requests for each finding and no scan, and removes what it started when it is done.
+
+---
+
+## What it sends, and where
+
+**To your instance** (the one in `~/.cybedefend/appsec/credentials.json`, or the one `CYBEDEFEND_URL` names), and nowhere else:
+
+- each scanner's results, with the values of secrets masked, and the package list of Trivy fs;
+- the AI scanner's findings, each proven one marked proven with its failing test as the reason;
+- the triage: findings set aside with your agent's reason, and on the findings it keeps, its analysis as a comment, the exploitability and a priority;
+- when the instance runs scans on a [cluster](/latest/appsec-oss/kubernetes-scans), the working tree as a ZIP archive (tracked and untracked files, never the ignored ones).
+
+**On your machine only:**
+
+- the context files of OWASP Noir and govulncheck;
+- the token count of the run, read from Claude Code's session log on this machine (the counts only, never the conversation). `CYBEDEFEND_NO_USAGE=1` turns it off.
+
+**Never:** a request to a deployed system or a third party, real credentials or personal data. The audit changes no application code and commits nothing unless you ask.
+
+### What it writes in your repository
+
+| Path | Keep in git |
+|---|---|
+| The proof tests | Yes |
+| `.cybedefend/audit/` (the map and the last audit) | Yes |
+| `.cybedefend/config.json` (the project's id) | Yes |
+| `.cybedefend/out/` (results, `triage.md`, `cybedefend-full.sarif`, the audit page) | No: git ignores it on its own |
+
+<Warning>
+The files of `.cybedefend/` can come with a clone, a pull or a branch, written by someone else. The skill does not apply verdicts this machine did not write: it lists them with a digest and applies them only after you confirm them. It refuses a `.cybedefend/config.json` that names another project than the one this machine knows for the repository, and asks you which one to use.
+</Warning>
+
+---
+
+## When it stops
+
+| What it says | What to do |
+|---|---|
+| Docker is missing or stopped | Start Docker Desktop or OrbStack, then run `/cybedefend` again. The skill installs nothing and removes nothing of yours. |
+| The dashboard was set up by someone else | Create a personal access token in the dashboard (your profile, tab **Access Tokens**), then run `node <skill>/scripts/setup.mjs token` in your own terminal and paste it there. `<skill>` is the skill's folder, for example `.claude/skills/cybedefend`. Never paste a token in the chat. |
+| `.cybedefend/config.json` names another project | Tell the agent which of the two projects to use. |
+| One tool did not finish | The others went through, and the line says why and what it changes. A core scanner that did not finish prevents SHIP. |
+
+---
+
+## On a server, or a cluster
+
+```text
+/cybedefend-setup
+```
+
+The setup skill installs and configures the instance with you, from a clone of the repository, following [Install](/latest/appsec-oss/install), [Run on a server](/latest/appsec-oss/server) and [Run scans on Kubernetes](/latest/appsec-oss/kubernetes-scans).
+
+1. It checks Docker, Docker Compose, `openssl` and the Kubernetes contexts it can see.
+2. It takes a default for each choice (import only, the MCP server on, this machine) and asks only what it cannot decide: scans on one of the clusters it found, and the domain when you want a server.
+3. It repeats the choices and waits for one yes.
+4. It writes the master key and `.env`, connects the cluster (namespace, ServiceAccount, kubeconfig), starts the stack and checks every service.
+5. It tells you how to sign in for the first time, what to back up, and what it wrote, file by file.
+
+It never overwrites `secret-key`, `.env`, `cluster/kubeconfig` or `docker-compose.override.yml`: when one exists, it changes only the lines it needs, after saying which. It never prints a secret, names the kubectl context in every cluster command, and asks again before it applies anything to a cluster that is not on your machine.

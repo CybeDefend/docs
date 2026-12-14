@@ -1,0 +1,385 @@
+---
+title: "Run scans on a Kubernetes cluster"
+sidebarTitle: "Scans on Kubernetes"
+description: "Give your AppSec OSS instance a namespace on a Kubernetes cluster and it runs the scanners there itself: Start Scan, scans of uploaded archives, and a scan on every push."
+---
+
+Without a cluster the instance is import-only. Give it a namespace on a Kubernetes cluster and it runs the scanners there:
+
+- **Start Scan** appears next to **Import results**;
+- an uploaded ZIP archive is scanned;
+- a project linked to GitHub or GitLab can be scanned on every push (**Scan on every commit**, in the project's settings).
+
+Imports keep working either way. To try it on one Mac, with the instance in Docker and the cluster on the same machine, jump to [A local cluster (OrbStack)](#a-local-cluster-orbstack).
+
+<Tip>
+The `/cybedefend-setup` skill does every step of this page with you: it finds your clusters, asks which one to use, writes the kubeconfig and turns scanning on. See [The /cybedefend audit skill](/latest/appsec-oss/security-audit-skill#on-a-server-or-a-cluster).
+</Tip>
+
+## What runs on the cluster
+
+For each scan, the instance starts one pod per enabled scanner in your namespace. A pod downloads the source archive from the instance's storage, runs its tool, and sends its results back to the instance. The SCA pod also sends the full package list (a CycloneDX SBOM), so the branch shows every package with its licenses and whether it is a direct or a transitive dependency.
+
+| Project setting | Scanner | Image | CPU request / limit | Memory request / limit |
+|---|---|---|---|---|
+| Source Code & CI/CD (SAST) | Opengrep | `cybedefend-scanners/opengrep` | 500m / 1 | 1Gi / 2Gi |
+| Source Code & CI/CD (SAST) | zizmor (CI/CD workflows) | `cybedefend-scanners/zizmor` | 100m / 500m | 256Mi / 512Mi |
+| Secret Detection | Gitleaks | `cybedefend-scanners/gitleaks` | 250m / 500m | 512Mi / 1Gi |
+| Infrastructure as code security analysis (IaC) | Trivy (config) | `cybedefend-scanners/trivy-config` | 250m / 1 | 512Mi / 1Gi |
+| Software composition analysis (SCA) | Trivy (filesystem) | `cybedefend-scanners/trivy-fs` | 500m / 1 | 1Gi / 2Gi |
+
+Every pod also requests 1Gi of `ephemeral-storage`, limited to 5Gi. The images are published as `ghcr.io/cybedefend/cybedefend-scanners/<scanner>`, from the open source [cybedefend-scanners](https://github.com/CybeDefend/cybedefend-scanners) repository.
+
+## What the cluster must allow
+
+- **A namespace of its own, per instance.** The instance needs a ServiceAccount there that may create, get, list and delete pods, and create and delete Secrets. Nothing else: it never lists or reads Secrets, and never touches another namespace.
+- **The pods.** They run as user 65532, non-root, with a read-only root filesystem, no Linux capability, the `RuntimeDefault` seccomp profile, and no ServiceAccount token mounted. They meet the `restricted` Pod Security Standard, which the namespace file enforces.
+- **The network, from the pods:**
+  - `CYBEDEFEND_PUBLIC_URL`: the pods send their results to the API under `/api`;
+  - `CYBEDEFEND_STORAGE_PUBLIC_URL`: the pods download the archive with a signed URL;
+  - `ghcr.io`, to pull the images (or your registry, see `CYBEDEFEND_SCANNER_IMAGE_REGISTRY`);
+  - for the SCA scanner, Trivy's vulnerability database, downloaded at each scan: `mirror.gcr.io` by default, `ghcr.io` as Trivy's fallback.
+
+  `localhost` in either URL is the pod itself: use addresses the cluster reaches. Behind the TLS proxy of [Run on a server](/latest/appsec-oss/server) these are the proxy's addresses. Without a proxy, set `CYBEDEFEND_BIND_ADDRESS` to the host interface the cluster reaches.
+- **The network, from the instance:** the instance must reach the cluster's API server, at the `server` address of the kubeconfig.
+
+---
+
+## Connect the cluster
+
+Run every command from `deploy/community`.
+
+<Steps>
+  <Step title="Create the namespace and its ServiceAccount">
+    Two files ship next to the compose file:
+
+    | File | What it creates |
+    |---|---|
+    | `cybedefend-namespace.yaml` | The namespace `cybedefend-scans`, with the `restricted` Pod Security Standard enforced |
+    | `cybedefend-scanner.yaml` | The ServiceAccount `cybedefend-scanner`, what it may do in that namespace, and a long-lived token for it (the Secret `cybedefend-scanner-token`) |
+
+    For another namespace, replace `cybedefend-scans` in every place, in both files. Then apply them:
+
+    ```bash
+    kubectl apply -f cybedefend-namespace.yaml
+    ```
+
+    ```bash
+    kubectl apply -f cybedefend-scanner.yaml
+    ```
+  </Step>
+  <Step title="Optionally, limit what the scan pods reach">
+    `cybedefend-scanner-networkpolicy.yaml` denies every connection to the scan pods, and lets them reach only the cluster's DNS and the instance; the SCA pod may also reach public addresses on port 443, for its vulnerability database. Before you apply it:
+
+    - replace `192.0.2.10/32` with the address that `CYBEDEFEND_PUBLIC_URL` and `CYBEDEFEND_STORAGE_PUBLIC_URL` resolve to from the cluster (one entry per address);
+    - replace `443` with their ports if no TLS proxy fronts them (8080 and 9000 by default);
+    - replace `cybedefend-scans` if you changed it.
+
+    ```bash
+    kubectl apply -f cybedefend-scanner-networkpolicy.yaml
+    ```
+
+    The policy works only on a cluster whose network plugin enforces NetworkPolicies (Calico, Cilium and most managed clusters do): elsewhere it is accepted and changes nothing. A scanner that fails with code 88 or 86 right after you apply it usually means a wrong address or port in the policy.
+
+    To keep the SCA pod off the internet, mirror Trivy's databases in your own registry, set `CYBEDEFEND_SCANNER_TRIVY_DB_REPOSITORY` and `CYBEDEFEND_SCANNER_TRIVY_JAVA_DB_REPOSITORY`, and replace the rule of the `cybedefend-scan-pods-sca-database` policy with your mirror's address.
+  </Step>
+  <Step title="Write the kubeconfig">
+    The kubeconfig you use with `kubectl` is usually not the one to give the instance: write one for the ServiceAccount. Read its token, the cluster's CA certificate (already in base64) and the API server's address:
+
+    ```bash
+    kubectl -n cybedefend-scans get secret cybedefend-scanner-token -o jsonpath='{.data.token}' | base64 -d
+    ```
+
+    ```bash
+    kubectl -n cybedefend-scans get secret cybedefend-scanner-token -o jsonpath='{.data.ca\.crt}'
+    ```
+
+    ```bash
+    kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'
+    ```
+
+    Write `cluster/kubeconfig`, next to `docker-compose.yml`, with those three values in place of the `<…>` placeholders:
+
+    ```yaml
+    apiVersion: v1
+    kind: Config
+    clusters:
+      - name: scans
+        cluster:
+          server: <the address of the API server>
+          certificate-authority-data: <the base64 CA certificate>
+    users:
+      - name: cybedefend-scanner
+        user:
+          token: <the token of the ServiceAccount>
+    contexts:
+      - name: cybedefend-scanner
+        context:
+          cluster: scans
+          user: cybedefend-scanner
+    current-context: cybedefend-scanner
+    ```
+
+    The `server` address must be reachable from the instance's containers. A local cluster (kind, minikube, k3d) often prints `https://127.0.0.1:<port>`, which is the container itself there.
+
+    The services run as user 10001 and read `cluster/` read-only. Make the file readable by that user only:
+
+    ```bash
+    sudo chown 10001:10001 cluster/kubeconfig
+    ```
+
+    ```bash
+    sudo chmod 400 cluster/kubeconfig
+    ```
+
+    Git ignores every file of `cluster/` but its README. The token may create pods in that namespace: keep it as you keep `.env`.
+  </Step>
+  <Step title="Turn scanning on">
+    Set, in `.env`:
+
+    ```bash
+    CYBEDEFEND_SCANNER_KUBECONFIG_FILE=/run/cybedefend-cluster/kubeconfig
+    CYBEDEFEND_SCANNER_NAMESPACE=cybedefend-scans
+    ```
+
+    Then apply it and check the result:
+
+    ```bash
+    docker compose up -d
+    ```
+
+    ```bash
+    docker compose logs security-scanning | grep CLUSTER_
+    ```
+
+    Wait for `CLUSTER_SCANNING_ENABLED namespace=<namespace> instance=<id>` before the first scan (at most 10 seconds after the start): until then, a scan start is refused.
+  </Step>
+</Steps>
+
+### What the kubeconfig may hold
+
+- **Credentials written in the file:** a `token` (recommended), `client-certificate-data` and `client-key-data`, or a user name and password. A client certificate given as file paths (`client-certificate` and `client-key`) works if the files sit in `cluster/` and the paths name them under `/run/cybedefend-cluster/`, for example `/run/cybedefend-cluster/client.crt`.
+- **No plugin.** A user that runs an `exec` or `auth-provider` plugin (`aws eks get-token`, `gke-gcloud-auth-plugin`, `kubelogin`, OIDC) is refused.
+- **A verified API server.** The instance checks the API server's certificate against the cluster's `certificate-authority-data`, or the system's trusted authorities when there is none. It refuses `insecure-skip-tls-verify: true` and a plain `http://` server: anyone on the path could read the token. On a test cluster only, `CYBEDEFEND_SCANNER_ALLOW_INSECURE_TLS=true` accepts them.
+
+### When scanning stays off
+
+| Log line | What to fix |
+|---|---|
+| `CLUSTER_SCANNING_DISABLED reason=kubeconfig_unreadable` | The file is missing, unreadable by user 10001, malformed, or uses a plugin |
+| `CLUSTER_SCANNING_DISABLED reason=insecure_tls` | The kubeconfig turns off the verification of the API server: give the cluster's CA |
+| `CLUSTER_SCANNING_DISABLED reason=cluster_unreachable` | The API server did not answer in time, or answered with an error |
+| `CLUSTER_SCANNING_DISABLED reason=access_denied` | The API server refused the credentials (HTTP 401 or 403), or the ServiceAccount may not do one of the six actions above in that namespace |
+| `CLUSTER_SCANNING_UNREACHABLE_ADDRESS` | A public URL is still a loopback address (`localhost`): the pods cannot reach it |
+
+While scanning is off, the instance stays import-only and starts no pod. It checks again every 5 minutes, and reads the kubeconfig again at each check: once the check passes, scanning turns on without a restart, and a token rotated in the same file is picked up on its own. A namespace change in `.env` needs `docker compose up -d`. A kubeconfig for another cluster needs a restart:
+
+```bash
+docker compose restart security-scanning security-scanning-cron
+```
+
+`CYBEDEFEND_SCANNER_KUBECONFIG_FILE` and `CYBEDEFEND_SCANNER_NAMESPACE` are set together, or neither: with only one of them, the `security-scanning` container refuses to start and says so.
+
+---
+
+## Settings
+
+Each variable is set in `.env`. An empty value counts as unset.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `CYBEDEFEND_SCANNER_KUBECONFIG_FILE` | unset | The kubeconfig, as a path inside the container: `/run/cybedefend-cluster/kubeconfig` for `cluster/kubeconfig` |
+| `CYBEDEFEND_SCANNER_NAMESPACE` | unset | The namespace of the scan pods (a DNS label) |
+| `CYBEDEFEND_SCANNER_IMAGE_REGISTRY` | `ghcr.io/cybedefend` | Where the images are pulled from: `<registry>/cybedefend-scanners/<scanner>:<tag>`. Set it to your mirror |
+| `CYBEDEFEND_SCANNER_IMAGE_TAG` | `1.1.0` | The version of the images. The default is the one this release speaks; change it only to a version the release notes name |
+| `CYBEDEFEND_SCANNER_IMAGE_PULL_SECRET` | unset | The name of a `docker-registry` Secret, in the namespace, for a private registry |
+| `CYBEDEFEND_SCANNER_MAX_CONCURRENT` | `2` | How many scans run at once (1 to 50). Each scan runs up to five pods |
+| `CYBEDEFEND_SCANNER_MAX_CONCURRENT_PER_ORGANIZATION` | the maximum | How many scans of one organization run at once (1 to 50, never more than the maximum). Lower it to reserve slots for the other organizations |
+| `CYBEDEFEND_SCANNER_RESOURCES` | the table above | JSON that overrides a scanner's requests or limits, for example `{"opengrep":{"memoryLimit":"4Gi"}}` |
+| `CYBEDEFEND_SCANNER_KEEP_PODS` | `false` | `true` keeps the pods and Secrets of finished scans, to read their logs; a pod past its deadline is deleted anyway |
+| `CYBEDEFEND_SCANNER_ALLOW_INSECURE_TLS` | `false` | `true` accepts a kubeconfig that does not verify the API server. For a test cluster only |
+| `CYBEDEFEND_SCANNER_TRIVY_DB_REPOSITORY` | unset | Your mirror of Trivy's vulnerability database (`host[:port]/path[:tag]`), for the SCA scanner |
+| `CYBEDEFEND_SCANNER_TRIVY_JAVA_DB_REPOSITORY` | unset | Your mirror of Trivy's Java database, for the same scanner |
+
+A private registry's pull Secret, in the namespace:
+
+```bash
+kubectl -n cybedefend-scans create secret docker-registry cybedefend-pull --docker-server=<registry> --docker-username=<user> --docker-password=<password>
+```
+
+---
+
+## Limits
+
+- **Concurrency.** Past `CYBEDEFEND_SCANNER_MAX_CONCURRENT` running scans, a scan waits as `queued` and starts when a slot frees. So does a scan of an organization that already runs `CYBEDEFEND_SCANNER_MAX_CONCURRENT_PER_ORGANIZATION` scans. A freed slot goes to the organization with the fewest scans running, then to the one whose scan has waited longest. A scan still queued after 6 hours fails.
+- **Time.** A scanner has 2 hours from the start of its scan. A pod still `Pending` after 10 minutes, because no node can take it, fails its scanner.
+- **The archive.** An uploaded archive is refused when it is larger than 5 GiB, holds more than 200,000 entries, or inflates past 5 GiB in total or 1 GiB for one file. Images, media, binaries, archives, logs and dependency and build folders (`node_modules`, `vendor`, `dist`, `build`, `target`…) are dropped before the scan; what is kept must fit 2 GiB as a ZIP and 3 GiB unpacked. Absolute paths, `..` and encrypted archives are refused; links are skipped. An archive with a single top folder (as GitHub's ZIP downloads) is scanned from inside that folder. A scan waits 30 minutes for its archive; until then the project accepts no other scan (cancel it to start another).
+- **No container image scans.** The cluster scans source code only. Scan an image in your CI and import its results as `container` (see [Integrations, imports and CI](/latest/appsec-oss/integrations-and-ci#import-results)).
+- **No scanner enabled.** A scan is refused when every scanner of the project (SAST, IaC, SCA, secrets) is turned off.
+- **The image tag.** An image older than the instance's release, or one that speaks another scan protocol, fails with code 84: set `CYBEDEFEND_SCANNER_IMAGE_TAG` back to the default.
+- **Results behind a proxy.** The route the pods send their results to takes 60 requests a minute per client address. Every pod that reaches the instance from one address (a node's, a NAT's, or your proxy's when it is not in `CYBEDEFEND_TRUSTED_PROXIES`) shares those 60. Past the limit a pod waits and retries, then fails with code 86. With a high `CYBEDEFEND_SCANNER_MAX_CONCURRENT`, make sure the instance sees the pods' own addresses.
+
+---
+
+## When a scanner fails
+
+A failed scan names its code, and the interface shows a sentence for it.
+
+<AccordionGroup>
+  <Accordion title="Scanner codes (80 to 88)">
+    | Code | What happened |
+    |---|---|
+    | 80 | The pod finished without sending its results. |
+    | 81 | The pod stayed `Pending` for more than 10 minutes: no node had room for it, or a node selector or taint kept it off every node. |
+    | 82 | The scanner was still open 2 hours after the scan started. |
+    | 83 | Kubernetes refused to create the Secret or the pod, or the scan had no pod 5 minutes after it started. |
+    | 84 | The image does not speak this release's scan mode or protocol: set `CYBEDEFEND_SCANNER_IMAGE_TAG` to a supported version. |
+    | 85 | The tool itself failed. |
+    | 86 | The results were refused, or the pod could not reach the instance. |
+    | 87 | The pod disappeared before it sent its results. |
+    | 88 | The pod could not download the archive: check that `CYBEDEFEND_STORAGE_PUBLIC_URL` is an address the cluster reaches. The scan's message names the address the pods were given. |
+
+    Codes 61 (out of memory) and 63 (image pull failed) come from the pod's status, and 70 to 79 from the import of the results.
+  </Accordion>
+  <Accordion title="Archive codes (90 to 98)">
+    An uploaded archive refused before any pod starts fails with one of these codes, its message naming the limit or the entry.
+
+    | Code | What happened |
+    |---|---|
+    | 90 | The archive is over 5 GiB, or what is kept for the scanners is over 2 GiB as a ZIP. |
+    | 91 | The archive holds more than 200,000 entries. |
+    | 92 | One file is over 1 GiB unpacked. |
+    | 93 | The archive is over 5 GiB unpacked, or what is kept for the scanners over 3 GiB. |
+    | 94 | The file is not a ZIP archive (a `.tar.gz`, a renamed file) or cannot be read. |
+    | 95 | The ZIP holds no file. |
+    | 96 | The archive is password-protected. |
+    | 97 | An entry's path is absolute or leaves the archive's folder (`..`). |
+    | 98 | No archive was uploaded within 30 minutes of the scan's start. |
+  </Accordion>
+  <Accordion title="Read a scan pod's log">
+    Set `CYBEDEFEND_SCANNER_KEEP_PODS=true` in `.env`, run `docker compose up -d`, and run a scan again.
+
+    Every pod and Secret the instance creates carries the label `cybedefend.io/instance=<id>`. Copy the id from the enable line (`docker compose logs security-scanning | grep CLUSTER_`), or compute it: the first 16 hexadecimal characters of the SHA-256 of `CYBEDEFEND_PUBLIC_URL`, with no trailing slash and the scheme and host in lower case. On Linux:
+
+    ```bash
+    CYBEDEFEND_PUBLIC_URL=https://appsec.example.com
+    CYBEDEFEND_INSTANCE_ID=$(printf '%s' "$CYBEDEFEND_PUBLIC_URL" | sha256sum | cut -c1-16)
+    ```
+
+    On macOS:
+
+    ```bash
+    CYBEDEFEND_INSTANCE_ID=$(printf '%s' "$CYBEDEFEND_PUBLIC_URL" | shasum -a 256 | cut -c1-16)
+    ```
+
+    Then:
+
+    ```bash
+    kubectl -n cybedefend-scans get pods -l app.kubernetes.io/managed-by=cybedefend,cybedefend.io/instance=$CYBEDEFEND_INSTANCE_ID
+    ```
+
+    ```bash
+    kubectl -n cybedefend-scans logs <pod name>
+    ```
+
+    A kept pod's Secret still holds the archive URL until that URL expires. When you are done, turn the setting off again, then delete what was kept. This also deletes the pods of scans still running, which then fail with code 87: run it only once no scan is running.
+
+    ```bash
+    kubectl -n cybedefend-scans delete pods,secrets -l app.kubernetes.io/managed-by=cybedefend,cybedefend.io/instance=$CYBEDEFEND_INSTANCE_ID
+    ```
+
+    Changing `CYBEDEFEND_PUBLIC_URL` while scans run changes the id: delete the pods and Secrets of those scans by hand, with the former id.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## A local cluster (OrbStack)
+
+This runs the instance with Docker Compose and the scans on OrbStack's Kubernetes, on the same Mac. Three addresses differ from a server:
+
+- In a scan pod, `localhost` is the pod. The pods reach the Mac's published ports at `host.docker.internal`, so the public URLs use that host, and the Mac must resolve it too.
+- Inside the instance's containers, `127.0.0.1` is the container. The kubeconfig's `server` is `https://k8s.orb.local:26443`, not the `https://127.0.0.1:26443` of your own kubeconfig.
+- You open the instance at `http://host.docker.internal:8080`, never at `http://localhost:8080`: sign-in is bound to `CYBEDEFEND_PUBLIC_URL`.
+
+Every `kubectl` command below names `--context orbstack`: keep it, so nothing is applied to another cluster of your kubeconfig. Check the context exists with `kubectl config get-contexts orbstack`.
+
+<Steps>
+  <Step title="Resolve host.docker.internal on the Mac">
+    ```bash
+    echo '127.0.0.1 host.docker.internal' | sudo tee -a /etc/hosts
+    ```
+  </Step>
+  <Step title="Point the public URLs at host.docker.internal">
+    Set, in `.env`:
+
+    ```bash
+    CYBEDEFEND_PUBLIC_URL=http://host.docker.internal:8080
+    CYBEDEFEND_STORAGE_PUBLIC_URL=http://host.docker.internal:9000
+    AUTH_COOKIE_INSECURE_LOCALHOST=true
+    ```
+
+    A browser refuses a `Secure` cookie over HTTP anywhere but `localhost`: `AUTH_COOKIE_INSECURE_LOCALHOST=true` drops the flag.
+  </Step>
+  <Step title="Create the namespace and its ServiceAccount">
+    ```bash
+    kubectl --context orbstack apply -f cybedefend-namespace.yaml
+    ```
+
+    ```bash
+    kubectl --context orbstack apply -f cybedefend-scanner.yaml
+    ```
+  </Step>
+  <Step title="Write the kubeconfig">
+    From `deploy/community`:
+
+    ```bash
+    NS=cybedefend-scans
+    KC=cluster/kubeconfig
+    kubectl --context orbstack -n "$NS" get secret cybedefend-scanner-token -o jsonpath='{.data.ca\.crt}' | base64 -d > cluster/ca.crt
+    TOKEN=$(kubectl --context orbstack -n "$NS" get secret cybedefend-scanner-token -o jsonpath='{.data.token}' | base64 -d)
+    kubectl config --kubeconfig "$KC" set-cluster scans --server=https://k8s.orb.local:26443 --certificate-authority=cluster/ca.crt --embed-certs=true
+    kubectl config --kubeconfig "$KC" set-credentials cybedefend-scanner --token="$TOKEN"
+    kubectl config --kubeconfig "$KC" set-context cybedefend-scanner --cluster=scans --user=cybedefend-scanner
+    kubectl config --kubeconfig "$KC" use-context cybedefend-scanner
+    rm cluster/ca.crt
+    unset TOKEN
+    chmod 644 "$KC"
+    ```
+
+    `chmod 644` lets the services' user read the file. Do this on your own machine only.
+  </Step>
+  <Step title="Turn scanning on">
+    Set, in `.env`:
+
+    ```bash
+    CYBEDEFEND_SCANNER_KUBECONFIG_FILE=/run/cybedefend-cluster/kubeconfig
+    CYBEDEFEND_SCANNER_NAMESPACE=cybedefend-scans
+    CYBEDEFEND_SCANNER_KEEP_PODS=true
+    ```
+
+    Then start, or recreate, the stack, and check the log:
+
+    ```bash
+    docker compose up -d
+    ```
+
+    ```bash
+    docker compose logs security-scanning | grep CLUSTER_
+    ```
+
+    Wait for `CLUSTER_SCANNING_ENABLED`, then open **`http://host.docker.internal:8080`** and start a scan.
+  </Step>
+</Steps>
+
+OrbStack's Kubernetes shares Docker's image store, and the scan pods pull an image only when it is not there: images you build yourself on the Mac run with no registry, once tagged `ghcr.io/cybedefend/cybedefend-scanners/<name>:1.1.0` (the default of `CYBEDEFEND_SCANNER_IMAGE_TAG`).
+
+| What you see | What to do |
+|---|---|
+| The instance refuses to start because of `AUTH_COOKIE_INSECURE_LOCALHOST` | The host of `CYBEDEFEND_PUBLIC_URL` is not `localhost`, `127.0.0.1` or `host.docker.internal`. |
+| The sign-in page loops | The browser opened another address than `CYBEDEFEND_PUBLIC_URL`, for example `http://localhost:8080`. Open exactly the public URL. |
+| `CLUSTER_SCANNING_UNREACHABLE_ADDRESS` | A public URL is still `localhost`: see step 2, then `docker compose up -d` again. |
+| `CLUSTER_SCANNING_DISABLED reason=cluster_unreachable` | The kubeconfig's `server` must be `https://k8s.orb.local:26443`: check step 4. |
+| A pod fails with code 63 (image pull failed) | The scanner image is not in Docker's store under the name and tag the instance asks for. |
+
+Another local cluster works the same way, once its API server's address is one the containers reach and its certificate covers that address.

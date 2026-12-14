@@ -1,0 +1,55 @@
+---
+title: "Usage and monthly limits"
+sidebarTitle: "Usage and limits"
+description: "How VibeDefend usage is counted and billed, the free tier of each unit, the monthly spending caps, VibeDefend contracts, and what your agents lose when a unit stops."
+---
+
+VibeDefend is billed by usage, in three units. Each unit has its own free tier, for the whole organization, every calendar month (UTC):
+
+| Unit | What counts as one | Free each month |
+|---|---|---|
+| **Rule injections** | One fetch of the security rules for your agent, by the hook before an edit or through the MCP server | 1,000 |
+| **Guard judgments** | One AI judgment of a tool call by Action Guards. A call your guard rules decide on their own does not count. | 500 |
+| **Diff scans** | One diff scan of the files your agent changed, or one [package check](/latest/vibedefend/package-check) | 100 |
+
+Without a card, each unit stops when its free tier is used up, and starts again on the 1st of the next month. To go past it, add a card on VibeDefend's **Usage & billing** page (**Add a card**); if the organization's billing details are incomplete, the page asks for them first. If the page is not offered to you, ask an organization administrator.
+
+With a card, each unit is billed past its free tier at the graduated price per 1,000 units shown in the **Prices** tab, and the month is invoiced on the 1st. Each unit can have a **monthly spending cap**, an amount the page converts into the number of units it buys. A unit that reaches its cap stops until the next month, or until you raise the cap.
+
+The caps are set when the card is added, at a recommended amount that grows with the number of members of the organization. Under **Monthly caps**, **Edit** lets you raise, lower or remove each cap (**No cap**). A cap you set yourself stays as you set it and is not adjusted again; **Back to the recommended cap** returns a unit to the recommended amount.
+
+The page shows, per unit, the month's usage against its **Free tier limit** and its **Billing limit**, with the **Projected** total at the end of the month. Under **Details**: the usage **By project and member**, the **History** of the last six months, and the **Prices**.
+
+**Stop usage billing** takes effect at the end of the month: that month is still invoiced, and from the next month each unit stops again at its free tier.
+
+When a unit reaches 80% of its limit for the month, the dashboard shows a banner, and the agent whose call crossed it is told.
+
+## Under a VibeDefend contract
+
+If your organization holds a VibeDefend contract, usage counts against the volume of your contract and is never billed by usage. The **Usage & billing** page shows **VibeDefend contract**, its end date and your CybeDefend contact, and each unit's gauge shows its share of the **Contract volume**. There is no card, no cap and no price list under a contract.
+
+Going above the volume planned in your contract does not stop your agents: the page says so, and your CybeDefend contact gets in touch. A unit stops only when it reaches the usage limit of your contract; contact CybeDefend to lift it.
+
+## When VibeDefend stops
+
+Your agent is told which unit stopped and why: once in the session by the hooks, and on each MCP tool call that is refused, with the instruction not to retry. The dashboard shows the stop in a banner.
+
+| Unit stopped | What your agent loses |
+|---|---|
+| **Rule injections** | No security or business rules are added before its edits. |
+| **Guard judgments** | Action Guards stop checking its tool calls. |
+| **Diff scans** | No diff scan can start, and every [package check](/latest/vibedefend/package-check) lets the call through unchecked. |
+
+<Warning>
+Once **Guard judgments** are stopped, Action Guards stop blocking for your whole organization, including the calls your guard rules would deny.
+</Warning>
+
+| Reason | What to do |
+|---|---|
+| The monthly free tier of the unit is used up | Add a card on **Usage & billing**, or wait for the 1st of the next month. |
+| The unit's monthly spending cap is reached | Raise or remove the cap under **Monthly caps**, or wait for the next month. |
+| The last VibeDefend invoice is unpaid | **Pay the invoice** on **Usage & billing**. Every unit is stopped until it is paid. |
+| VibeDefend is not activated for the organization | Open VibeDefend in the dashboard and choose **Activate VibeDefend for free**, or **Reactivate VibeDefend**. Every unit is stopped until then. |
+| The usage limit of your VibeDefend contract is reached | Contact CybeDefend. A card or a cap cannot lift it. |
+
+If these controls are not offered to you, ask an organization administrator.

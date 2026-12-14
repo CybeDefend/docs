@@ -1,0 +1,46 @@
+---
+title: "Agent governance"
+sidebarTitle: "Agent Governance"
+description: "The controls you set over your coding agents: where VibeDefend acts, which guards and rules apply on each project, which MCP servers are allowed, and how much it may use."
+---
+
+Agent governance is the set of choices that decide what your coding agents may do, and where. Each one is made once, in the dashboard or at install, and applies to every agent VibeDefend wires.
+
+## Where VibeDefend acts
+
+| Control | Where | What it decides |
+|---|---|---|
+| **VibeDefend** switch | A project's **Settings** tab | Off, the project's VibeDefend pages say it is disabled and the CLI stops detecting the project from its git remote. |
+| **Which repositories should VibeDefend protect?** | Asked at install, on each machine | **Every repo that matches a CybeDefend project**, or **Only repos I link explicitly**. See [Link a project](/latest/agent-ai-integration/vibedefend#link-a-project). |
+| Machine-wide or one repository | Asked at install | VibeDefend on the whole machine, or in [one repository or folder only](/latest/agent-ai-integration/vibedefend#one-repository-or-folder-only). |
+| The organization | `vibedefend org <id>` | The organization VibeDefend works under, when you belong to several. |
+
+## What applies on each project
+
+| Control | Where | See |
+|---|---|---|
+| Action Guards: **Deny**, **Warn** or **Off** for each guard, and your own guards | The project's **Action Guards** tab | [AI detection and response](/latest/vibedefend/ai-detection-and-response) |
+| Security rules, on or off, and your own | The project's **Security Rules** tab | [Agentic AppSec](/latest/vibedefend/agentic-appsec) |
+| Active business rules, and the proposals to review | The project's **Business Rules** tab | [Business rules](/latest/vibedefend/business-rules) |
+| What the package check refuses, and the packages the project allows | The project's **Scan diff** tab | [Package check](/latest/vibedefend/package-check#thresholds) |
+| The lowest severity a diff scan reports | The project's **Scan diff** tab | [Scan the files you changed](/latest/vibedefend/agentic-appsec#scan-the-files-you-changed) |
+
+To close the same gap on many projects at once, the agent access map offers **Switch to deny on N projects**: see [Fix what is open](/latest/vibedefend/agent-access-map#fix-what-is-open).
+
+## MCP servers
+
+The **VibeDefend** tab of the organization's settings holds the organization's **VibeDefend MCP policy** and its **Blocked MCP servers**. The policy applies on every machine that works under the organization; a block reaches a server only where the MCP Security Proxy is in front of it. See [The organization's MCP policy](/latest/agent-ai-integration/vibedefend-mcp-proxy#the-organizations-mcp-policy) and [Blocking a server for the whole organization](/latest/agent-ai-integration/vibedefend-mcp-proxy#blocking-a-server-for-the-whole-organization).
+
+## Usage and spending
+
+Each VibeDefend unit has a free tier every month, and with a card, a **monthly spending cap** you can raise, lower or remove. A unit that reaches its limit stops until the next month. See [Usage and monthly limits](/latest/vibedefend/usage-and-limits).
+
+<Warning>
+Once **Guard judgments** are stopped, Action Guards stop blocking for your whole organization, including the calls your guard rules would deny.
+</Warning>
+
+## Members
+
+The **Members** card of the [agent access map](/latest/vibedefend/agent-access-map) lists the members without VibeDefend on their workstation. **Remind** e-mails them the install command, once a day per member and 50 times a day per organization.
+
+If one of these controls is not offered to you, ask an organization administrator.

@@ -1,0 +1,97 @@
+---
+title: "Package check"
+sidebarTitle: "Malicious Package Blocking"
+description: "VibeDefend checks the packages your agent installs, runs or adds to a manifest, and refuses the call when one is malicious, vulnerable or too new."
+---
+
+Before a package enters your project, VibeDefend checks it. The check runs when the agent installs or runs a package, and when it edits a manifest. The packages the call would add are resolved on your machine, CybeDefend checks them, and the call is allowed or refused. Only what the call adds or changes is checked: the dependencies your project already has are not.
+
+To resolve them, VibeDefend runs your package manager in a mode that only works out versions, in a folder of its own under `~/.cybedefend/sandboxes/` that it removes afterwards. Your project's files are only read: nothing is installed or built, and no install script runs. The package manager reaches the registries your project and your machine are set up with, as an install would. When the agent edits a manifest other than `package.json`, no package manager runs at all.
+
+| Ecosystem | Commands | Manifests |
+|---|---|---|
+| JavaScript | `npm install`, `npm update`, `npm exec`, `npx`, `npm create`; `pnpm add`, `pnpm update`, `pnpm dlx`, `pnpx`, `pnpm create`; `yarn add`, `yarn upgrade`, `yarn dlx`, `yarn create`; `bun add`, `bun update`, `bunx`, `bun create` | `package.json` |
+| Python | `pip install` (`pip3`, `python -m pip`), `uv add`, `uv pip install`, `uv pip sync`, `uv tool install`, `uv tool run`, `uv run --with`, `uvx`, `poetry add`, `pipx install`, `pipx run` | requirements files (`*requirements*.txt`, `requirements/*.txt`), `pyproject.toml`, `Pipfile` |
+| Rust | `cargo add`, `cargo install` | `Cargo.toml` |
+| Go | `go get`, `go install`, `go run <module>@<version>` | `go.mod` |
+| PHP | `composer require` | `composer.json` |
+| Ruby | `bundle add`, `gem install` | `Gemfile`, `*.gemspec` |
+| .NET | `dotnet add package`, `dotnet package add`, `dotnet tool install` | `*.csproj`, `Directory.Packages.props` |
+| Java | None | `pom.xml`, `build.gradle`, `build.gradle.kts` |
+| Dart and Flutter | `dart pub add`, `flutter pub add`, `dart pub global activate` | `pubspec.yaml` |
+| Elixir | None | `mix.exs` |
+
+| The check finds | What happens |
+|---|---|
+| Nothing to report | The call runs. |
+| Only problems that do not block (a vulnerability below your [threshold](#thresholds), a recent version, or publication dates that could not be read, which leaves out the age thresholds) | The call runs. On Claude Code, Codex and VS Code, the agent is told what was found. |
+| A package that does not pass | The call is refused. The agent gets the list of packages and a link to the check in your dashboard, and is asked to use a version without the problem (the fixed version where one is named) or to ask you to review the packages there. For a malicious package, it is told not to install it and to choose another one. |
+
+Each check counts as one **diff scan** in your [VibeDefend usage](/latest/vibedefend/usage-and-limits). The same packages, checked again for the same kind of call on the same project by the same member within **10 minutes**, do not count again: if you allow a package within those 10 minutes, the agent's retry is free. A call that adds no package from a registry does not count.
+
+A run command (`npx`, `pnpm dlx`, `bunx`, `uvx`, `pipx run`, …) whose packages all name an exact version, and that passed with nothing to report, is not checked again on this machine for **24 hours** when it is typed the same way. `npx <name>` that runs a tool your project already installed fetches nothing and is not checked.
+
+The installer asks whether to turn the check on (on by default). To change your answer, run `vibedefend install` again, or set `"enablePackageCheck": false` under `hooks` in `~/.cybedefend/runtime-config.json`.
+
+## Limits of the check
+
+What a package pulls in is checked with it, except in the cases below, where only the packages the command or the edit names are checked. On Claude Code, Codex and VS Code, the agent is told when one applies.
+
+- yarn 1, Poetry, Maven, Gradle, .NET, Dart and Elixir: always.
+- An edit of a manifest other than `package.json`: the packages the edit adds or changes.
+- A command that names its own registry or index (`--registry`, `--index-url`, `--source`, a `GOPROXY` set on the command line), or a `gem install` when your `.gemrc` lists another source.
+- Resolving would need files VibeDefend does not copy: a Go `replace` by a local directory or a `go.work` above the module, a Cargo path dependency outside the project, a Composer `path` or `artifact` repository.
+- The package manager is missing, or too old to resolve without installing: yarn 2 to 4.13, bun before 1.2 or a project with only `bun.lockb`, a Python without pip.
+- Resolving takes longer than the check allows (20 seconds at most), or the workspace has more manifests than a check reads.
+
+Some packages are not verified at all, and the agent is told which:
+
+- a git or URL dependency, or a package whose version is only known at install time;
+- a Python package with no wheel: the check never builds a source distribution;
+- a file a requirements file includes (`-r`, `-c` inside the file).
+
+A requirements file has no lockfile: when the agent edits it, the lines it adds or changes are checked on their own. `pip install -r <file>` (and `uv pip install -r`, `uv pip sync`) then checks the lines the file added or changed since your last commit, with what they pull in. A file git does not track is checked whole.
+
+A check holds at most 5,000 packages: past that, the agent is told how many were not checked.
+
+If the check cannot run (you are not signed in, CybeDefend cannot be reached, or diff scans are [stopped for your organization](/latest/vibedefend/usage-and-limits#when-vibedefend-stops)), the call goes ahead. On Claude Code, Codex and VS Code, the agent is told the packages were not checked. A command not listed above is not checked before it runs; what it writes to one of the lockfiles VibeDefend reads is caught by [the end-of-turn check](#the-end-of-turn-check). Outside a CybeDefend project, nothing is checked.
+
+## Thresholds
+
+What the check refuses is set per project, in the **Package check** panel of the project's **Scan diff** tab in VibeDefend. If your change is not saved, ask an organization administrator.
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Block from** | **High** | A known vulnerability of this severity or above refuses the call; a lower one is reported without refusing. **Critical**, **High**, **Medium** or **Low**. |
+| **Brand-new package (days)** | `30` | A **direct** dependency first published less than this many days ago refuses the call. A whole number from 0 to 365; `0` turns it off. |
+| **Recent version, agent told (hours)** | `48` | A version published less than this many hours ago is reported to the agent without refusing. A whole number from 0 to 720; `0` turns it off. |
+
+A known malicious package refuses the call whatever the thresholds say. The two age thresholds apply to packages from the public registry only.
+
+## Allowing a refused package
+
+Open the check from the link the agent was given, or from **Recent diff scans** on the project's **Scan diff** tab, where a package check shows the scanner **Packages**. The check shows whether it **Passed**, **Warned** or **Blocked**, how many packages it checked, and each package it flagged: its version, **direct** or **via** the package that pulled it in, and each reason (**Known vulnerability** with its advisory and the version that fixes it, **Malicious package**, **Brand-new package**, **Recent version**).
+
+Tick **Allow for the project** on the packages you accept, then **Allow selected**. Each package then passes the check at that version, for everyone on the project, for the reasons the check listed. An advisory published later for that version is not covered. On a malicious package, if **Allow for the project** is not offered to you, ask an organization administrator.
+
+**Allowed dependencies**, on the same tab, lists what the project allows: the package, its version and ecosystem, what was accepted, who allowed it and when. **Revoke** puts a package back under the check: it is checked again the next time an agent installs it. If **Revoke** is not offered to you, ask an organization administrator. An allowance does not depend on the thresholds: changing them leaves it in place.
+
+The detail of a check is kept **48 hours**. After that, the check still shows its decision and how many packages it checked, without the list of packages, and nothing can be allowed from it.
+
+## The end-of-turn check
+
+At the end of each agent turn, VibeDefend reads the lockfiles of the repository and checks the packages that entered one during the session (or since your last commit, when VibeDefend did not record the start of the session) without being checked first: an install command on [VS Code](/latest/agent-ai-integration/vibedefend#supported-agents), a command VibeDefend does not read, what a yarn 1, Gradle or .NET package pulled in, a check that could not run, or a change you made yourself in a terminal.
+
+Lockfiles read: `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `uv.lock`, `poetry.lock`, `Cargo.lock`, `go.sum`, `composer.lock`, `Gemfile.lock`, `packages.lock.json`, `gradle.lockfile`.
+
+It needs a git repository; outside one it does nothing. When it has packages to check, it counts as one diff scan.
+
+This check cannot undo an install. When a package does not pass, the agent tells you before anything is committed: it names each package and its problem, proposes a version without it or another package, and changes nothing without your agreement.
+
+On OpenCode, nothing is checked before a call runs: the end-of-turn check is the only one, and it runs only when the session review is on.
+
+## What leaves your machine
+
+For each package: its ecosystem, its name, its version, whether it is a direct dependency, the direct package that pulled it in, and whether it comes from the public registry. With the list, the check says which coding agent made the call, what kind of call it was (an install, a run, a manifest edit, a lockfile change) and whether the dependencies of the packages could be resolved. No manifest, no lockfile, no path, no command line, no environment, no registry URL, no git URL and no code.
+
+A package from a private registry is sent like the others, with its name and version, and marked as not public: the registry itself is never named, the package goes no further than CybeDefend, and the age thresholds do not apply to it. A git or URL dependency is not sent at all: the agent is told it was not verified.

@@ -1,0 +1,69 @@
+---
+title: "Agentic endpoint security"
+sidebarTitle: "Agentic Endpoint Security"
+description: "What VibeDefend runs on the developer's machine, at which moment of the agent's work, and what leaves the machine."
+---
+
+VibeDefend runs on the developer's machine, next to each coding agent: the `vibedefend` command, and hooks written into each agent's own settings (a plugin on OpenCode). The agents work as usual; the hooks run on their events. Set it up with [Install and set up](/latest/agent-ai-integration/vibedefend).
+
+## The hooks, on the agent's own events
+
+Connecting the MCP server by hand (the [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) flow) gives your agent the CybeDefend tools: it can list findings, drill into a vulnerability, drive the status lifecycle and pull business-logic context. When it uses them is up to the model and to what you ask.
+
+VibeDefend adds hooks on top. They run on the agent's own lifecycle events, so these steps happen without anyone prompting for them:
+
+| Moment | What VibeDefend does | Why it matters |
+|---|---|---|
+| **Before a write** (an edit tool, or a shell command that writes files) | Hands the agent the business and security rules for the files it is about to write. | The agent writes on-policy code from the first line instead of being corrected afterwards. |
+| **On any tool call** | **Action Guards** check the call against your guard policy and block it on deny. | A `rm -rf`, a write to a protected path or a request to a blocked host is stopped before it runs, not flagged after. |
+| **Before a package enters the project** | Checks the packages an install or run command, or a manifest edit, would bring in, and refuses the call when one is blocked. Packages that reach a lockfile unchecked are checked at the end of the turn. See [Package check](/latest/vibedefend/package-check). | A malicious or vulnerable dependency is stopped before it is on disk, not found in the next scan. |
+| **At session start** | Gives the agent the project and the CybeDefend workflow, and has it take you through pending rule proposals (Accept / Reject). | Every session starts with your rules in context, and pending proposals are cleared up front. |
+| **At session end** | Once the session reaches the edit threshold, runs a **gap analysis** and asks the agent to scan the files it changed (unless you turned the scan off at install). | Surfaces a business rule you relied on but never wrote down and proposes it for review. The scan flags issues before you commit. |
+| **On long sessions** (Claude Code) | Runs the same gap analysis before the agent compacts its context. | A long session keeps its gap analysis even when the transcript gets summarised. |
+| **At the first prompt** (Claude Code) | Restates the CybeDefend workflow before the agent answers the first prompt of each session. | Keeps the workflow first even when another skill starts on its own and would take over the turn. |
+
+VibeDefend installs both: the agent keeps the MCP tools and gains these moments. What runs on each agent, and with which limits, is in [Supported agents](/latest/agent-ai-integration/vibedefend#supported-agents).
+
+---
+
+## What VibeDefend keeps on the machine
+
+| Where | What |
+|---|---|
+| The macOS keychain; `~/.cybedefend/auth.json` on Linux and Windows | Your VibeDefend sign-in. |
+| `~/.cybedefend/runtime-config.json` | The hook settings chosen at install. See [Tunables](/latest/agent-ai-integration/vibedefend#tunables). |
+| `~/.cybedefend/workstation.json` | The random workstation ID drawn on the first [agent access map](/latest/vibedefend/agent-access-map). |
+| `~/.cybedefend/sandboxes/` | The folders where the [package check](/latest/vibedefend/package-check) resolves packages, removed after each check. |
+| `.cybedefend/config.json`, in a linked folder | The project of that folder. See [Link a project](/latest/agent-ai-integration/vibedefend#link-a-project). |
+
+---
+
+## What leaves the machine
+
+Each feature says what it sends, and what it never sends:
+
+- the package check: [What leaves your machine](/latest/vibedefend/package-check#what-leaves-your-machine);
+- the agent access map: [What a map sends](/latest/vibedefend/agent-access-map#what-a-map-sends);
+- the MCP Security Proxy: [What leaves your machine](/latest/agent-ai-integration/vibedefend-mcp-proxy#what-leaves-your-machine);
+- a diff scan: the files it names, within the limits of [Scan the files you changed](/latest/vibedefend/agentic-appsec#scan-the-files-you-changed).
+
+The arguments and results of MCP calls are never sent to CybeDefend.
+
+---
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="AI detection and response" icon="shield-halved" href="/latest/vibedefend/ai-detection-and-response">
+    Action Guards on every tool call.
+  </Card>
+  <Card title="Agent access map" icon="map" href="/latest/vibedefend/agent-access-map">
+    What each agent can reach on the workstation, and which guardrail stops it.
+  </Card>
+  <Card title="MCP security" icon="plug" href="/latest/agent-ai-integration/vibedefend-mcp-proxy">
+    The proxy in front of the other MCP servers your agents use.
+  </Card>
+  <Card title="Keeping VibeDefend current" icon="arrows-rotate" href="/latest/agent-ai-integration/vibedefend#keeping-vibedefend-current">
+    Automatic background updates, or updates when you choose.
+  </Card>
+</CardGroup>
