@@ -1,0 +1,49 @@
+---
+title: "Business rules"
+sidebarTitle: "Business Rules"
+description: "The business rules your agents receive before they write code, where proposals come from, and how you review them for a project."
+---
+
+Business rules describe how your application must behave: who may act on what, its limits and quotas, how billing and data must work. VibeDefend gives your agent the rules of the files it is about to write, so it follows them from the first line instead of being corrected afterwards.
+
+## How rules reach your agent
+
+| Moment | What happens |
+|---|---|
+| **Before a write** | The hooks hand the agent the business and security rules for the files it is about to write. On an agent where a hook cannot add text before a write, the CybeDefend MCP server asks the agent to fetch them itself: see [Supported agents](/latest/agent-ai-integration/vibedefend#supported-agents). |
+| **At session start** | The agent takes you through the pending proposals: **Accept** or **Reject**. |
+| **At session end** | Once the session reaches the edit threshold, the gap analysis surfaces a rule the session relied on but nobody wrote down, and proposes it for review. |
+| **Any time** | The agent can read the rules through the CybeDefend MCP server. |
+
+By default, the agent asks you before it proposes a rule. With **auto-propose**, it proposes without asking; with **non-blocking mode**, for an agent with nobody in the chat, no hook asks anything. See [Tunables](/latest/agent-ai-integration/vibedefend#tunables). Either way, the agent never accepts or rejects a proposal itself: a person does, in the session or on the **Business Rules** tab.
+
+---
+
+## Reviewing a project's business rules
+
+The **Business Rules** tab holds two lists: **Active rules**, the ones your agents receive, and **Proposals**, the ones waiting for your review. Proposals come from CybeDefend's analysis of your code and from your agents' end-of-session gap analysis; a card says where the rule was found (**From code**, **From history**, **From documentation**). **Accept**, **Reject**, or **Edit** a proposal before you accept it. **Add rule** writes a rule by hand: it is active at once, with no review step.
+
+Narrow the proposals before you work through them. Each option shows how many proposals it holds.
+
+| Filter | Values |
+|---|---|
+| **Theme** | Access control, Billing & plans, Limits & quotas, Data integrity, Privacy & secrets, Lifecycle, Integrations, Notifications, AI, AppSec Platform, Code conventions, Other, Uncategorised |
+| **Kind** | Business, Security, Engineering, Operations, No kind |
+| **Severity** | Critical, High, Medium, Low, Info |
+| **Origin** | Code, History, Documentation, Unknown origin |
+| **Verification** | Verified, Not verified |
+
+**Order** offers **Most reliable first** (the default), **Most severe first** and **Newest first**. Tick proposals, or **Select all on this page**, then **Accept selected** or **Reject selected**; a line then says how many were accepted, rejected, skipped or failed. A proposal in a conflict, or one that changes or retires an active rule, is skipped: review it on its own card.
+
+A proposal can carry a badge that changes what you do with it:
+
+| Badge | What it tells you |
+|---|---|
+| **Corrected** | The rule was corrected against your code. Hover the badge for the wording it replaced. |
+| **Violated in N places** | The rule holds, and N places in your code break it. **Show why & how** lists them under **Places that break it**. |
+| **Unverifiable** | It could not be settled from this project's code: it lives elsewhere (another service, runtime configuration) or comes from a document. Check it before accepting. |
+| **Obsolete** | The code the rule described was removed. Accepting it deprecates the rule. |
+
+Proposals that contradict each other, contradict an active rule, or disagree with your documentation arrive in one **Conflicting rules** card. **Accept this one** on the right version rejects the others; **Reject all** rejects them all.
+
+**Re-mine rules** analyses the whole project again. While it runs, the page shows its stage and how long it has been going, and the proposals it finds appear when it finishes; an incomplete run says what it could not do. A re-mining that explores your code can be asked once every 24 hours per project; sooner, the page says it is too soon. When the page says more rules are kept in reserve, **Re-mine rules** shows the next ones without exploring your code again, and you can ask again 10 minutes later.

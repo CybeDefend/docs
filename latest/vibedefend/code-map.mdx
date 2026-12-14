@@ -1,0 +1,25 @@
+---
+title: "The code map"
+sidebarTitle: "Security Knowledge Graph"
+description: "A project's code for one branch: files, classes, functions and the HTTP endpoints that reach them, with their auth facts and the call chains between them."
+---
+
+The code map is CybeDefend's security knowledge graph of a project: the parts of its code, the routes that reach them, and the chains of calls and data between them. Read it on the **Code Map** tab of a project in VibeDefend.
+
+The **Code Map** tab draws a project's code for one branch: files, classes, functions, interfaces and the HTTP endpoints that reach them. The AppSec Platform shows the same tab, so switching product keeps you on it. Choose what to load: **Files** (the file structure; click a file to load its contents), **Security** (endpoints, their handlers, guards and data accesses) or **Everything**.
+
+| Panel | What you do with it |
+|---|---|
+| **Routes** | In the **Security** and **Everything** views, every route with its auth fact (**Protection declared**, **Declared public** or **No protection found**) and its middlewares. Filter by text, auth fact, method, framework or module; sort by path, auth fact or file. |
+| **Chain** | From the selected node, the chain **Downstream** (what it calls) or **Upstream** (what reaches it), 1 to 6 hops deep, 3 by default: the calls, the remote services, the data read and written, and the routes leading there. The panel says where the chain was cut. |
+| **Go to a node** | Find a node by name, file path or route, up to 20 matches. |
+
+Your selection, the chain and the route filters stay in the address, so a view can be bookmarked or shared, and the browser's back button (or `[` and `]`) retraces your steps. A branch with no map says so: run a scan on it, or switch to a branch that has one.
+
+## From a finding to the map
+
+In the AppSec Platform, a SAST finding with a file and a line has a **Code map** tab: the routes that reach the vulnerable line with their auth fact, the call path of the route you select, the protections and middlewares on it, and what the code touches (what it reads and writes, and whether a value comes from the request or from the server). **Open in the code map** opens that view in the project's map. When the finding's branch has no map, the tab reads another branch of the project and names it.
+
+<Note>
+When no route reaches the line, the tab says so. That is what the analysis found, not a guarantee: the code can still be called another way (a job, a script, another service).
+</Note>

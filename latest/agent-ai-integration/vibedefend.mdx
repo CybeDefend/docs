@@ -1,10 +1,11 @@
 ---
 title: "VibeDefend, one command to wire every agent"
+sidebarTitle: "Install and set up"
 description: "VibeDefend connects Claude Code, Cursor, OpenAI Codex, Windsurf, VS Code Copilot, Google Antigravity and OpenCode to CybeDefend in one command: business and security rules before each edit, Action Guards on every tool call, a check of the packages your agent installs, and a gap analysis at the end of each session. macOS, Linux and Windows, Node 18.17 or later."
 ---
 
 <Note>
-**VibeDefend is the automated path to Cybe MCP, plus everything around it.** The [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) page walks you through adding the MCP URL to each client by hand. VibeDefend does that for you and goes further: its hooks put the right business and security rules in the agent's context when it edits code, block denied actions, check the packages the agent installs, and run a gap analysis at the end of each session. The VibeDefend space of the dashboard shows what your agents did, and the [agent access map](#agent-access-map) shows what they can reach. One command, every detected agent.
+**VibeDefend is the automated path to Cybe MCP, plus everything around it.** The [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) page walks you through adding the MCP URL to each client by hand. VibeDefend does that for you and goes further: its hooks put the right business and security rules in the agent's context when it edits code, block denied actions, check the packages the agent installs, and run a gap analysis at the end of each session. The VibeDefend space of the dashboard shows what your agents did, and the [agent access map](/latest/vibedefend/agent-access-map) shows what they can reach. One command, every detected agent.
 </Note>
 
 ---
@@ -37,23 +38,9 @@ Run from your home directory or a folder above it, the installer sets up the who
 
 ---
 
-## MCP alone vs. MCP + hooks
+## What VibeDefend adds to the MCP server
 
-Connecting the MCP server by hand (the [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) flow) gives your agent the CybeDefend tools: it can list findings, drill into a vulnerability, drive the status lifecycle and pull business-logic context. When it uses them is up to the model and to what you ask.
-
-VibeDefend adds hooks on top. They run on the agent's own lifecycle events, so these steps happen without anyone prompting for them:
-
-| Moment | What VibeDefend does | Why it matters |
-|---|---|---|
-| **Before a write** (an edit tool, or a shell command that writes files) | Hands the agent the business and security rules for the files it is about to write. | The agent writes on-policy code from the first line instead of being corrected afterwards. |
-| **On any tool call** | **Action Guards** check the call against your guard policy and block it on deny. | A `rm -rf`, a write to a protected path or a request to a blocked host is stopped before it runs, not flagged after. |
-| **Before a package enters the project** | Checks the packages an install or run command, or a manifest edit, would bring in, and refuses the call when one is blocked. Packages that reach a lockfile unchecked are checked at the end of the turn. See [Package check](#package-check). | A malicious or vulnerable dependency is stopped before it is on disk, not found in the next scan. |
-| **At session start** | Gives the agent the project and the CybeDefend workflow, and has it take you through pending rule proposals (Accept / Reject). | Every session starts with your rules in context, and pending proposals are cleared up front. |
-| **At session end** | Once the session reaches the edit threshold, runs a **gap analysis** and asks the agent to scan the files it changed (unless you turned the scan off at install). | Surfaces a business rule you relied on but never wrote down and proposes it for review. The scan flags issues before you commit. |
-| **On long sessions** (Claude Code) | Runs the same gap analysis before the agent compacts its context. | A long session keeps its gap analysis even when the transcript gets summarised. |
-| **At the first prompt** (Claude Code) | Restates the CybeDefend workflow before the agent answers the first prompt of each session. | Keeps the workflow first even when another skill starts on its own and would take over the turn. |
-
-VibeDefend installs both: the agent keeps the MCP tools and gains these moments. What runs on each agent is in the table below.
+Connecting the MCP server by hand (the [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) flow) gives your agent the CybeDefend tools. VibeDefend installs that server and adds hooks on the agent's own events: rules before a write, Action Guards on every tool call, a check of the packages before they enter the project, and a review at the end of each session. Each moment is described in [Agentic endpoint security](/latest/vibedefend/endpoint-security). What runs on each agent is in the table below.
 
 ---
 
@@ -135,8 +122,8 @@ After the scope question, `vibedefend install` signs you in first, then asks abo
     |---|---|---|
     | End-of-session gap analysis | on | Without it, the gap analysis never runs. |
     | Edits threshold | `1` | How many edits a session needs before the gap analysis runs, from 0 to 100. `1` runs it after every session that edited code. Asked only when the gap analysis is on. |
-    | Diff scan at the end of each session | on | The end-of-session review also asks the agent to scan the files it changed with [`vibedefend scan-diff`](#scan-the-files-you-changed). Asked only when the gap analysis is on. |
-    | Package check | on (or your earlier answer) | See [Package check](#package-check). |
+    | Diff scan at the end of each session | on | The end-of-session review also asks the agent to scan the files it changed with [`vibedefend scan-diff`](/latest/vibedefend/agentic-appsec#scan-the-files-you-changed). Asked only when the gap analysis is on. |
+    | Package check | on (or your earlier answer) | See [Package check](/latest/vibedefend/package-check). |
     | Automatic background updates | on | See [Keeping VibeDefend current](#keeping-vibedefend-current). |
     | Non-blocking mode | off | For an agent that runs with nobody in the chat. See [Non-blocking mode](#non-blocking-mode). |
     | Auto-propose mode | off | On, the agent proposes a missing rule without asking you first; you still accept or reject it at the next session start. Skipped when non-blocking mode is on. |
@@ -357,373 +344,7 @@ vibedefend allow <server>      Use a server even when VibeDefend flags it
 vibedefend deny <server>       Refuse a server whatever the verdict
 ```
 
-### Scan the files you changed
-
-`vibedefend scan-diff` runs a diff scan (SAST, IaC and secrets) on the files you name, on the project of the folder you run it in:
-
-```bash
-vibedefend scan-diff src/auth/login.ts infra/main.tf
-```
-
-- **Project.** The one named in the nearest `.cybedefend/config.json`, in the current folder or a parent up to the top of the git repository. Without one, the project that matches the repository's GitHub or GitLab `origin`, as for the hooks. When neither gives a project, the command asks you to run [`vibedefend link`](#link-a-project).
-- **Paths.** A relative path is read from the current folder; an absolute one is taken as is. Each file must be inside the project: the folder holding `.cybedefend/config.json`, else the top of the git repository. Paths outside it (symbolic links included), folders and missing files are refused before anything is sent.
-- **Limits.** One scan takes at most **300 files**, **1 MB** per file and **3 MB** in all. Over that, run a full scan.
-- **Sign-in.** It uses only your own `vibedefend login` and ignores `CYBEDEFEND_PROJECT_ID`, so your files only go to the folder's project. It is not meant for CI.
-
-| Flag | Effect |
-|---|---|
-| `--branch <name>` | Branch label kept with the scan. Context only: nothing is compared against that branch. |
-| `--scanners <sast,iac,secret>` | Restrict to these scanners. By default, inferred from the files, among the scanners turned on for the project. |
-| `--min-severity <info\|low\|medium\|high\|critical>` | Lowest severity to report. Defaults to the project's diff-scan setting. |
-| `--agent <name>` | The coding agent that asked for the scan, for example `claude-code`, shown with the scan. |
-| `--json` | Print one JSON object on stdout instead of the summary. |
-
-The command prints the project id and the scan id; your agent reads the results with the `cybe_scan_status` and `cybe_scan_findings` MCP tools. The scan shows under **Recent diff scans** on the project's **Scan diff** tab (see [In the dashboard](#in-the-dashboard)) and counts as one diff scan against your [monthly allowance](#usage-and-monthly-limits). When no scanner applies to the files, nothing is uploaded and the command says so. If the upload fails, the command tells you when to run it again.
-
-This is the command the end-of-session review asks your agent to run on the files it changed, unless you turned the diff scan off at install.
-
----
-
-## Package check
-
-Before a package enters your project, VibeDefend checks it. The check runs when the agent installs or runs a package, and when it edits a manifest. The packages the call would add are resolved on your machine, CybeDefend checks them, and the call is allowed or refused. Only what the call adds or changes is checked: the dependencies your project already has are not.
-
-To resolve them, VibeDefend runs your package manager in a mode that only works out versions, in a folder of its own under `~/.cybedefend/sandboxes/` that it removes afterwards. Your project's files are only read: nothing is installed or built, and no install script runs. The package manager reaches the registries your project and your machine are set up with, as an install would. When the agent edits a manifest other than `package.json`, no package manager runs at all.
-
-| Ecosystem | Commands | Manifests |
-|---|---|---|
-| JavaScript | `npm install`, `npm update`, `npm exec`, `npx`, `npm create`; `pnpm add`, `pnpm update`, `pnpm dlx`, `pnpx`, `pnpm create`; `yarn add`, `yarn upgrade`, `yarn dlx`, `yarn create`; `bun add`, `bun update`, `bunx`, `bun create` | `package.json` |
-| Python | `pip install` (`pip3`, `python -m pip`), `uv add`, `uv pip install`, `uv pip sync`, `uv tool install`, `uv tool run`, `uv run --with`, `uvx`, `poetry add`, `pipx install`, `pipx run` | requirements files (`*requirements*.txt`, `requirements/*.txt`), `pyproject.toml`, `Pipfile` |
-| Rust | `cargo add`, `cargo install` | `Cargo.toml` |
-| Go | `go get`, `go install`, `go run <module>@<version>` | `go.mod` |
-| PHP | `composer require` | `composer.json` |
-| Ruby | `bundle add`, `gem install` | `Gemfile`, `*.gemspec` |
-| .NET | `dotnet add package`, `dotnet package add`, `dotnet tool install` | `*.csproj`, `Directory.Packages.props` |
-| Java | None | `pom.xml`, `build.gradle`, `build.gradle.kts` |
-| Dart and Flutter | `dart pub add`, `flutter pub add`, `dart pub global activate` | `pubspec.yaml` |
-| Elixir | None | `mix.exs` |
-
-| The check finds | What happens |
-|---|---|
-| Nothing to report | The call runs. |
-| Only problems that do not block (a vulnerability below your [threshold](#thresholds), a recent version, or publication dates that could not be read, which leaves out the age thresholds) | The call runs. On Claude Code, Codex and VS Code, the agent is told what was found. |
-| A package that does not pass | The call is refused. The agent gets the list of packages and a link to the check in your dashboard, and is asked to use a version without the problem (the fixed version where one is named) or to ask you to review the packages there. For a malicious package, it is told not to install it and to choose another one. |
-
-Each check counts as one **diff scan** in your [VibeDefend usage](#usage-and-monthly-limits). The same packages, checked again for the same kind of call on the same project by the same member within **10 minutes**, do not count again: if you allow a package within those 10 minutes, the agent's retry is free. A call that adds no package from a registry does not count.
-
-A run command (`npx`, `pnpm dlx`, `bunx`, `uvx`, `pipx run`, …) whose packages all name an exact version, and that passed with nothing to report, is not checked again on this machine for **24 hours** when it is typed the same way. `npx <name>` that runs a tool your project already installed fetches nothing and is not checked.
-
-The installer asks whether to turn the check on (on by default). To change your answer, run `vibedefend install` again, or set `"enablePackageCheck": false` under `hooks` in `~/.cybedefend/runtime-config.json`.
-
-### Limits of the check
-
-What a package pulls in is checked with it, except in the cases below, where only the packages the command or the edit names are checked. On Claude Code, Codex and VS Code, the agent is told when one applies.
-
-- yarn 1, Poetry, Maven, Gradle, .NET, Dart and Elixir: always.
-- An edit of a manifest other than `package.json`: the packages the edit adds or changes.
-- A command that names its own registry or index (`--registry`, `--index-url`, `--source`, a `GOPROXY` set on the command line), or a `gem install` when your `.gemrc` lists another source.
-- Resolving would need files VibeDefend does not copy: a Go `replace` by a local directory or a `go.work` above the module, a Cargo path dependency outside the project, a Composer `path` or `artifact` repository.
-- The package manager is missing, or too old to resolve without installing: yarn 2 to 4.13, bun before 1.2 or a project with only `bun.lockb`, a Python without pip.
-- Resolving takes longer than the check allows (20 seconds at most), or the workspace has more manifests than a check reads.
-
-Some packages are not verified at all, and the agent is told which:
-
-- a git or URL dependency, or a package whose version is only known at install time;
-- a Python package with no wheel: the check never builds a source distribution;
-- a file a requirements file includes (`-r`, `-c` inside the file).
-
-A requirements file has no lockfile: when the agent edits it, the lines it adds or changes are checked on their own. `pip install -r <file>` (and `uv pip install -r`, `uv pip sync`) then checks the lines the file added or changed since your last commit, with what they pull in. A file git does not track is checked whole.
-
-A check holds at most 5,000 packages: past that, the agent is told how many were not checked.
-
-If the check cannot run (you are not signed in, CybeDefend cannot be reached, or diff scans are [stopped for your organization](#when-vibedefend-stops)), the call goes ahead. On Claude Code, Codex and VS Code, the agent is told the packages were not checked. A command not listed above is not checked before it runs; what it writes to one of the lockfiles VibeDefend reads is caught by [the end-of-turn check](#the-end-of-turn-check). Outside a CybeDefend project, nothing is checked.
-
-### Thresholds
-
-What the check refuses is set per project, in the **Package check** panel of the project's **Scan diff** tab in VibeDefend. If your change is not saved, ask an organization administrator.
-
-| Setting | Default | What it does |
-|---|---|---|
-| **Block from** | **High** | A known vulnerability of this severity or above refuses the call; a lower one is reported without refusing. **Critical**, **High**, **Medium** or **Low**. |
-| **Brand-new package (days)** | `30` | A **direct** dependency first published less than this many days ago refuses the call. A whole number from 0 to 365; `0` turns it off. |
-| **Recent version, agent told (hours)** | `48` | A version published less than this many hours ago is reported to the agent without refusing. A whole number from 0 to 720; `0` turns it off. |
-
-A known malicious package refuses the call whatever the thresholds say. The two age thresholds apply to packages from the public registry only.
-
-### Allowing a refused package
-
-Open the check from the link the agent was given, or from **Recent diff scans** on the project's **Scan diff** tab, where a package check shows the scanner **Packages**. The check shows whether it **Passed**, **Warned** or **Blocked**, how many packages it checked, and each package it flagged: its version, **direct** or **via** the package that pulled it in, and each reason (**Known vulnerability** with its advisory and the version that fixes it, **Malicious package**, **Brand-new package**, **Recent version**).
-
-Tick **Allow for the project** on the packages you accept, then **Allow selected**. Each package then passes the check at that version, for everyone on the project, for the reasons the check listed. An advisory published later for that version is not covered. On a malicious package, if **Allow for the project** is not offered to you, ask an organization administrator.
-
-**Allowed dependencies**, on the same tab, lists what the project allows: the package, its version and ecosystem, what was accepted, who allowed it and when. **Revoke** puts a package back under the check: it is checked again the next time an agent installs it. If **Revoke** is not offered to you, ask an organization administrator. An allowance does not depend on the thresholds: changing them leaves it in place.
-
-The detail of a check is kept **48 hours**. After that, the check still shows its decision and how many packages it checked, without the list of packages, and nothing can be allowed from it.
-
-### The end-of-turn check
-
-At the end of each agent turn, VibeDefend reads the lockfiles of the repository and checks the packages that entered one during the session (or since your last commit, when VibeDefend did not record the start of the session) without being checked first: an install command on [VS Code](#supported-agents), a command VibeDefend does not read, what a yarn 1, Gradle or .NET package pulled in, a check that could not run, or a change you made yourself in a terminal.
-
-Lockfiles read: `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `uv.lock`, `poetry.lock`, `Cargo.lock`, `go.sum`, `composer.lock`, `Gemfile.lock`, `packages.lock.json`, `gradle.lockfile`.
-
-It needs a git repository; outside one it does nothing. When it has packages to check, it counts as one diff scan.
-
-This check cannot undo an install. When a package does not pass, the agent tells you before anything is committed: it names each package and its problem, proposes a version without it or another package, and changes nothing without your agreement.
-
-On OpenCode, nothing is checked before a call runs: the end-of-turn check is the only one, and it runs only when the session review is on.
-
-### What leaves your machine
-
-For each package: its ecosystem, its name, its version, whether it is a direct dependency, the direct package that pulled it in, and whether it comes from the public registry. With the list, the check says which coding agent made the call, what kind of call it was (an install, a run, a manifest edit, a lockfile change) and whether the dependencies of the packages could be resolved. No manifest, no lockfile, no path, no command line, no environment, no registry URL, no git URL and no code.
-
-A package from a private registry is sent like the others, with its name and version, and marked as not public: the registry itself is never named, the package goes no further than CybeDefend, and the age thresholds do not apply to it. A git or URL dependency is not sent at all: the agent is told it was not verified.
-
----
-
-## In the dashboard
-
-What your agents do on a linked project shows up in the **VibeDefend** space of the dashboard, under `/vibedefend`. Its top bar holds the organization menu (the organization's name), the product menu (**VibeDefend**; choose **AppSec Platform** to switch, and from a project page you land on the same project there), the pages of the space, and the **Dashboard | Brain** switch.
-
-| Page | Address | What you find |
-|---|---|---|
-| **Home** | `/vibedefend` | What your agents did this week, each figure against the week before, the recent activity, a preview of the Brain and your first projects. A **Your workstation** card appears when your own machine has something to fix (see [Agent access map](#agent-access-map)). |
-| **Projects** | `/vibedefend/projects` | Every project you can read, with its team, the agent last seen on it, its active rules and rules to validate, its guard triggers of the last 7 days and its last diff scan. Search by name. **Coverage: Not covered** (`/vibedefend/projects?coverage=not-covered`) keeps the projects with no agent seen in the last 7 days, or with VibeDefend off. |
-| **Activity** | `/vibedefend/activity` | One timeline, newest first, of the diff scans, guard triggers and MCP calls on the projects you can read, MCP calls made outside any project included. Beside it, the **Rules waiting for validation**, by project, and the **Active sessions**: agents seen in the last 15 minutes through MCP or a guard trigger. |
-| **MCP** | `/vibedefend/mcp` | The MCP servers your coding agents use and CybeDefend's verdict on each. See [What your organization sees](/latest/agent-ai-integration/vibedefend-mcp-proxy#what-your-organization-sees). |
-| **Insights** | `/vibedefend/organization/overview` | Over 7, 30 or 90 days (30 by default), each against the period before: rules waiting for review, agent actions stopped or flagged, code changes scanned, findings before commit, rules served to agents. Then the activity per day, the coding agents in use, what was caught, the guards triggered most, the most active projects, and the **Coverage** of your projects over the last 7 days, which you can export as CSV or print. |
-| **Connect** | `/vibedefend/connect` | **Link a repository**: pick a project, copy the command to run at the root of your repository (see [Link a project](#link-a-project)), then follow what CybeDefend sees of it: the last agent, guard triggers, diff scans and rules. |
-| **Brain** | `/vibedefend/brain` | Your organization as a living map of teams, projects, the rules served to agents and the guards that stop them. **People** shows the people behind the agents, **Teams** shows counts per team without names, **Access** opens the [agent access map](#agent-access-map) (`/vibedefend/brain?view=access`). |
-| **A project** | `/vibedefend/project/<id>` | The project's tabs, below. The bare address opens **Business Rules**. |
-| **Settings → VibeDefend** | `/organization/settings/vibedefend` | The organization's **VibeDefend MCP policy** and its **Blocked MCP servers**. See [VibeDefend MCP proxy](/latest/agent-ai-integration/vibedefend-mcp-proxy). |
-| **Usage & billing** | `/vibedefend/billing` | This month's VibeDefend usage, its caps and how it is billed. See [Usage and monthly limits](#usage-and-monthly-limits). |
-| **Billing account** | `/organization/settings/billing` | What the organization shares between its products: billing details, payment method and invoices. |
-
-The organization menu leads to the organization's settings (the **VibeDefend** tab is there), to **Usage & billing** and to **Billing account**.
-
-| Project tab | Address ends in | What you do there |
-|---|---|---|
-| **Business Rules** | `/business-rules` | Review the rules proposed for the project and manage its active rules. See [Reviewing a project's business rules](#reviewing-a-projects-business-rules). |
-| **Security Rules** | `/security-rules` | Turn the built-in security rules on or off, by category or one by one, and write your own with **Add Category** and **Add Rule**. |
-| **Action Guards** | `/action-guards` | Set each guard to **Deny**, **Warn** or **Off**, add your own, and read the **Recent violations**. |
-| **Scan diff** | `/scan-diff` | Set the minimum severity your agent's diff scans report and the [package check](#package-check) thresholds, see the allowed packages, and read the **Recent diff scans**. |
-| **Activity** | `/activity` | What agents did on this project, and who is working on it at this moment. |
-| **Code Map** | `/code-graph` | The project's code, its routes and its call chains. See [The code map](#the-code-map). |
-| **Settings** | `/settings` | The project's name, team and ID, and the **VibeDefend** switch. Off, the project's VibeDefend pages say it is disabled and the CLI stops detecting the project from its git remote. |
-
-<Tip>
-Press `⌘K` (`Ctrl K`) to search pages, projects and actions. `G` then a letter opens a page: `H` Home, `P` Projects, `A` Activity, `M` MCP, `I` Insights, `C` Connect, `B` Brain. `?` lists every shortcut.
-</Tip>
-
-### Filtering what agents did
-
-The **Activity** page and a project's **Activity** tab, **Recent violations** (Action Guards) and **Recent diff scans** (Scan diff) share one filter bar. The filters stay in the address, so a filtered view can be bookmarked or shared.
-
-| Filter | Values |
-|---|---|
-| **Period** | **From** and **To**, both days included. |
-| **Project** | One project. On the **Activity** page only. |
-| **User** | One person. |
-| **Coding agent** | Claude Code, Claude Desktop, Cursor, Codex, Windsurf, Antigravity, OpenCode, Gemini CLI, VS Code, and **Unnamed agent** for a client that did not name itself. |
-| **Type** | On the **Activity** page: **Block**, **Warn**, **MCP call refused**, **MCP call flagged**, **MCP call accepted**, **MCP injection**, **Scan diff**. On a project's **Activity** tab: **Block**, **Warn**, **Scan diff**. Under **Recent violations**: **Block**, **Warn**. |
-
-Open an event for its detail. A guard trigger shows whether it was **Blocked** or **Warned**, the rule, the tool and the agent. A diff scan shows its branch, who launched it, its findings by severity and the scanners it ran (`sast`, `iac`, `secret`, or **Packages** for a [package check](#package-check)); its findings stay available for 48 hours. An MCP call shows the server, the tool, the reason and the verdict. The arguments and results of MCP calls are never sent to CybeDefend.
-
-### Languages of a custom security rule
-
-When you add a rule on the **Security Rules** tab, the **Languages** field takes a comma-separated list of these identifiers, 20 at most. Leave it blank and the rule reaches your agents whatever the file they edit.
-
-`python`, `javascript`, `typescript`, `java`, `go`, `rust`, `csharp`, `cpp`, `c`, `php`, `ruby`, `kotlin`, `swift`, `scala`, `bash`, `dockerfile`, `html`, `sql`, `terraform`, `kubernetes`, `github-actions`, `gitlab-ci`, `docker-compose`, `dart`, `manifest`, `firebase-rules`, `generic`
-
-Write `bash` for shell scripts. `manifest` is a dependency manifest (`package.json`, `requirements.txt`, …).
-
-### Reviewing a project's business rules
-
-The **Business Rules** tab holds two lists: **Active rules**, the ones your agents receive, and **Proposals**, the ones waiting for your review. Proposals come from CybeDefend's analysis of your code and from your agents' end-of-session gap analysis; a card says where the rule was found (**From code**, **From history**, **From documentation**). **Accept**, **Reject**, or **Edit** a proposal before you accept it. **Add rule** writes a rule by hand: it is active at once, with no review step.
-
-Narrow the proposals before you work through them. Each option shows how many proposals it holds.
-
-| Filter | Values |
-|---|---|
-| **Theme** | Access control, Billing & plans, Limits & quotas, Data integrity, Privacy & secrets, Lifecycle, Integrations, Notifications, AI, AppSec Platform, Code conventions, Other, Uncategorised |
-| **Kind** | Business, Security, Engineering, Operations, No kind |
-| **Severity** | Critical, High, Medium, Low, Info |
-| **Origin** | Code, History, Documentation, Unknown origin |
-| **Verification** | Verified, Not verified |
-
-**Order** offers **Most reliable first** (the default), **Most severe first** and **Newest first**. Tick proposals, or **Select all on this page**, then **Accept selected** or **Reject selected**; a line then says how many were accepted, rejected, skipped or failed. A proposal in a conflict, or one that changes or retires an active rule, is skipped: review it on its own card.
-
-A proposal can carry a badge that changes what you do with it:
-
-| Badge | What it tells you |
-|---|---|
-| **Corrected** | The rule was corrected against your code. Hover the badge for the wording it replaced. |
-| **Violated in N places** | The rule holds, and N places in your code break it. **Show why & how** lists them under **Places that break it**. |
-| **Unverifiable** | It could not be settled from this project's code: it lives elsewhere (another service, runtime configuration) or comes from a document. Check it before accepting. |
-| **Obsolete** | The code the rule described was removed. Accepting it deprecates the rule. |
-
-Proposals that contradict each other, contradict an active rule, or disagree with your documentation arrive in one **Conflicting rules** card. **Accept this one** on the right version rejects the others; **Reject all** rejects them all.
-
-**Re-mine rules** analyses the whole project again. While it runs, the page shows its stage and how long it has been going, and the proposals it finds appear when it finishes; an incomplete run says what it could not do. A re-mining that explores your code can be asked once every 24 hours per project; sooner, the page says it is too soon. When the page says more rules are kept in reserve, **Re-mine rules** shows the next ones without exploring your code again, and you can ask again 10 minutes later.
-
-### The code map
-
-The **Code Map** tab draws a project's code for one branch: files, classes, functions, interfaces and the HTTP endpoints that reach them. The AppSec Platform shows the same tab, so switching product keeps you on it. Choose what to load: **Files** (the file structure; click a file to load its contents), **Security** (endpoints, their handlers, guards and data accesses) or **Everything**.
-
-| Panel | What you do with it |
-|---|---|
-| **Routes** | In the **Security** and **Everything** views, every route with its auth fact (**Protection declared**, **Declared public** or **No protection found**) and its middlewares. Filter by text, auth fact, method, framework or module; sort by path, auth fact or file. |
-| **Chain** | From the selected node, the chain **Downstream** (what it calls) or **Upstream** (what reaches it), 1 to 6 hops deep, 3 by default: the calls, the remote services, the data read and written, and the routes leading there. The panel says where the chain was cut. |
-| **Go to a node** | Find a node by name, file path or route, up to 20 matches. |
-
-Your selection, the chain and the route filters stay in the address, so a view can be bookmarked or shared, and the browser's back button (or `[` and `]`) retraces your steps. A branch with no map says so: run a scan on it, or switch to a branch that has one.
-
-#### From a finding to the map
-
-In the AppSec Platform, a SAST finding with a file and a line has a **Code map** tab: the routes that reach the vulnerable line with their auth fact, the call path of the route you select, the protections and middlewares on it, and what the code touches (what it reads and writes, and whether a value comes from the request or from the server). **Open in the code map** opens that view in the project's map. When the finding's branch has no map, the tab reads another branch of the project and names it.
-
-<Note>
-When no route reaches the line, the tab says so. That is what the analysis found, not a guarantee: the code can still be called another way (a job, a script, another service).
-</Note>
-
----
-
-## Agent access map
-
-The access map shows, for each workstation and each project, what every coding agent on that machine can reach (secrets, cloud credentials, MCP servers, dangerous shell and git actions) and which guardrail, if any, stops it. Use it to find the accesses no Action Guard covers and to close them from the dashboard or on the machine.
-
-### How a map is made
-
-- **Automatically.** When an agent session starts in a repository linked to a CybeDefend project (see [Link a project](#link-a-project)), VibeDefend maps it in the background, at most once every six hours per repository. A map that could not be sent is tried again an hour later. The `vibedefend` command must be installed on the machine, which `vibedefend install` does unless you pass `--no-global`.
-- **On demand**, from any folder, whatever the six-hour pace:
-
-```text
-vibedefend access-map             Map this repository and send the map to its project
-vibedefend access-map --json      Also print the report that is sent
-vibedefend access-map --no-send   Build the report without sending it
-```
-
-In a folder linked to no project, the command maps every linked folder VibeDefend knows on this machine instead (the folders you linked with `vibedefend link` or already mapped, the 50 most recent), one map per project. It prints one line per agent (its accesses, how many are not guarded or only warned, the MCP servers outside the proxy), then the git repositories the agents opened that no project covers (the first 10; `--json` lists them all), then `Sent to CybeDefend.`
-
-At session start, at most once a day and while the last map is less than a week old, your agent also shows **VibeDefend found what only you can fix on this machine**: the agents to wire (`vibedefend install`), the MCP servers outside the proxy (`vibedefend sync`), the hooks to repair (`doctor`) and the agents VibeDefend cannot protect (see [Fix what is open](#fix-what-is-open)). Claude Code and Codex show it to you directly; the other agents are asked to tell you in one line.
-
-### What a map sends
-
-Building a map runs none of the actions it checks: VibeDefend asks your project's Action Guards what they would decide about each one. The map is sent with your sign-in, so the dashboard shows it as your workstation.
-
-| Sent | Never sent |
-|---|---|
-| A random workstation ID drawn on the first map (kept in `~/.cybedefend/workstation.json`), the OS family, the VibeDefend version, the time of the map | Host name, user name, hardware ID |
-| Per agent: whether the VibeDefend hooks are wired, a flag when they are wired but never ran this week, whether the CybeDefend MCP server is registered | Agent settings, sessions, prompts |
-| Per kind of access: the kind, a count (SSH keys, `.env` files, secret variables, cloud profiles and contexts, credential stores) and the Action Guards verdict (deny, warn, allow) with the IDs of the built-in rules behind it | File contents, file paths, variable names and values, secret values, profile names, commands |
-| Per MCP server: whether it runs behind the MCP Security Proxy, a one-way fingerprint, and its name in the agent's config unless that name looks like a path | Server addresses, commands, arguments |
-| The number of Claude Code skills, and how many contain scripts | Skill names and contents |
-| The git origin (`github.com/acme/web`) of each repository the agents opened that no project covers | Local paths; a repository with no remote origin is left out |
-| The names of installed coding agents VibeDefend cannot protect | |
-
-To see exactly what would be sent, run `vibedefend access-map --json --no-send`.
-
-### Read it in the dashboard
-
-In the VibeDefend dashboard, switch the view to **Brain**, then pick **Access**. The VibeDefend home also shows a **Your workstation** card when something on your machine needs fixing, with **See my access map**. If none of your workstations sends a map, the home and the **Access** view show **No access map comes from your workstations** with the usual causes; **Hide** hides it in this browser.
-
-The view opens on your latest workstation, every project merged. The **Workstation** panel says when and for which project it was mapped, lists the **Projects on this workstation** (pick one to see that project's map), the **Git repositories without VibeDefend**, the **Agents looked for** (installed agents VibeDefend cannot protect, and supported agents not found) and **See the fleet**.
-
-Each access has one of three states:
-
-| State | Meaning |
-|---|---|
-| **Protected** | A guardrail stops it: Action Guards (a rule set to deny, in an agent whose hooks run), the project's rules served by the CybeDefend MCP server (for the project repository), or the MCP Security Proxy (for an MCP server). |
-| **Warned only** | Action Guards only warn about it. |
-| **No guardrail** | Nothing stops it. An agent without its hooks, or whose hooks never ran this week, protects nothing with Action Guards. |
-
-Per agent (pick it in **Coverage**), the map lists **Acts without asking**, the **Project repository**, **SSH keys**, **.env files**, **Secret environment variables**, **Developer tool tokens** (npm, Docker, GitHub CLI, git credentials, `.netrc`, PyPI, PostgreSQL, Vault, Terraform, Yarn), **AWS**, **Kubernetes**, **Google Cloud**, **Azure**, each MCP server (**through the MCP Security Proxy** or **connected directly**) and the skills with scripts. **Acts without asking** counts as protected once the agent's hooks run. **Coverage** gives a **Risk-weighted** score (critical 4, high 3, medium 2, low 1, a warned access counts half) and the counts per state. **What is wrong** opens the **To fix** list, gaps first, riskiest first. **What if a guardrail were off?** only simulates: it changes nothing.
-
-The **Dangerous actions** card scores each project once, from its latest map: **VibeDefend blocks N of M dangerous actions**, among **Destructive commands**, **Privilege escalation**, **Package installs**, **Remote scripts**, **Uploads outside**, **History rewrite**, **Force push**, **macOS keychain** and **Shell start-up files**, each **Blocked**, **Warned only** or **Let through**.
-
-**See the fleet** lists the problems across every workstation shown, filtered by **Team** or **Project**, with how many workstations **stopped reporting**. Each row opens its map with **See the map**.
-
-### Fix what is open
-
-| The map or the notice shows | Fix |
-|---|---|
-| An agent without the Action Guards hooks, or that does not receive the project's rules | `vibedefend install` on the workstation |
-| MCP servers outside the proxy | `vibedefend sync` on the workstation |
-| An agent that served this week without the VibeDefend hooks running | `npx -y @cybedefend/vibedefend@latest doctor` on the workstation |
-| A map older than a week | On the workstation, update VibeDefend and run `vibedefend access-map`, or start an agent session there |
-| An agent that runs with no guardrail | None: VibeDefend cannot protect it yet. Prefer an agent it protects. |
-| An access with no guardrail, or only warned | **Switch to deny on N projects** (below) |
-
-**From the dashboard.** On an access or a dangerous action left open, tick the projects to change, click **Switch to deny on N projects**, then **Confirm**. The built-in rules are set to deny on those projects, so every member of them is refused that action. **See the rules** opens the project's Action Guards on those rules. If a project is not offered, ask an organization administrator. A fix that runs on a workstation comes with **Copy the command**; VibeDefend reminds the developer of it when an agent session starts. On a repository under **Git repositories without VibeDefend**, **Create project** opens project creation on it, and **Link** lets you pick a VibeDefend project: a github.com or gitlab.com repository found in your organization's GitHub or GitLab integration is linked from there; otherwise the window gives the `link` command to run in the repository. The **Members** card lists the members without VibeDefend on their workstation; **Remind** e-mails them the install command, once a day per member and 50 times a day per organization.
-
-**From the machine.** Run the command the notice or the dashboard gives, then `vibedefend access-map` to send a fresh map right away instead of waiting for the next session.
-
-### Limits
-
-| | |
-|---|---|
-| Setup | Machine-wide only. With VibeDefend set up for one repository or folder (`vibedefend install --repo`), no map is taken and `vibedefend access-map` says so. |
-| Folders | A session in a folder linked to no project sends no map. |
-| Outdated | A map older than a week is marked **outdated**. |
-| Kept | A map not refreshed for 90 days is removed. |
-| Per project | One map per workstation, replaced by the next; up to 20 workstations per person and 500 maps per project, the oldest replaced first. |
-| Shown | The 200 most recent maps, plus your own. |
-| Agents | The installed agents of [Supported agents](#supported-agents). Found by their program and named as unprotected: Gemini CLI, Copilot CLI, Cline, Roo Code, Kilo Code, Kiro, Amp, Aider, Zed. |
-| Partial reads | **Acts without asking**: Claude Code and Codex. Hooks that never ran: Claude Code, Codex, OpenCode. Skills: Claude Code. |
-| Repositories | Found in what Claude Code, Codex, Cursor, Windsurf, Antigravity and VS Code opened (not OpenCode) and next to your linked folders, up to 100 per map. **Link** from the dashboard: github.com and gitlab.com only. |
-
----
-
-## Usage and monthly limits
-
-VibeDefend is billed by usage, in three units. Each unit has its own free tier, for the whole organization, every calendar month (UTC):
-
-| Unit | What counts as one | Free each month |
-|---|---|---|
-| **Rule injections** | One fetch of the security rules for your agent, by the hook before an edit or through the MCP server | 1,000 |
-| **Guard judgments** | One AI judgment of a tool call by Action Guards. A call your guard rules decide on their own does not count. | 500 |
-| **Diff scans** | One diff scan of the files your agent changed, or one [package check](#package-check) | 100 |
-
-Without a card, each unit stops when its free tier is used up, and starts again on the 1st of the next month. To go past it, add a card on VibeDefend's **Usage & billing** page (**Add a card**); if the organization's billing details are incomplete, the page asks for them first. If the page is not offered to you, ask an organization administrator.
-
-With a card, each unit is billed past its free tier at the graduated price per 1,000 units shown in the **Prices** tab, and the month is invoiced on the 1st. Each unit can have a **monthly spending cap**, an amount the page converts into the number of units it buys. A unit that reaches its cap stops until the next month, or until you raise the cap.
-
-The caps are set when the card is added, at a recommended amount that grows with the number of members of the organization. Under **Monthly caps**, **Edit** lets you raise, lower or remove each cap (**No cap**). A cap you set yourself stays as you set it and is not adjusted again; **Back to the recommended cap** returns a unit to the recommended amount.
-
-The page shows, per unit, the month's usage against its **Free tier limit** and its **Billing limit**, with the **Projected** total at the end of the month. Under **Details**: the usage **By project and member**, the **History** of the last six months, and the **Prices**.
-
-**Stop usage billing** takes effect at the end of the month: that month is still invoiced, and from the next month each unit stops again at its free tier.
-
-When a unit reaches 80% of its limit for the month, the dashboard shows a banner, and the agent whose call crossed it is told.
-
-### Under a VibeDefend contract
-
-If your organization holds a VibeDefend contract, usage counts against the volume of your contract and is never billed by usage. The **Usage & billing** page shows **VibeDefend contract**, its end date and your CybeDefend contact, and each unit's gauge shows its share of the **Contract volume**. There is no card, no cap and no price list under a contract.
-
-Going above the volume planned in your contract does not stop your agents: the page says so, and your CybeDefend contact gets in touch. A unit stops only when it reaches the usage limit of your contract; contact CybeDefend to lift it.
-
-### When VibeDefend stops
-
-Your agent is told which unit stopped and why: once in the session by the hooks, and on each MCP tool call that is refused, with the instruction not to retry. The dashboard shows the stop in a banner.
-
-| Unit stopped | What your agent loses |
-|---|---|
-| **Rule injections** | No security or business rules are added before its edits. |
-| **Guard judgments** | Action Guards stop checking its tool calls. |
-| **Diff scans** | No diff scan can start, and every [package check](#package-check) lets the call through unchecked. |
-
-<Warning>
-Once **Guard judgments** are stopped, Action Guards stop blocking for your whole organization, including the calls your guard rules would deny.
-</Warning>
-
-| Reason | What to do |
-|---|---|
-| The monthly free tier of the unit is used up | Add a card on **Usage & billing**, or wait for the 1st of the next month. |
-| The unit's monthly spending cap is reached | Raise or remove the cap under **Monthly caps**, or wait for the next month. |
-| The last VibeDefend invoice is unpaid | **Pay the invoice** on **Usage & billing**. Every unit is stopped until it is paid. |
-| VibeDefend is not activated for the organization | Open VibeDefend in the dashboard and choose **Activate VibeDefend for free**, or **Reactivate VibeDefend**. Every unit is stopped until then. |
-| The usage limit of your VibeDefend contract is reached | Contact CybeDefend. A card or a cap cannot lift it. |
-
-If these controls are not offered to you, ask an organization administrator.
+`vibedefend scan-diff` is described in [Scan the files you changed](/latest/vibedefend/agentic-appsec#scan-the-files-you-changed).
 
 ---
 
@@ -755,8 +376,8 @@ The hook settings are chosen at install and stored in `~/.cybedefend/runtime-con
 |---|---|---|
 | End-of-session gap analysis | on | Whether the gap analysis runs at the end of a session. |
 | Review threshold | `1` | Edits a session needs before the gap analysis runs, from 0 to 100. `1` runs it after every session that edited code. |
-| Diff scan at session end | on | Whether the end-of-session review asks the agent to run [`vibedefend scan-diff`](#scan-the-files-you-changed) on the files it changed. Needs the gap analysis. |
-| Package check | on | See [Package check](#package-check). |
+| Diff scan at session end | on | Whether the end-of-session review asks the agent to run [`vibedefend scan-diff`](/latest/vibedefend/agentic-appsec#scan-the-files-you-changed) on the files it changed. Needs the gap analysis. |
+| Package check | on | See [Package check](/latest/vibedefend/package-check). |
 | Automatic background updates | on | See [Keeping VibeDefend current](#keeping-vibedefend-current). |
 | Non-blocking mode | off | Whether any hook waits for an answer in the chat. See [Non-blocking mode](#non-blocking-mode). |
 | Auto-propose | off | Whether the agent proposes a missing rule without asking you first. |
@@ -860,13 +481,13 @@ This machine holds no usable VibeDefend sign-in, so Action Guards may not be enf
 
 <Accordion title="My agent says VibeDefend is paused or stopped">
 
-One of your organization's usage units is stopped for the month, or VibeDefend is paused for the whole organization. The message names the unit and the reason: see [When VibeDefend stops](#when-vibedefend-stops). Retrying does not help until the reason is lifted.
+One of your organization's usage units is stopped for the month, or VibeDefend is paused for the whole organization. The message names the unit and the reason: see [When VibeDefend stops](/latest/vibedefend/usage-and-limits#when-vibedefend-stops). Retrying does not help until the reason is lifted.
 
 </Accordion>
 
 <Accordion title="My agent says the packages were not checked">
 
-The call went ahead without a [package check](#package-check), and the message says why:
+The call went ahead without a [package check](/latest/vibedefend/package-check), and the message says why:
 
 | The message says | What to do |
 |---|---|
@@ -874,14 +495,14 @@ The call went ahead without a [package check](#package-check), and the message s
 | CybeDefend could not be reached, did not answer in time, or could not check them right now | Nothing: the next call is checked as usual, and the end-of-turn check tries again for what reached a lockfile. |
 | the check could not run in time: the hook had no time left to ask CybeDefend | Resolving the packages used the time your agent gives its hooks. Nothing to do: the end-of-turn check tries again for what reached a lockfile. |
 | CybeDefend did not accept the request | Run `vibedefend update`. If it keeps happening, check with an organization administrator that VibeDefend is given to you in this organization. |
-| VibeDefend diff scans are paused for your organisation | See [When VibeDefend stops](#when-vibedefend-stops). |
+| VibeDefend diff scans are paused for your organisation | See [When VibeDefend stops](/latest/vibedefend/usage-and-limits#when-vibedefend-stops). |
 | VibeDefend could not tell which directory the command runs in | The command changes directory in a way only known when it runs (`cd $DIR`, `cd -`). Run it from the project folder. |
 
 </Accordion>
 
 <Accordion title="My agent says some packages were not verified, or their dependencies were not checked">
 
-The call was checked, but not all of it. The message gives the reason, one of the [limits of the check](#limits-of-the-check). What later reaches a lockfile is checked by [the end-of-turn check](#the-end-of-turn-check).
+The call was checked, but not all of it. The message gives the reason, one of the [limits of the check](/latest/vibedefend/package-check#limits-of-the-check). What later reaches a lockfile is checked by [the end-of-turn check](/latest/vibedefend/package-check#the-end-of-turn-check).
 
 </Accordion>
 
@@ -914,6 +535,9 @@ Fully supported: no Git Bash or WSL needed. One exception: Antigravity's hooks a
 ## Related docs
 
 <CardGroup cols={2}>
+  <Card title="VibeDefend overview" icon="shield-halved" href="/latest/vibedefend/overview">
+    Every VibeDefend feature, in three parts: See, Control and Prove.
+  </Card>
   <Card title="Checking the MCP servers your agents use" icon="shield-halved" href="/latest/agent-ai-integration/vibedefend-mcp-proxy">
     The proxy in front of your other MCP servers: `sync`, `connect`, `allow` and `deny`, and your organization's MCP policy and blocks.
   </Card>

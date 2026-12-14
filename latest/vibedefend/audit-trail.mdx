@@ -1,0 +1,48 @@
+---
+title: "Audit trail"
+sidebarTitle: "Audit Trail"
+description: "Every guard trigger, MCP call and diff scan your agents made, in one timeline you can filter, bookmark and share."
+---
+
+VibeDefend keeps a record of what your agents do on your projects: the guard triggers, the MCP calls and the diff scans, with the person and the coding agent behind each. Read it in the dashboard, filter it, and share a filtered view by its address.
+
+## Where to read it
+
+| Where | What you find |
+|---|---|
+| **Activity** (`/vibedefend/activity`) | One timeline, newest first, of the diff scans, guard triggers and MCP calls on the projects you can read, MCP calls made outside any project included. Beside it, the **Rules waiting for validation**, by project, and the **Active sessions**: agents seen in the last 15 minutes through MCP or a guard trigger. |
+| A project's **Activity** tab | What agents did on this project, and who is working on it at this moment. |
+| **Recent violations**, on a project's **Action Guards** tab | The guard triggers of the project. |
+| **Recent diff scans**, on a project's **Scan diff** tab | The diff scans and package checks of the project. |
+| **MCP** | The MCP servers your agents use, who uses them and their latest flagged calls. See [What your organization sees](/latest/agent-ai-integration/vibedefend-mcp-proxy#what-your-organization-sees). |
+
+---
+
+## Filtering what agents did
+
+The **Activity** page and a project's **Activity** tab, **Recent violations** (Action Guards) and **Recent diff scans** (Scan diff) share one filter bar. The filters stay in the address, so a filtered view can be bookmarked or shared.
+
+| Filter | Values |
+|---|---|
+| **Period** | **From** and **To**, both days included. |
+| **Project** | One project. On the **Activity** page only. |
+| **User** | One person. |
+| **Coding agent** | Claude Code, Claude Desktop, Cursor, Codex, Windsurf, Antigravity, OpenCode, Gemini CLI, VS Code, and **Unnamed agent** for a client that did not name itself. |
+| **Type** | On the **Activity** page: **Block**, **Warn**, **MCP call refused**, **MCP call flagged**, **MCP call accepted**, **MCP injection**, **Scan diff**. On a project's **Activity** tab: **Block**, **Warn**, **Scan diff**. Under **Recent violations**: **Block**, **Warn**. |
+
+Open an event for its detail. A guard trigger shows whether it was **Blocked** or **Warned**, the rule, the tool and the agent. A diff scan shows its branch, who launched it, its findings by severity and the scanners it ran (`sast`, `iac`, `secret`, or **Packages** for a [package check](/latest/vibedefend/package-check)); its findings stay available for 48 hours. An MCP call shows the server, the tool, the reason and the verdict. The arguments and results of MCP calls are never sent to CybeDefend.
+
+---
+
+## What is kept
+
+- A diff scan's findings stay available for 48 hours. So does the detail of a package check; after that, the check keeps its decision and how many packages it checked.
+- The arguments and results of MCP calls are never sent to CybeDefend.
+- An MCP call reported without a project still reaches the timeline, but filtering on a project leaves it out. See [What your organization sees](/latest/agent-ai-integration/vibedefend-mcp-proxy#what-your-organization-sees).
+
+---
+
+## Taking it elsewhere
+
+- **Insights** exports the **Coverage** of your projects as CSV, or prints it.
+- The findings of your AppSec Platform scans go to a SIEM or a GRC platform through the findings export: see [SIEM export](/latest/vibedefend/siem-export).

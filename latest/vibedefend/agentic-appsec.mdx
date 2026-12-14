@@ -1,0 +1,54 @@
+---
+title: "Agentic AppSec"
+sidebarTitle: "Agentic AppSec"
+description: "Security rules in the agent's context before it writes, a scan of the files it changed before you commit, and your findings within reach of the agent."
+---
+
+Agentic AppSec brings application security into the agent's own loop: the security rules of a file reach the agent before it writes it, the files it changed are scanned before you commit, and the findings of your scans are within its reach through the CybeDefend MCP server.
+
+## Security rules before a write
+
+A project's **Security Rules** tab holds the built-in security rules: turn them on or off, by category or one by one, and write your own with **Add Category** and **Add Rule**. The hooks hand the agent the rules for the files it is about to write, with the [business rules](/latest/vibedefend/business-rules). Which agents receive them, and when, is in [Supported agents](/latest/agent-ai-integration/vibedefend#supported-agents). Each fetch counts as one **rule injection** in your [VibeDefend usage](/latest/vibedefend/usage-and-limits).
+
+### Languages of a custom security rule
+
+When you add a rule on the **Security Rules** tab, the **Languages** field takes a comma-separated list of these identifiers, 20 at most. Leave it blank and the rule reaches your agents whatever the file they edit.
+
+`python`, `javascript`, `typescript`, `java`, `go`, `rust`, `csharp`, `cpp`, `c`, `php`, `ruby`, `kotlin`, `swift`, `scala`, `bash`, `dockerfile`, `html`, `sql`, `terraform`, `kubernetes`, `github-actions`, `gitlab-ci`, `docker-compose`, `dart`, `manifest`, `firebase-rules`, `generic`
+
+Write `bash` for shell scripts. `manifest` is a dependency manifest (`package.json`, `requirements.txt`, …).
+
+---
+
+## Scan the files you changed
+
+`vibedefend scan-diff` runs a diff scan (SAST, IaC and secrets) on the files you name, on the project of the folder you run it in:
+
+```bash
+vibedefend scan-diff src/auth/login.ts infra/main.tf
+```
+
+- **Project.** The one named in the nearest `.cybedefend/config.json`, in the current folder or a parent up to the top of the git repository. Without one, the project that matches the repository's GitHub or GitLab `origin`, as for the hooks. When neither gives a project, the command asks you to run [`vibedefend link`](/latest/agent-ai-integration/vibedefend#link-a-project).
+- **Paths.** A relative path is read from the current folder; an absolute one is taken as is. Each file must be inside the project: the folder holding `.cybedefend/config.json`, else the top of the git repository. Paths outside it (symbolic links included), folders and missing files are refused before anything is sent.
+- **Limits.** One scan takes at most **300 files**, **1 MB** per file and **3 MB** in all. Over that, run a full scan.
+- **Sign-in.** It uses only your own `vibedefend login` and ignores `CYBEDEFEND_PROJECT_ID`, so your files only go to the folder's project. It is not meant for CI.
+
+| Flag | Effect |
+|---|---|
+| `--branch <name>` | Branch label kept with the scan. Context only: nothing is compared against that branch. |
+| `--scanners <sast,iac,secret>` | Restrict to these scanners. By default, inferred from the files, among the scanners turned on for the project. |
+| `--min-severity <info\|low\|medium\|high\|critical>` | Lowest severity to report. Defaults to the project's diff-scan setting. |
+| `--agent <name>` | The coding agent that asked for the scan, for example `claude-code`, shown with the scan. |
+| `--json` | Print one JSON object on stdout instead of the summary. |
+
+The command prints the project id and the scan id; your agent reads the results with the `cybe_scan_status` and `cybe_scan_findings` MCP tools. The scan shows under **Recent diff scans** on the project's **Scan diff** tab (see [In the dashboard](/latest/vibedefend/dashboard)) and counts as one diff scan against your [monthly allowance](/latest/vibedefend/usage-and-limits). When no scanner applies to the files, nothing is uploaded and the command says so. If the upload fails, the command tells you when to run it again.
+
+This is the command the end-of-session review asks your agent to run on the files it changed, unless you turned the diff scan off at install.
+
+---
+
+## Your findings, within the agent's reach
+
+Through the CybeDefend MCP server, your agent can list the findings of your scans, drill into a vulnerability and drive its status, and read the results of its own diff scans. The tools are listed in [Cybe MCP](/latest/agent-ai-integration/cybe-mcp), and [Cybe AutoFix](/latest/agent-ai-integration/cybe-autofix-detail) generates fixes the agent can drive.
+
+The packages your agent installs are checked before they enter the project: see [Package check](/latest/vibedefend/package-check).
