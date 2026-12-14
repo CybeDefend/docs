@@ -1,0 +1,34 @@
+---
+title: "AI security posture"
+sidebarTitle: "AISPM"
+description: "Where your coding agents stand across the organization: which projects VibeDefend covers, what your agents were stopped from doing, and what they can reach."
+---
+
+AI security posture management (AISPM) is the organization-wide view of your coding agents: the projects they work on and which ones VibeDefend covers, what they were stopped or flagged for, and what they can reach on the machines they run on. It is built from what VibeDefend reports from each agent, so it starts once your developers have [installed VibeDefend](/latest/agent-ai-integration/vibedefend).
+
+## Where to read it
+
+| Where | What it tells you |
+|---|---|
+| **Home** (`/vibedefend`) | What your agents did this week, each figure against the week before, the recent activity, a preview of the Brain and your first projects. |
+| **Insights** (`/vibedefend/organization/overview`) | Over 7, 30 or 90 days (30 by default), each against the period before: rules waiting for review, agent actions stopped or flagged, code changes scanned, findings before commit, rules served to agents. Then the activity per day, the coding agents in use, what was caught, the guards triggered most and the most active projects. |
+| **Coverage**, on **Insights** | The coverage of your projects over the last 7 days, which you can export as CSV or print. |
+| **Projects**, with **Coverage: Not covered** | The projects with no agent seen in the last 7 days, or with VibeDefend off. |
+| **Brain** (`/vibedefend/brain`) | Your organization as a living map of teams, projects, the rules served to agents and the guards that stop them. **People** shows the people behind the agents; **Teams** shows counts per team, without names. |
+| **Access**, in **Brain** | What every agent can reach on each workstation, and which guardrail stops it. See [Agent access map](/latest/vibedefend/agent-access-map). |
+
+## The scores of the access map
+
+- **Coverage** gives a **Risk-weighted** score of what an agent can reach (critical 4, high 3, medium 2, low 1; a warned access counts half) and the counts per state: **Protected**, **Warned only**, **No guardrail**.
+- **Dangerous actions** scores each project once, from its latest map: **VibeDefend blocks N of M dangerous actions**.
+
+Both are explained in [Read it in the dashboard](/latest/vibedefend/agent-access-map#read-it-in-the-dashboard).
+
+## Improve it
+
+| What you see | What to do |
+|---|---|
+| A project not covered | Link its repository from **Connect** or with [`vibedefend link`](/latest/agent-ai-integration/vibedefend#link-a-project), or turn the **VibeDefend** switch on in the project's **Settings**. |
+| An access with no guardrail, or only warned | **Switch to deny on N projects**. See [Fix what is open](/latest/vibedefend/agent-access-map#fix-what-is-open). |
+| Members without VibeDefend on their workstation | **Remind**, on the **Members** card of the access map. |
+| Rules waiting for review | Review them on the project's **Business Rules** tab. See [Business rules](/latest/vibedefend/business-rules). |

@@ -1,0 +1,38 @@
+---
+title: "Compliance evidence"
+sidebarTitle: "Compliance Evidence"
+description: "The policies, reports and records you can show an auditor: from the AppSec Platform, and from what VibeDefend records of your agents."
+---
+
+<Note>
+Compliance evidence comes with the **AppSec Platform**: its policies, its reports and its findings export. VibeDefend adds the record of what your agents did.
+</Note>
+
+## From the AppSec Platform
+
+<CardGroup cols={2}>
+  <Card title="Policy Management" icon="file-shield" href="/latest/plateform-overview/key-features/policy-management">
+    Security policies as code, evaluated on every scan, with their violations.
+  </Card>
+  <Card title="Security reports" icon="file-lines" href="/latest/vibedefend/security-reports">
+    OWASP Top 10, CWE Top 25, licenses and EU AI Act reports.
+  </Card>
+  <Card title="AI-BOM & EU AI Act" icon="microchip" href="/latest/plateform-overview/key-features/ai-bom">
+    The inventory of your AI components and the obligations that apply to them.
+  </Card>
+  <Card title="License Compliance" icon="scale-balanced" href="/latest/plateform-overview/key-features/license-compliance">
+    The open source licenses of your dependencies, by category.
+  </Card>
+  <Card title="Findings Export (GRC / SIEM)" icon="file-export" href="/latest/managing-vulnerabilities/findings-export">
+    Every finding, pulled by a GRC platform or a SIEM.
+  </Card>
+</CardGroup>
+
+## From VibeDefend
+
+| Record | Where |
+|---|---|
+| The guard triggers, MCP calls and diff scans of your agents | [Audit trail](/latest/vibedefend/audit-trail) |
+| The coverage of your projects over the last 7 days | **Coverage**, on **Insights**, exported as CSV or printed |
+| What each agent can reach, and which guardrail stops it | [Agent access map](/latest/vibedefend/agent-access-map) |
+| The packages a project allows, who allowed them and when | **Allowed dependencies**, on the project's **Scan diff** tab. See [Package check](/latest/vibedefend/package-check#allowing-a-refused-package) |
