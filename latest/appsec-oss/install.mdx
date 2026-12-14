@@ -1,0 +1,264 @@
+---
+title: "Install AppSec OSS with Docker Compose"
+sidebarTitle: "Install"
+description: "Start the whole AppSec OSS instance on one machine with Docker Compose, create the first administrator, connect a coding agent, then keep the instance updated and backed up."
+---
+
+One `docker compose up -d` starts everything: the web interface, the API, the MCP server, and the database and storage they need.
+
+<Tip>
+To audit a repository on your own machine, you do not need this page: the `/cybedefend` skill installs and sets up the instance by itself. See [The /cybedefend audit skill](/latest/appsec-oss/security-audit-skill).
+</Tip>
+
+## Requirements
+
+- Docker with **Docker Compose 2.24.4 or later** (`docker compose version`).
+- **4 GB of memory** for the containers.
+- A **linux/amd64 or linux/arm64** host. Every image is published for both, Apple silicon included.
+
+---
+
+## Install
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/CybeDefend/cybedefend && cd cybedefend/deploy/community
+    ```
+
+    Run every command of this page from `deploy/community`.
+  </Step>
+  <Step title="Write the master key">
+    ```bash
+    (umask 077 && openssl rand -base64 32 > secret-key)
+    ```
+
+    `secret-key` is the master key of the instance, a file readable by you alone (mode 600). Read [The master key](#the-master-key) before you go further.
+  </Step>
+  <Step title="Write the settings">
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set the two required values in `.env`:
+
+    | Variable | What to put there |
+    |---|---|
+    | `CYBEDEFEND_SETUP_TOKEN` | At least 32 characters, for example the output of `openssl rand -base64 32`. Asked once, by the setup page. |
+    | `CYBEDEFEND_PUBLIC_URL` | The address users open, scheme, host and port, without a trailing slash. Default `http://localhost:8080`. |
+
+    `CYBEDEFEND_VERSION` already names the release the file comes from. You choose no database password: every password of the stack is derived from the master key.
+  </Step>
+  <Step title="Start the stack">
+    ```bash
+    docker compose up -d
+    docker compose ps        # wait until every service is healthy (a few minutes on first start)
+    ```
+  </Step>
+  <Step title="Create the first administrator">
+    Open `CYBEDEFEND_PUBLIC_URL`. The interface opens **Set up this instance**. Enter the **Setup token**, then your **E-mail address**, **Your name**, a **Password** (12 to 128 characters) and the **Organization name**, and click **Create the administrator**.
+
+    The setup page closes for good once the first administrator exists. Everyone else joins by invitation, unless you change `AUTH_SIGNUP_MODE` (see [Accounts](/latest/appsec-oss/server#accounts)).
+  </Step>
+</Steps>
+
+<Note>
+Sign-in uses a `Secure` cookie. Browsers accept it on `http://localhost` (Chrome and Firefox do; check Safari), so an evaluation on your own machine works over plain HTTP. **Anywhere else, sign-in works only behind TLS:** see [Run on a server](/latest/appsec-oss/server). Always open the instance at exactly `CYBEDEFEND_PUBLIC_URL`: on another address, sign-in loops.
+</Note>
+
+---
+
+## What runs
+
+Three containers publish a port on the host. Everything else stays on the stack's own networks.
+
+| Container | Host port | What it serves |
+|---|---|---|
+| `dashboard` | `CYBEDEFEND_HTTP_PORT` (8080) | The web interface, and the API under `/api` |
+| `storage` | `CYBEDEFEND_STORAGE_PORT` (9000) | The S3 storage browsers use to download reports and upload files, with signed URLs |
+| `mcp` | `CYBEDEFEND_MCP_PORT` (3010) | The MCP server for coding agents |
+
+All three listen on `CYBEDEFEND_BIND_ADDRESS`, `127.0.0.1` by default: only the machine itself reaches them.
+
+<Warning>
+Docker writes its own firewall rules for a published port, ahead of the host's (`ufw`, `firewalld`). A port published on `0.0.0.0` is open to every network the host is on, whatever the host firewall says, and serves sign-in and the API in clear. Set `CYBEDEFEND_BIND_ADDRESS=0.0.0.0` only for a quick test on a network you trust.
+</Warning>
+
+---
+
+## Create a personal access token
+
+Your CI, the import API, the MCP server and scripts authenticate with a personal access token.
+
+1. Open your profile, tab **Access Tokens**, and click **New Token**.
+2. Enter a **Token Name**, choose an **Expiration**, and enter **Your password**: a token keeps working after you sign out, so creating one needs your password.
+3. Copy the token. It starts with `cdp_` and is shown once.
+
+You can hold 10 tokens at most. A password change or reset revokes every token of the account: create others for your scripts and CI afterwards.
+
+---
+
+## Connect a coding agent
+
+The MCP server starts with the stack. It answers at `CYBEDEFEND_MCP_PUBLIC_URL` followed by `/mcp` (`http://localhost:3010/mcp` by default), and agents authenticate with a personal access token as bearer:
+
+```http
+Authorization: Bearer cdp_…
+```
+
+Add that address and that header to your agent's MCP servers, as an HTTP server. The [/cybedefend skill](/latest/appsec-oss/security-audit-skill) does it for Claude Code by itself.
+
+It gives your agent 21 tools:
+
+| To | Tools |
+|---|---|
+| Find where to work | `list_organizations`, `list_teams`, `search_projects`, `create_project` |
+| See the state of a project | `get_project_overview` (severity counts, trends per scanner), `get_branches`, `get_user_posture` (totals across your projects in an organization) |
+| Read findings | `list_vulnerabilities_<type>` and `get_vulnerability_<type>`, for `sast`, `sca`, `iac`, `secret`, `cicd` and `container` |
+| Act on a finding | `update_vulnerability` (status, priority, comment), `set_exploitability` |
+
+The tools that change a finding act only on your explicit yes.
+
+The MCP server allows each person 120 requests a minute. Browser pages may call it only from its own address, unless you list their origins in `CYBEDEFEND_MCP_ALLOWED_ORIGINS` (comma-separated, or `*` for any).
+
+To run the instance without the MCP server, follow « The MCP server » in [deploy/community/README.md](https://github.com/CybeDefend/cybedefend/blob/main/deploy/community/README.md#the-mcp-server): it takes a `docker-compose.override.yml` next to `docker-compose.yml`.
+
+---
+
+## Settings
+
+Every setting lives in `.env`, with a working default and a comment in `.env.example`. An empty value counts as unset. After a change of `.env`, run `docker compose up -d` again: `docker compose restart` does not read `.env`.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `CYBEDEFEND_SETUP_TOKEN` | none, required | The token the setup page asks for |
+| `CYBEDEFEND_PUBLIC_URL` | `http://localhost:8080` | The address users open |
+| `CYBEDEFEND_VERSION` | the release of `.env.example` | The version of the images. Required: no image follows `latest` |
+| `CYBEDEFEND_BIND_ADDRESS` | `127.0.0.1` | The host address the three published ports listen on |
+| `CYBEDEFEND_HTTP_PORT` | `8080` | Host port of the web interface and the API |
+| `CYBEDEFEND_STORAGE_PUBLIC_URL` | `http://localhost:9000` | The address browsers reach the storage at. Report downloads and uploads are signed for it |
+| `CYBEDEFEND_STORAGE_PORT` | `9000` | Host port of the storage |
+| `CYBEDEFEND_MCP_PUBLIC_URL` | `http://localhost:3010` | The address coding agents reach the MCP server at |
+| `CYBEDEFEND_MCP_PORT` | `3010` | Host port of the MCP server |
+| `CYBEDEFEND_MCP_ALLOWED_ORIGINS` | only its own address | Browser origins allowed to call the MCP server |
+| `CYBEDEFEND_SECRET_KEY_PATH` | `./secret-key` | Host path of the master key file |
+| `CYBEDEFEND_SUBNET` | `172.30.240.0/24` | Subnet of the stack's front network |
+| `CYBEDEFEND_TRUSTED_PROXIES` | empty | Your TLS proxies, see [Behind your own proxy](/latest/appsec-oss/server#behind-your-own-proxy) |
+| `AUTH_SIGNUP_MODE` | `invite_only` | Who may create an account, see [Accounts](/latest/appsec-oss/server#accounts) |
+| `AUTH_COOKIE_INSECURE_LOCALHOST` | `false` | `true` drops the `Secure` flag of the sign-in cookie. Accepted only when the host of `CYBEDEFEND_PUBLIC_URL` is `localhost`, `127.0.0.1` or `host.docker.internal` |
+| `CYBEDEFEND_FILE_MANAGEMENT_MEMORY` | `1g` | Memory limit of the container that filters uploaded archives |
+| `CYBEDEFEND_FILE_MANAGEMENT_CRON_MEMORY` | `2g` | Memory limit of its scheduled worker |
+| `REPORTS_MAX_STORED_PER_ORG` | `500` | See [Stored reports](#stored-reports) |
+| `REPORTS_RETENTION_DAYS` | `-1` | See [Stored reports](#stored-reports) |
+
+The integrations (GitHub, GitLab, Jira, Linear, Slack, e-mail) are on the [Integrations, imports and CI](/latest/appsec-oss/integrations-and-ci) page, the cluster settings on [Run scans on Kubernetes](/latest/appsec-oss/kubernetes-scans). `env-inventory.json`, next to the compose file, lists every variable the instance reads and whether you set it.
+
+A multi-line value can be given as a file: mount it in a `docker-compose.override.yml` and set `<VARIABLE>_FILE` to its path inside the container. A `*_FILE` variable is read once at start, trailing whitespace removed.
+
+### Stored reports
+
+Generated reports are kept in the storage.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `REPORTS_MAX_STORED_PER_ORG` | `500` | How many reports each organization may keep stored, queued ones included. `-1` removes the limit. At the limit, further reports are refused until the organization deletes some or they expire; nothing is deleted to make room. |
+| `REPORTS_RETENTION_DAYS` | `-1` (never) | Days a report is kept before the scheduled purge, every 12 hours, deletes it. The expiry is fixed when a report is created, so a change applies to reports created afterwards. |
+
+Each takes a positive integer or `-1`; any other value keeps the default.
+
+---
+
+## The master key
+
+The master key (at least 32 random bytes, base64 or hex) is the file `secret-key` next to `docker-compose.yml`, or the path `CYBEDEFEND_SECRET_KEY_PATH` names. Git ignores `secret-key`. A missing file stops `docker compose up` with the path it looked for.
+
+Every encryption key and every password of the stack is derived from it: the keys that encrypt the integration credentials (GitHub, GitLab, registries, Jira, Slack), the values of secret findings and the sign-in signing keys.
+
+<Warning>
+**Never change the master key, and back it up apart from the volumes.** With another key, nothing encrypted before can be read and every user is signed out. A backup of the volumes without the key cannot be used. There is no key rotation command.
+</Warning>
+
+<Accordion title="Your .env holds CYBEDEFEND_SECRET_KEY and POSTGRES_PASSWORD">
+An instance installed before the key file keeps the key as `CYBEDEFEND_SECRET_KEY` in `.env`. It still starts, with a warning at each start. Move the key to the file before your next `docker compose up -d`:
+
+1. Write the key your instance runs with to the key file:
+
+   ```bash
+   (umask 077 && grep '^CYBEDEFEND_SECRET_KEY=' .env | cut -d= -f2- | tr -d '\n' > secret-key)
+   ```
+
+2. Leave `CYBEDEFEND_SECRET_KEY` and `POSTGRES_PASSWORD` in `.env` for this first start, then run `docker compose pull && docker compose up -d`. The start checks that both keys are the same (two different keys stop it), and moves the database superuser to the password derived from the key. `docker compose logs` then shows a line asking you to remove `POSTGRES_PASSWORD` from `.env`.
+3. Remove `CYBEDEFEND_SECRET_KEY` and `POSTGRES_PASSWORD` from `.env`, and run `docker compose up -d` again.
+
+Without `POSTGRES_PASSWORD` on that first start, the services do not start: put it back in `.env` and run `docker compose up -d` again.
+</Accordion>
+
+---
+
+## Update
+
+1. Take the compose file and its `runtime/` folder from the release you install: update your clone to that release.
+2. Set `CYBEDEFEND_VERSION` in `.env` to the value of that release's `.env.example`.
+3. Optionally, [verify the images](#verify-an-image).
+4. Run:
+
+   ```bash
+   docker compose pull && docker compose up -d
+   ```
+
+Update the whole stack at once, never one service at a time. The database migrations run when the services start; an update never re-creates a database.
+
+---
+
+## Verify an image
+
+Each image of a release is signed with [cosign](https://docs.sigstore.dev/), keyless, by the workflow that built it from the release tag of the public repository. Each image also carries a build provenance attestation and an SBOM. Give the exact identity of the release tag you run, never a pattern:
+
+```bash
+VERSION=<the CYBEDEFEND_VERSION of your .env>
+cosign verify ghcr.io/cybedefend/cybedefend-dashboard:${VERSION} \
+  --certificate-identity "https://github.com/CybeDefend/cybedefend/.github/workflows/images.yml@refs/tags/v${VERSION}" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Run it for each `ghcr.io/cybedefend/cybedefend-*` image of `docker-compose.yml`. A missing or foreign signature, or one made from another tag, makes the command fail. To read the provenance and the SBOM:
+
+```bash
+docker buildx imagetools inspect ghcr.io/cybedefend/cybedefend-dashboard:${VERSION} --format '{{ json .Provenance }}'
+docker buildx imagetools inspect ghcr.io/cybedefend/cybedefend-dashboard:${VERSION} --format '{{ json .SBOM }}'
+```
+
+---
+
+## Back up
+
+Back up these, and the master key (`secret-key`) kept apart:
+
+- the `postgres-data` volume, which holds every database. A consistent dump:
+
+  ```bash
+  docker compose exec -T postgres pg_dumpall -U cybedefend > cybedefend.sql
+  ```
+
+- the `storage-data` volume: reports and uploaded files.
+
+---
+
+## Troubleshooting
+
+```bash
+docker compose ps                      # state and health of every container
+docker compose logs -f dashboard       # one container's logs
+docker compose logs --since 10m        # everything, the last 10 minutes
+```
+
+| What you see | What to do |
+|---|---|
+| A container restarts in a loop | Its first log lines say why: a missing `CYBEDEFEND_SETUP_TOKEN`, or `EMAIL_FROM` missing while `EMAIL_HOST` is set. |
+| Nothing starts | `docker compose logs init-secrets`: a missing or empty `secret-key`, a key shorter than 32 bytes, or a `CYBEDEFEND_SECRET_KEY` in `.env` that differs from the key file. |
+| `bind source path does not exist: …/secret-key` at `docker compose up` | The key file is missing: see [Install](#install), step 2. |
+| Sign-in works on localhost, not on another address | The site is not served over HTTPS: see [Run on a server](/latest/appsec-oss/server). |
+| The sign-in page loops | The browser opened another address than `CYBEDEFEND_PUBLIC_URL`. Open exactly that address. |
+| A report download or an upload fails in the browser | The browser cannot reach `CYBEDEFEND_STORAGE_PUBLIC_URL`. |
+| Port 9000 stops answering after you restarted the `storage` container alone | Restart both: `docker compose restart storage storage-server`. |
+| No reset e-mail arrives | Without SMTP the instance sends no e-mail: see [Password reset](/latest/appsec-oss/server#password-reset). |

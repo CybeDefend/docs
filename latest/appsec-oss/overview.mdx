@@ -1,0 +1,99 @@
+---
+title: "AppSec OSS"
+sidebarTitle: "Overview"
+description: "The open source CybeDefend AppSec platform you host yourself: a dashboard for your team, policies that decide what blocks, imports from any scanner, an MCP server and a security audit your coding agent runs."
+---
+
+AppSec OSS is the CybeDefend AppSec Community Edition: the AppSec platform as open source, published at [github.com/CybeDefend/cybedefend](https://github.com/CybeDefend/cybedefend), which you run on your own machine or servers with Docker Compose. Its interface calls itself **CybeDefend Open Source**.
+
+It sends no telemetry: nothing leaves your instance for CybeDefend.
+
+---
+
+## What it includes
+
+| Feature | What you get |
+|---|---|
+| **Dashboard** | Organizations, teams and projects; every finding branch by branch, with severity, file and line, CVSS score and status |
+| **Findings that follow the code** | Resolved when the scan is clean, reopened when they come back |
+| **Security policies** | Block and Warn rules, in YAML you import and export, on an organization, a team or a project |
+| **Risk score per project** | A CybeRisk level, the riskiest first |
+| **Reports** | OWASP Top 10 and CWE Top 25, in PDF, HTML or JSON |
+| **Imports** | Any SARIF 2.1.0 file, from the interface or the import API, with a CycloneDX SBOM for the full list of packages |
+| **Scanners** | Open source scanner images that run in your CI, or on your own Kubernetes cluster |
+| **Integrations** | GitHub, GitLab (GitLab.com or your own), Jira, Linear, Slack and e-mail |
+| **MCP server** | 21 tools for your coding agent |
+| **Personal access tokens** | For your CI, the import API and the MCP server |
+| **The `/cybedefend` skill** | A full security audit in your coding agent, sent to your dashboard |
+
+There is no seat limit and no scan quota. Reports are kept until you delete them, up to 500 per organization by default (see [Stored reports](/latest/appsec-oss/install#stored-reports)).
+
+### Policies
+
+Each rule of a policy matches findings on severity, CVSS score, CWE, OWASP category, scanner type, age or branch, alone or combined. A **Block** rule makes the finding block; a **Warn** rule records the violation. The policies judge again at the end of every scan and every import.
+
+### Scanners
+
+By default the instance runs no scanner itself: it imports the results your tools produce. The scanner images of [CybeDefend/cybedefend-scanners](https://github.com/CybeDefend/cybedefend-scanners) run in GitHub Actions, GitLab CI or any CI with `docker run`, and send their results to your instance. Connect a Kubernetes cluster and the instance runs the scans itself, one pod per scanner: **Start Scan** then appears next to **Import results**.
+
+| Area | Scanner images | Import type |
+|---|---|---|
+| Code | Opengrep | `sast` |
+| Secrets | Gitleaks | `secret` |
+| Infrastructure as code | Trivy (config) | `iac` |
+| CI/CD | zizmor | `cicd` |
+| Dependencies | Trivy (filesystem), with the full package list (SBOM) | `sca` |
+| Containers | Trivy (image) | `container` |
+
+Any other tool that writes SARIF 2.1.0 (Semgrep, CodeQL, Grype, osv-scanner, Checkov, TruffleHog and the like) comes in through the same import.
+
+---
+
+## What it does not include
+
+- **Settings the hosted platform has.** The fast scan mode, development and transitive dependencies, reachability, the AI categories, AI-BOM and AI review of merge requests are not shown, with or without a cluster.
+- **Advisory feeds.** The instance downloads no OSV, EPSS or malware data: what it shows comes from the results it receives.
+- **Container image scans on the cluster.** A connected cluster scans source code only. Scan an image in your CI, or with your own tool, and import its results as `container`.
+
+---
+
+## What it needs
+
+- Docker with **Docker Compose 2.24.4 or later** (`docker compose version`).
+- **4 GB of memory** for the containers.
+- A **linux/amd64 or linux/arm64** host (Apple silicon included).
+- The first start downloads the images, about 6 GB.
+
+The stack brings its own database (PostgreSQL 18) and its own S3 storage: nothing else to install. The `/cybedefend` skill also needs git and Node.js on the machine.
+
+---
+
+## Licence
+
+AppSec OSS is open source under the GNU Affero General Public License v3 (AGPL-3.0-only), free to self-host. If you modify it and let users interact with it over a network, you must offer them your modified source (AGPL section 13). The scanner images are under Apache-2.0, and each scanner keeps its own licence.
+
+To report a vulnerability in AppSec OSS, follow [SECURITY.md](https://github.com/CybeDefend/cybedefend/blob/main/SECURITY.md). To talk with the team, join [Discord](https://discord.gg/UPzm4n6SAJ).
+
+---
+
+## Start
+
+Two ways in: let your coding agent install everything and run an audit, or install the instance by hand.
+
+<CardGroup cols={2}>
+  <Card title="Audit with your coding agent" icon="terminal" href="/latest/appsec-oss/security-audit-skill">
+    `npx skills add CybeDefend/cybedefend -g`, then `/cybedefend`. The first run starts the dashboard on your machine.
+  </Card>
+  <Card title="Install with Docker Compose" icon="docker" href="/latest/appsec-oss/install">
+    Clone, write the master key and two settings, `docker compose up -d`.
+  </Card>
+  <Card title="Run on a server" icon="server" href="/latest/appsec-oss/server">
+    HTTPS behind your TLS proxy, accounts and invitations.
+  </Card>
+  <Card title="Integrations, imports and CI" icon="plug" href="/latest/appsec-oss/integrations-and-ci">
+    GitHub, GitLab, Jira, Linear, Slack, the import API and the scanners in your CI.
+  </Card>
+  <Card title="Run scans on Kubernetes" icon="dharmachakra" href="/latest/appsec-oss/kubernetes-scans">
+    Give the instance a namespace and it runs the scanners there.
+  </Card>
+</CardGroup>

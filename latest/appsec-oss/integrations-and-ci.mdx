@@ -1,0 +1,305 @@
+---
+title: "Integrations, imports and CI"
+sidebarTitle: "Integrations and CI"
+description: "Connect GitHub, GitLab, Jira, Linear, Slack and e-mail to your AppSec OSS instance, import the results of any scanner, and run the CybeDefend scanners on every pull request."
+---
+
+## Connect your tools
+
+| Integration | What it does |
+|---|---|
+| **GitHub** | A GitHub App you create. Linked repositories, issues opened at the end of a scan and closed when every finding in them is resolved, and a scan on every push once a [cluster](/latest/appsec-oss/kubernetes-scans) runs scans. |
+| **GitLab** | GitLab.com or your own GitLab, with the same features as GitHub. |
+| **Jira and Linear** | Tickets from a finding, or at the end of each scan. |
+| **Slack and e-mail** | A message when a scan completes, every week and every month. |
+
+Each integration is off until its variables are set in `.env` (each one is listed, commented, in `.env.example`); then run `docker compose up -d`. Until then, the interface says the integration is not configured on this instance.
+
+### Create the application on the provider
+
+Give each provider these addresses, where `<public URL>` is your `CYBEDEFEND_PUBLIC_URL`:
+
+| Provider | Redirect (callback) URL | Webhook URL |
+|---|---|---|
+| GitHub App | `<public URL>/integrations/github/callback`, with « Request user authorization (OAuth) during installation » ticked | `<public URL>/api/webhooks/github`, secret `GITHUB_WEBHOOK_SECRET` |
+| GitLab application | `<public URL>/integrations/gitlab/callback` | None to enter: each linked project gets `<public URL>/api/webhooks/gitlab` |
+| Jira (Atlassian OAuth 2.0 app) | `<public URL>/integrations/jira/callback` | None to enter: registered on connection |
+| Linear | `<public URL>/integrations/linear/callback` | `<public URL>/api/webhooks/linear`, secret `LINEAR_WEBHOOK_SECRET` |
+| Slack app | `<public URL>/integrations/slack/callback` | None |
+
+The webhooks point at `<public URL>/api`: the provider must be able to reach that address. On a server, see [Run on a server](/latest/appsec-oss/server).
+
+### Set the variables
+
+| Integration | Variables in `.env` |
+|---|---|
+| GitHub App | `GITHUB_APP_ID` (the App's numeric id), `GITHUB_PRIVATE_KEY` (its PEM) or `GITHUB_PRIVATE_KEY_FILE`, `GITHUB_WEBHOOK_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_APP_URL` (the App's public page, `https://github.com/apps/<name>`) |
+| GitLab | `GITLAB_APPLICATION_ID`, `GITLAB_APPLICATION_SECRET`, and `GITLAB_API_URL` for a self-managed GitLab (default `https://gitlab.com/api/v4`) |
+| Jira | `JIRA_CLIENT_ID`, `JIRA_CLIENT_SECRET` |
+| Linear | `LINEAR_CLIENT_ID`, `LINEAR_CLIENT_SECRET`, `LINEAR_WEBHOOK_SECRET` |
+| Slack | `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` |
+
+The GitHub App's private key is easier to give as a file. From `deploy/community`, put the PEM GitHub gave you in the `github` folder, readable by user 10001 (the services' user) and nobody else:
+
+```bash
+cp ~/Downloads/<your-app>.private-key.pem github/private-key.pem
+sudo chown 10001:10001 github/private-key.pem
+sudo chmod 400 github/private-key.pem
+```
+
+Then set, in `.env`, instead of `GITHUB_PRIVATE_KEY`:
+
+```bash
+GITHUB_PRIVATE_KEY_FILE=/run/cybedefend-github/private-key.pem
+```
+
+and run `docker compose up -d`. Git ignores every file of that folder but its README. The key is a credential: keep it as you keep `.env`.
+
+### E-mail
+
+Without SMTP the instance sends no e-mail. How invitations and password resets work then is on [Accounts](/latest/appsec-oss/server#accounts).
+
+| Variable | Default | What it is |
+|---|---|---|
+| `EMAIL_HOST` | none | SMTP server host name |
+| `EMAIL_PORT` | `587` | 587 for STARTTLS, 465 for implicit TLS |
+| `EMAIL_SECURE` | `false` | `true` for implicit TLS (port 465), `false` for STARTTLS |
+| `EMAIL_USER` | none | SMTP user name |
+| `EMAIL_PASSWORD` | none | SMTP password |
+| `EMAIL_FROM` | none | The sender of every e-mail, for example `CybeDefend <appsec@example.com>`. Required once `EMAIL_HOST` is set |
+
+---
+
+## Import results
+
+By default the instance runs no scanner itself: you import the SARIF 2.1.0 your tools produce, from the interface, the API or CI. Imports keep working once a cluster runs scans.
+
+| `type` | For results of | For example |
+|---|---|---|
+| `sast` | Code | Opengrep, Semgrep, CodeQL, Bandit, gosec, Brakeman |
+| `sca` | Dependencies | Trivy fs, Grype, osv-scanner |
+| `iac` | Infrastructure as code | Trivy config, Checkov, KICS, tfsec |
+| `secret` | Secrets | Gitleaks, TruffleHog, detect-secrets |
+| `cicd` | CI/CD workflows | zizmor, poutine, actionlint |
+| `container` | A container image, named with the import | Trivy image, Grype on an image |
+
+### From the interface
+
+Open a project, then **Import results** on its results page. Choose the **SARIF file** (`.sarif`, `.json` or `.sarif.gz`, 50 MB at most), the **Results type** and the **Branch**, and optionally the **Commit**. A `Container` import also asks for the **Image** the file describes. The results appear on that branch once the file is processed.
+
+### With the API
+
+You need a [personal access token](/latest/appsec-oss/install#create-a-personal-access-token) and the project's id (**Project ID** in the project's **Settings**, tab **General**).
+
+```bash
+curl -H "Authorization: Bearer cdp_…" \
+  -F file=@results.sarif -F type=sast -F branch=main \
+  "$CYBEDEFEND_PUBLIC_URL/api/project/<projectId>/scan/import/start"
+```
+
+- The parts may come in any order. A `container` import also takes `-F image=<image reference>`. A gzipped file is sent as `results.sarif.gz`.
+- A file is at most 50 MB (200 MB decompressed), 100,000 results and 20 runs.
+- Results marked as suppressed in the file are skipped.
+- The answer is `202 { "scanId": "…" }`. Follow the scan with `GET /api/project/<projectId>/scan/<scanId>`: a failed scan names its code in `errorMessage`.
+
+| Code | Why the scan failed |
+|---|---|
+| `IMPORT_INVALID_SARIF` | The file is not valid SARIF 2.1.0 |
+| `IMPORT_TOO_LARGE` | The file is over one of the import's limits |
+| `IMPORT_TOO_MANY_RESULTS` | The file holds too many results |
+| `IMPORT_UNSUPPORTED_RESULT` | An `sca` result without a package name and version |
+| `IMPORT_INVALID_SBOM` | The SBOM cannot be read (not CycloneDX, another version, not valid JSON): nothing of the scan is imported |
+
+### Each import is the whole picture
+
+<Warning>
+An import replaces what that tool reported on that branch: a finding the tool stops reporting is resolved, a resolved finding that comes back reopens. Always send the result of a scan of the whole repository, never of a subfolder.
+</Warning>
+
+- An `sca` import is the branch's **whole** dependency picture: packages it does not report are marked resolved. Scan the repository root into one file, and use one SCA tool per branch. It is all or nothing: one result without a package name and version fails the scan.
+- A `container` import is the whole picture of that image on that branch.
+
+### The full package list (SBOM)
+
+A SARIF file lists only the packages that have a vulnerability. To store the whole inventory, add the CycloneDX SBOM of the same scan to an `sca` import:
+
+```bash
+trivy fs --format sarif     --output results.sarif  .
+trivy fs --format cyclonedx --output bom.cdx.json   .
+curl -H "Authorization: Bearer cdp_…" \
+  -F file=@results.sarif -F sbom=@bom.cdx.json -F type=sca -F branch=main \
+  "$CYBEDEFEND_PUBLIC_URL/api/project/<projectId>/scan/import/start"
+```
+
+- The `sbom` part is taken with `type=sca` only: a CycloneDX 1.4 to 1.7 JSON file, `*.json` or gzipped `*.json.gz`, with the same limits as the SARIF (50 MB, 200 MB decompressed, 100,000 components) and at most 500,000 license entries. Syft (`syft . -o cyclonedx-json`) and cdxgen work too.
+- It adds the packages without a vulnerability, their licenses, and whether each is a direct or a transitive dependency (from the SBOM's `dependencies`; without them, the instance does not say).
+- Send it with the SARIF of the same scan, never alone: the next `sca` import replaces both. An `sca` import without an SBOM keeps only its vulnerable packages.
+- A package is a development dependency only when the SBOM says so (`scope: excluded`, or cdxgen's `cdx:npm:package:development`).
+
+---
+
+## The scanners in your CI
+
+The scanner images of [CybeDefend/cybedefend-scanners](https://github.com/CybeDefend/cybedefend-scanners) run one open source tool each, clean its SARIF (relative paths, no secret snippets, the instance's limits checked before anything is sent) and upload it to your instance.
+
+| Scanner | Tool | Import type | What it scans |
+|---|---|---|---|
+| `opengrep` | Opengrep | `sast` | Source code, with 602 bundled rules |
+| `gitleaks` | Gitleaks | `secret` | The files, not the git history. Matches are redacted before upload |
+| `trivy-config` | Trivy | `iac` | Terraform, Kubernetes, Dockerfile, CloudFormation, Helm |
+| `zizmor` | zizmor | `cicd` | GitHub Actions workflows. Offline unless `GH_TOKEN` is set |
+| `trivy-fs` | Trivy | `sca` | The dependencies of the repository |
+| `trivy-image` | Trivy | `container` | A container image |
+
+You need an instance your runners can reach, the project's id, and a [personal access token](/latest/appsec-oss/install#create-a-personal-access-token) kept in a CI secret, never in a file of the repository. The API URL is your public URL followed by `/api`, for example `https://appsec.example.com/api`.
+
+### GitHub Actions
+
+Add the repository variables `CYBEDEFEND_API_URL` and `CYBEDEFEND_PROJECT_ID`, and the secret `CYBEDEFEND_TOKEN`. One step per scanner:
+
+```yaml
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  with:
+    persist-credentials: false
+- uses: CybeDefend/cybedefend-scanners@<full commit sha> # v1.1.0
+  with:
+    scanner: opengrep
+    version: 1.1.0
+    api-url: ${{ vars.CYBEDEFEND_API_URL }}
+    project-id: ${{ vars.CYBEDEFEND_PROJECT_ID }}
+    token: ${{ secrets.CYBEDEFEND_TOKEN }}
+```
+
+Pin the action by the full commit sha of the release you use, and set `version` to that release: a tag can be moved. Used at a tag instead (`CybeDefend/cybedefend-scanners@v1.1.0`), `version` defaults to that tag.
+
+| Input | Meaning |
+|---|---|
+| `scanner` | **Required.** One of the six scanners. |
+| `api-url` | **Required.** The instance's API URL. |
+| `project-id` | **Required.** The project the results are imported into. |
+| `token` | **Required.** The personal access token, from a secret. |
+| `image` | **Required for `trivy-image`**, refused for the others. The image it scans, as `registry/name[:tag][@sha256:digest]`. An image built earlier in the job is scanned locally. |
+| `branch` | Default: the pull request's head branch, else the branch or tag of the run. |
+| `path` | Default `.`, the repository root. Keep it for `trivy-fs`. |
+| `version` | The image version. Default: the tag the action is used at. |
+| `upload` | Default `true`. `false` only writes the SARIF. |
+| `sarif-output` | The file name of the cleaned SARIF. |
+
+The output `sarif-file` is the cleaned SARIF, which `github/codeql-action/upload-sarif` can also send to GitHub code scanning.
+
+<Accordion title="A workflow with every scanner">
+From [`examples/github/cybedefend-appsec.yml`](https://github.com/CybeDefend/cybedefend-scanners/blob/main/examples/github/cybedefend-appsec.yml). Replace `@v1` with the full commit sha of the release you use, and add the `version` input.
+
+```yaml
+name: CybeDefend AppSec
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scanner: [opengrep, gitleaks, trivy-config, zizmor, trivy-fs]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: CybeDefend/cybedefend-scanners@v1
+        env:
+          # zizmor's online audits; the other scanners ignore it.
+          GH_TOKEN: ${{ github.token }}
+        with:
+          scanner: ${{ matrix.scanner }}
+          api-url: ${{ vars.CYBEDEFEND_API_URL }}
+          project-id: ${{ vars.CYBEDEFEND_PROJECT_ID }}
+          token: ${{ secrets.CYBEDEFEND_TOKEN }}
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build -t my-app:ci .
+      - id: cybedefend
+        uses: CybeDefend/cybedefend-scanners@v1
+        with:
+          scanner: trivy-image
+          image: my-app:ci
+          api-url: ${{ vars.CYBEDEFEND_API_URL }}
+          project-id: ${{ vars.CYBEDEFEND_PROJECT_ID }}
+          token: ${{ secrets.CYBEDEFEND_TOKEN }}
+```
+</Accordion>
+
+### GitLab CI
+
+Set `CYBEDEFEND_API_URL`, `CYBEDEFEND_PROJECT_ID` and `CYBEDEFEND_TOKEN` (masked, and protected when only protected branches scan) in **Settings > CI/CD > Variables**, never in `.gitlab-ci.yml`. Then include the template and extend the jobs you want:
+
+```yaml
+include:
+  - remote: https://raw.githubusercontent.com/CybeDefend/cybedefend-scanners/v1.1.0/templates/gitlab/cybedefend-scanners.gitlab-ci.yml
+
+sast:
+  extends: .cybedefend-sast
+
+container:
+  extends: .cybedefend-container
+  variables:
+    CYBEDEFEND_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+```
+
+- The jobs are `.cybedefend-sast`, `.cybedefend-secret`, `.cybedefend-iac`, `.cybedefend-cicd`, `.cybedefend-sca` and `.cybedefend-container`. Each keeps its SARIF as an artifact.
+- The branch is `$CI_COMMIT_REF_NAME`. `.cybedefend-container` pulls the image with the job's GitLab registry credentials.
+- `CYBEDEFEND_SCANNERS_VERSION` picks the image version: a release such as `1.1.0`, or its major, `1` (the default).
+- To pin, replace the tag in the `include` URL with the full commit sha of the release, and set `CYBEDEFEND_SCANNERS_VERSION` to that release.
+
+### Any other CI, with `docker run`
+
+```bash
+read -rs CYBEDEFEND_TOKEN && export CYBEDEFEND_TOKEN
+export CYBEDEFEND_API_URL=https://appsec.example.com/api
+export CYBEDEFEND_PROJECT_ID=<project id>
+export CYBEDEFEND_BRANCH=main
+
+docker run --rm -v "$PWD:/src:ro" \
+  -e CYBEDEFEND_API_URL -e CYBEDEFEND_TOKEN -e CYBEDEFEND_PROJECT_ID -e CYBEDEFEND_BRANCH \
+  ghcr.io/cybedefend/cybedefend-scanners/opengrep:1 --upload
+```
+
+Variables are passed by name (`-e NAME`), so the token never appears on a command line. A container scan:
+
+```bash
+export CYBEDEFEND_IMAGE=registry.example.com/team/api:1.4.0
+docker run --rm \
+  -e CYBEDEFEND_API_URL -e CYBEDEFEND_TOKEN -e CYBEDEFEND_PROJECT_ID -e CYBEDEFEND_BRANCH \
+  -e CYBEDEFEND_IMAGE -e TRIVY_USERNAME -e TRIVY_PASSWORD \
+  ghcr.io/cybedefend/cybedefend-scanners/trivy-image:1 --upload
+```
+
+Images are tagged with the release version (`:1.1.0`), its major (`:1`) and `:latest`, for `linux/amd64` and `linux/arm64`.
+
+### Good to know
+
+- **The vulnerability database.** `trivy-fs` and `trivy-image` download Trivy's database at each run (`mirror.gcr.io/aquasec/trivy-db`, then `ghcr.io/aquasecurity/trivy-db`). On a network without internet access, set `TRIVY_DB_REPOSITORY` (and `TRIVY_JAVA_DB_REPOSITORY` for Java projects) to your mirror.
+- **Private registries.** `trivy-image` takes `TRIVY_USERNAME` and `TRIVY_PASSWORD` (or `TRIVY_REGISTRY_TOKEN`), which reach Trivy only and are never printed.
+- **Other Opengrep rules.** The bundled rules cover Python, JavaScript and TypeScript, Java, Kotlin, Scala, Go, Rust, C#, PHP, Ruby, C and C++, Swift and Elixir. To run another rule set, mount it and name it in `OPENGREP_CONFIG` (files or directories, comma-separated); only local paths are read.
+- **Commits.** There is no commit variable: the results are attached to the branch.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | The tool ran; the SARIF was written, and uploaded with `--upload` |
+| 2 | The tool failed: an exit code outside its success set, no SARIF written, or a timeout |
+| 3 | The SARIF was refused, by the scanner's own checks or by the instance |
+| 4 | Configuration error: a missing project id, token, branch or API URL with `--upload`, an unknown scanner, `trivy-image` without a valid image |
+
+A tool that exits non-zero only because it found something (Gitleaks, zizmor) counts as a success. When the instance refuses an upload, the scanner prints the refusal's code and a sentence: a 401 means the token is expired or revoked (create another one); a 404 means the project is not found, or not visible to the token's user. If a 403 refuses the import, ask an organization administrator for access to the project.
