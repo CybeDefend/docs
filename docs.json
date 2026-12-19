@@ -11,6 +11,16 @@
     "dark": "#7845FF"
   },
   "favicon": "/favicon.svg",
+  "seo": {
+    "paths": [
+      {
+        "path": "latest/api-reference/endpoint",
+        "metatags": {
+          "robots": "noindex"
+        }
+      }
+    ]
+  },
   "navigation": {
     "versions": [
       {
