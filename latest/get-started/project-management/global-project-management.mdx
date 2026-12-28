@@ -11,12 +11,12 @@ description: "Get a high-level view of all your organization’s projects, vulne
 
 ## Key Dashboard Sections
 
-1. **High-Risk Projects Count**  
-   Instantly see how many projects have critical or high-severity vulnerabilities. This allows teams to prioritize resources where they’re needed most.
+1. **Critical Risk Projects**  
+   The number of projects whose CybeRisk level is critical: the ones to look at first.
 
-2. **Recent Activity (7-Day Window)**  
-   - **New Issues**: The number of vulnerabilities discovered in the past week.  
-   - **Resolved Issues**: How many vulnerabilities were fixed over the same period, reflecting your team’s remediation efforts.
+2. **New and Solved Issues**  
+   - **New Issues**: The vulnerabilities that are still open, and how many of them were found in the last 7 days.  
+   - **Solved Issues**: The vulnerabilities resolved or marked not exploitable, in total and in the last 7 days.
 
 3. **Pie Chart: Vulnerabilities by Severity**  
    A visual breakdown (Critical, High, Medium, Low) across your entire organization, offering a quick sense of overall risk distribution.
@@ -24,26 +24,53 @@ description: "Get a high-level view of all your organization’s projects, vulne
 4. **Project List & Severity Counts**  
    Below the summary stats, you’ll find a detailed table of all projects. Each row shows:  
    - **Project Name**  
-   - **Open Vulnerabilities by Severity** (e.g., 2 Critical, 5 High, 8 Medium)  
-   - **Scanner Type Counts** (SAST, IAC, SCA) if you need to see which analysis is flagging the most issues.
+   - **Linked Team**  
+   - **CybeRisk Level**  
+   - **Issues**: the vulnerabilities by severity (e.g., 2 Critical, 5 High, 8 Medium)  
+   - **Last Source Scan**
 
 <Frame>
   <img src="/images/get-started/relevant-functionalities/global-management-table.png" alt="Project List with Vulnerability Details" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
 <Note>
-The table supports searching by project name. You can also click a project row to jump into its <strong>detailed vulnerability list</strong>.
-(PS: of course our API is not vulnerable, it's just an example :) )
+You can search the table by project name. Click a project to open its <strong>vulnerability list</strong>.
 </Note>
+
+## Organization Overview
+
+Click **Organization Overview** in the sidebar for the charts of all your projects. Its **Projects at risk** are the five projects with the most open findings: they are not ranked by CybeRisk.
+
+## Branch Filter
+
+The branch filter is on the **Organization Overview** page: its figures count the branches selected in it. It reads **All branches** when the page opens. When you open it, each project's main branch, marked ★, is selected, so the totals count only these branches. Tick branches per project to change the selection, or click **All branches** to count every branch again.
+
+The branch marked ★ is the default branch of the linked repository when that branch has been scanned, otherwise `main` or `master`. It is not the [Reference Branch](/latest/get-started/project-management/create-project#reference-branch) of the project's settings. When none of the listed projects has a branch marked ★, every branch stays selected.
+
+## Delete or Unlink a Project
+
+<Warning>
+Deleting a project cannot be undone. A project is the same one in AppSec and in VibeDefend: its scans, findings, reports and stored files are erased, and so are its code map, its business rules, its Action Guards settings and the recorded [activity of its agents](/latest/vibedefend/audit-trail).
+</Warning>
+
+In **Project Settings** → **General**, click **Delete Project** and confirm. The deletion is refused while a scan of the project is queued or running. The GitHub or GitLab repository, and the issues and tickets already filed, are not touched.
+
+You may not need to delete the project:
+
+| To | Do this |
+|---|---|
+| Stop the scans on push | Turn off **Scan on every commit** in **Project Settings** → **General** |
+| Disconnect the repository, or use it in another project | Click **Unlink Project** under **Unlink from GitHub** or **Unlink from GitLab**. You can [link a repository again](/latest/get-started/connect-your-source-code/connect-github#link-a-repository-to-an-existing-project) later |
+| Remove one container image | Delete it from the project's [images list](/latest/container-scanning/container-image-scanning#deleting-an-image). Your registry is not touched |
 
 ---
 
 ## Recommended Usage
 
 - **Daily Standups**: Quickly identify if any new critical vulnerabilities appeared overnight.
-- **Reporting**: Export or screenshot this page for management updates on your organization's security trends.
-- **Prioritization**: High-risk projects and spikes in new issues are immediate signals where additional focus may be needed.
+- **Reporting**: Export the charts of the **Organization Overview** page as PNG or PDF for management updates.
+- **Prioritization**: Critical risk projects and spikes in new issues show where to focus first.
 
 <Tip>
-Stay proactive by scheduling scans at a higher frequency for your “High-Risk Projects” to detect newly introduced vulnerabilities faster.
+To catch vulnerabilities as they are introduced, leave **Scan on every commit** on in the settings of a project linked to a repository: it is on by default, and covers [one branch](/latest/get-started/project-management/create-project#which-branch-is-scanned).
 </Tip>

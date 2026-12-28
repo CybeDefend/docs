@@ -29,28 +29,21 @@ import UseLockfiles from '/snippets/lockfiles.mdx';
    When you update dependencies in your `Gemfile`, regenerate the lockfile with:
    ```bash
    # Update all dependencies
-   bundle update
+   bundle update --all
    
    # Update a specific dependency
    bundle update gem_name
    ```
 
+4. **Start the Scan**  
+   In the project, click **Start Scan**. For a repository linked through GitHub or GitLab, pick the branch to scan. Otherwise, enter a **Branch name** and upload a `.zip` of the code, lockfile included.
+
+   From a terminal, run the [CLI](/latest/code-scanning/local-code-scanning/cli-options) at the root of the project:
+   ```bash
+   cybedefend scan --dir . --project-id YOUR_PROJECT_ID --branch main
+   ```
+
 <UseLockfiles />
-
-## Troubleshooting Lockfile Generation
-
-If you encounter issues generating a lockfile, try these approaches:
-
-```bash
-# Sometimes specifying a platform helps
-bundle lock --add-platform ruby
-
-# If you have ruby version constraints
-bundle update --ruby
-
-# For conservative updates
-bundle update --conservative
-```
 
 ## Supported Files for Ruby
 
@@ -59,7 +52,7 @@ bundle update --conservative
 | `Gemfile`, `Gemfile.lock` |
 
 <Note>
-Without a <code>Gemfile.lock</code> file, CybeDefend's SCA scanner can only use version constraints from <code>Gemfile</code>, which may not accurately represent the actual dependencies used in your application.
+Without a <code>Gemfile.lock</code> file, CybeDefend only sees the packages declared in <code>Gemfile</code>, not the versions your build resolves: the packages they pull in are missed, and vulnerabilities can be reported for versions you do not use.
 </Note>
 
 <Warning>

@@ -4,35 +4,45 @@ description: "Integrate CybeDefend local scans into your GitHub Actions workflow
 icon: "github"
 ---
 
-By default, CybeDefend can scan GitHub repos in the cloud. If you prefer **not** to grant direct GitHub access, you can run local scans in your **GitHub Actions** pipeline, uploading code to CybeDefend yourself.
+By default, CybeDefend can scan GitHub repos in the cloud. If you prefer **not** to grant direct GitHub access, you can run scans from your **GitHub Actions** pipeline, uploading code to CybeDefend yourself.
 
 The easiest way to achieve this is by using the official **CybeDefend GitHub Action**.
 
 ## Prerequisites
 
-  - **Personal Access Token (PAT)**: [Create and store](/latest/code-scanning/local-code-scanning/introduction-api-key) it in your repository's **Settings → Secrets** → **Actions** (e.g., `CYBEDEFEND_PAT`).
-  - **Project ID**: You should also store your CybeDefend Project ID as a secret (e.g., `CYBEDEFEND_PROJECT_ID`).
-
-<Note>
-The `api_key` input is deprecated. Use `token` with a Personal Access Token (PAT) instead.
-</Note>
+- **Personal Access Token (PAT)**: [Create one](/latest/code-scanning/local-code-scanning/introduction-api-key) and store it in your repository's **Settings → Secrets and variables → Actions** as `CYBEDEFEND_PAT`.
+- **Project ID**: [create the project](/latest/get-started/project-management/create-project) in CybeDefend first, then click **Copy Project ID** next to its name. A scan does not create it for you. Store it as the secret `CYBEDEFEND_PROJECT_ID`.
 
 ---
 
 ## Using the CybeDefend Action
 
-The [CybeDefend Action](https://github.com/CybeDefend/cybedefend-action) runs security scans easily in your CI/CD pipelines using the official CybeDefend CLI, powered by Docker (`ghcr.io/cybedefend/cybedefend-cli:latest`).
+The [CybeDefend Action](https://github.com/CybeDefend/cybedefend-action) runs the CybeDefend CLI in Docker: use it on a Linux runner.
 
 ### Inputs
 
-| Name        | Description                | Required | Default |
-| ----------- | -------------------------- | -------- | ------- |
-| `token`     | Personal Access Token (PAT)| ✅        |         |
-| `project_id`| Project ID for the scan    | ✅        |         |
+| Name | Description | Required | Default |
+| --- | --- | --- | --- |
+| `pat` | Personal Access Token (PAT) | ✅ | |
+| `project_id` | Project ID for the scan | ✅ | |
+| `branch` | Branch the results are stored on in CybeDefend | | `main` |
+| `region` | Region of your account: `us` or `eu` | | `us` |
+| `break_on_fail` | Fails the job when the scan fails. Without it, the job passes although nothing was checked | | `false` |
+| `break_on_severity` | Severity threshold: `critical`, `high`, `medium` or `low`. See the warning below | | |
+| `policy_check` | Checks the results against your [policies](/latest/plateform-overview/key-features/policy-management) and fails the job on a blocking violation | | `true` |
+| `report_format` | Report to save in the workspace: `sarif`, `json`, `html` or `markdown` | | `none` |
+
+The [action's README](https://github.com/CybeDefend/cybedefend-action#inputs) lists the others.
+
+<Note>
+Set `policy_check: false` if your plan does not include policies (Team plan and above). Otherwise the job fails once the scan has ended.
+</Note>
+
+<Warning>
+Do not rely on `break_on_severity` to block a merge: the job can pass although the branch has findings of that severity. Block with a [policy](/latest/plateform-overview/key-features/policy-management) and `policy_check`, or run the CLI in its own step with [`--break-on-severity`](/latest/code-scanning/local-code-scanning/cli-options#what-fails-the-build).
+</Warning>
 
 ### Example Workflow: `.github/workflows/cybedefend-scan.yml`
-
-Add the following steps to your workflow file:
 
 ```yaml
 name: CybeDefend Security Scan
@@ -42,30 +52,69 @@ on:
     branches:
       - main  # Or your desired branch
 
+# A branch has one scan at a time: a second one is refused and fails its job.
+# GitHub keeps the latest waiting run and cancels the older ones
+concurrency:
+  group: cybedefend-${{ github.head_ref || github.ref_name }}
+
 jobs:
   cybedefend_scan:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3 # Or a later version
+        uses: actions/checkout@v4
 
       - name: Run CybeDefend Security Scan
-        uses: CybeDefend/cybedefend-action@v1
+        uses: CybeDefend/cybedefend-action@v2
         with:
-          token: ${{ secrets.CYBEDEFEND_PAT }}
+          pat: ${{ secrets.CYBEDEFEND_PAT }}
           project_id: ${{ secrets.CYBEDEFEND_PROJECT_ID }}
-
+          branch: ${{ github.head_ref || github.ref_name }}
+          region: us  # or eu
+          break_on_fail: true
 ```
 
-This workflow checks out your code and then runs the CybeDefend action, which handles the scanning process using the provided API key and project ID.
+This workflow checks out your code, uploads it to CybeDefend and waits for the results of the scan.
+
+### GitHub Code Scanning Alerts
+
+To show the findings in your repository, under **Security and quality** → **Code scanning**, save the report as SARIF and upload it. GitHub accepts it on public repositories, and on an organization's private repositories with [GitHub Code Security](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/integrate-with-existing-tools/upload-sarif-file) enabled. Give the job these permissions, then add the inputs and the last step:
+
+```yaml
+    permissions:
+      contents: read
+      security-events: write
+      actions: read  # needed in a private repository
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run CybeDefend Security Scan
+        id: cybedefend
+        uses: CybeDefend/cybedefend-action@v2
+        with:
+          pat: ${{ secrets.CYBEDEFEND_PAT }}
+          project_id: ${{ secrets.CYBEDEFEND_PROJECT_ID }}
+          branch: ${{ github.head_ref || github.ref_name }}
+          region: us  # or eu
+          report_format: sarif
+
+      - name: Upload the SARIF report
+        if: always() && steps.cybedefend.outputs.report_file != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ steps.cybedefend.outputs.report_file }}
+```
+
+The report covers the scanned branch, and is saved even when the scan step fails the job. It also holds the findings you resolved or ignored: to send only the open ones, [export the report with the CLI](/latest/code-scanning/local-code-scanning/cli-options#example-github-actions).
 
 ---
 
 ## Checking Your Results
 
-- **Action Logs**: The job logs in GitHub Actions show a brief summary of vulnerabilities discovered during the scan.
+- **Action Logs**: The job logs in GitHub Actions show a brief summary of vulnerabilities discovered during the scan. The same summary is on the page of the workflow run.
 - **CybeDefend Dashboard**: Log in to your CybeDefend account to view full vulnerability details, manage issues, and track historical scan data for your project.
 
 <Tip>
-Consider restricting scanning to your main development branch (e.g., `main` or `develop`). Use scans on feature branches if you want to catch new issues before they are merged.
+To catch issues before they are merged, add `pull_request` to the triggers: each branch keeps its own results in CybeDefend.
 </Tip>

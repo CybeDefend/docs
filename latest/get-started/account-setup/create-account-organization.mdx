@@ -3,25 +3,22 @@ title: "Create Account"
 description: "Learn how to create your CybeDefend account, set up an organization, and integrate your code repositories."
 ---
 
-CybeDefend simplifies onboarding by allowing you to create an account through **OAuth2** (Google, Microsoft, GitHub, or GitLab). After signing in, you can form an **Organization** to group your projects and manage access. Once your repositories are connected, CybeDefend automatically starts scanning them.
+CybeDefend simplifies onboarding by allowing you to create an account through **OAuth2** (Google, Microsoft, GitHub, or GitLab). After signing in, you can form an **Organization** to group your projects and manage access. Once a repository is linked to a project, CybeDefend starts scanning it.
 
 ---
 
 ## 1. Create an Account via OAuth2
 
-1. **Go to the CybeDefend Registration Page**  
-   Choose the sign-up option of your choice (Google, Microsoft, GitHub, GitLab).
-
-2. **Select Your Cloud Region**  
-   CybeDefend offers two sovereign cloud options to meet your compliance and performance needs:
+1. **Select Your Cloud Region**  
+   On the sign-in page, pick **Europe** or **United States** under **Data region** before you sign in: your account and its organizations [stay in that region](/latest/plateform-overview/key-features/sovereign-data-storage). If you cannot find your organization after you sign in, switch to the other region.
+   
+   <Frame>
+     <img src="/images/get-started/setting-up-account/sign-in-region.png" alt="CybeDefend sign-in page with the Europe and United States data regions" style={{ borderRadius: '0.5rem' }} />
+   </Frame>
    
    <Tabs>
      <Tab title="Europe Cloud">
        **Optimized for GDPR compliance and data sovereignty**
-       
-       <Frame>
-         <img src="/images/get-started/setting-up-account/create-account-step-eu.png" alt="Select Europe Cloud" style={{ borderRadius: '0.5rem' }} />
-       </Frame>
        
        **Certifications held by the underlying infrastructure provider (Scaleway):**
        - CISPE
@@ -35,7 +32,7 @@ CybeDefend simplifies onboarding by allowing you to create an account through **
        - ISO 27701
 
        <Warning>
-       These are **Scaleway's** certifications, describing the infrastructure CybeDefend runs on. They are not CybeDefend's own certifications. CybeDefend is GDPR compliant today; our SOC 2 Type II and ISO 27001 audits are in progress. See the [Security page](https://cybedefend.com/en/legal/security) for our current status.
+       These are **Scaleway's** certifications, describing the infrastructure CybeDefend runs on. They are not CybeDefend's own certifications. CybeDefend is GDPR compliant today; our SOC 2 Type II and ISO 27001 audits are in progress. See the [Security page](https://www.cybedefend.com/en/security) for our current status.
        </Warning>
 
        <Note>
@@ -46,10 +43,6 @@ CybeDefend simplifies onboarding by allowing you to create an account through **
      <Tab title="United States Cloud">
        **Optimized for low latency in North America**
        
-       <Frame>
-         <img src="/images/get-started/setting-up-account/create-account-step-usa.png" alt="Select US Cloud" style={{ borderRadius: '0.5rem' }} />
-       </Frame>
-       
        **Certifications held by the underlying infrastructure provider (Google Cloud):**
        - SOC 2
        - ISO 27001/17/18
@@ -58,7 +51,7 @@ CybeDefend simplifies onboarding by allowing you to create an account through **
        - PCI-DSS
 
        <Warning>
-       These are **Google Cloud's** certifications, describing the infrastructure CybeDefend runs on. They are not CybeDefend's own certifications. CybeDefend is GDPR compliant today; our SOC 2 Type II and ISO 27001 audits are in progress. See the [Security page](https://cybedefend.com/en/legal/security) for our current status.
+       These are **Google Cloud's** certifications, describing the infrastructure CybeDefend runs on. They are not CybeDefend's own certifications. CybeDefend is GDPR compliant today; our SOC 2 Type II and ISO 27001 audits are in progress. See the [Security page](https://www.cybedefend.com/en/security) for our current status.
        </Warning>
 
        <Note>
@@ -66,16 +59,9 @@ CybeDefend simplifies onboarding by allowing you to create an account through **
        </Note>
      </Tab>
    </Tabs>
-   
-   <Info>
-   Your region selection binds IAM/Gateway endpoints at runtime.
-   </Info>
 
-3. **Authorize Your Credentials**  
-   OAuth2 ensures a secure handshake without requiring you to store new passwords.
-
-4. **Complete Your Profile**  
-   Provide your name and agree to our Terms of Service to finalize your account creation.
+2. **Sign In with a Provider**  
+   Click **Continue with** Google, Microsoft, GitHub or GitLab, and approve the access asked for: there is no CybeDefend password to create. By continuing, you agree to the Terms of Service and the Privacy Policy linked on that page.
 
 <Tip>
 Already have an existing OAuth provider account? The sign-up process is near-instant.
@@ -86,37 +72,93 @@ Already have an existing OAuth provider account? The sign-up process is near-ins
 ## 2. Create Your Organization
 
 1. **Access the Form**  
-   After your first login, you’ll be prompted to create an **Organization**. Alternatively, visit **Organization Settings** → **New Organization**.
-2. **Fill in Details**  
-   Provide an organization name, an optional description, and (if needed) a logo.
-3. **Save & Continue**  
-   This sets up your top-level group where teams and projects will live.
-
-<Frame>
-  <img src="/images/get-started/setting-up-account/organization-creation-step.png" alt="Create Organization Form" style={{ borderRadius: '0.5rem' }} />
-</Frame>
-
-<Note>
-You can create multiple organizations if you manage different companies, clients, or environments.
-</Note>
+   After your first login, you’ll be prompted to create an **Organization**: the top-level group where your teams and projects live.
+2. **Name It**  
+   Enter the **Organization Name**, then click **Create Organization**.
 
 ---
 
-## 3. Connect Your Repositories
+## 3. Choose Your Products
+
+Once the organization exists, CybeDefend asks **Which product do you want to activate?** Tick one product or both, then confirm.
+
+| Product | What it does | To start |
+|---|---|---|
+| **AppSec Platform** | Finds and fixes the vulnerabilities of your repositories: SAST, SCA, secrets, IaC and container scans. | Free trial: 10 scans and 50 Cybe credits, no card needed. |
+| **VibeDefend** | Secures the code your coding agents write (Claude Code, Cursor, Codex…). | Free monthly allowance, no card needed. |
+
+The AppSec Platform trial is offered once per organization. To keep scanning once it is used up, choose a plan on the AppSec Platform's [**Usage & billing** page](/latest/plateform-overview/plan-&-pricing/manage-billing-subscription#plans).
+
+You can activate the other product later, or deactivate one, in **Organization Settings** → **Billing account**, under **Products**. Deactivating a product deletes nothing: reactivate it to find everything as it was. A paid AppSec Platform plan has to end first: see [Cancel a Plan](/latest/plateform-overview/plan-&-pricing/manage-billing-subscription#cancel-a-plan).
+
+Each member holds only the products you give them: see [Per-member product access](/latest/get-started/account-setup/managing-access-org-teams#per-member-product-access).
+
+---
+
+## 4. Connect Your Repositories
 
 1. **Select Your Version Control Platform**  
-   CybeDefend supports GitHub. Check out our [Detailed Integration Guides](/latest/get-started/connect-your-source-code/connect-github) for each platform.
+   Follow the guide for [GitHub](/latest/get-started/connect-your-source-code/connect-github) or [GitLab](/latest/get-started/connect-your-source-code/connect-gitlab).
 2. **Authorize Access**  
-   Approve read (and optionally write) permissions so we can scan your code.
+   Approve the access CybeDefend asks for: reading, to scan your code, and writing, to open [Cybe AutoFix](/latest/agent-ai-integration/cybe-autofix-detail) pull requests.
 3. **Pick Your Repositories**  
-   Choose which repos to include in your **Organization**. You can assign them to specific teams or projects later.
-4. **Instant Scanning**  
-   As soon as you connect a repository, CybeDefend triggers an initial scan, identifying potential vulnerabilities.
+   [Create a project](/latest/get-started/project-management/create-project) for each repository you want to scan, and pick its team.
+4. **First Scan**  
+   The first scan starts as soon as the repository is linked to its project.
 
 <Frame>
   <img src="/images/get-started/setting-up-account/connect-repo-step.png" alt="Connecting Your Repository" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
-<Tip>
-Once your repositories are connected, scans start automatically—no extra steps required.
-</Tip>
+---
+
+## Rename an Organization
+
+An organization is renamed over the API, with [`PUT /organization/{organizationId}`](/latest/api-reference/endpoint/organization/update-organization). The body needs `name`, `industry` and `country` together: read the current `industry` and `country` with [`GET /user/profile`](/latest/api-reference/endpoint/user/get-user-profile), send them back as they are, and fill in one that is empty. `country` is the two-letter code of your billing country: another value can change [the currency you are billed in](/latest/plateform-overview/plan-&-pricing/manage-billing-subscription#billing-currency).
+
+---
+
+## Delete an Organization
+
+An organization is deleted over the API, by the account that created it, with a 6-digit code e-mailed to that account's address.
+
+<Warning>
+Deleting an organization cannot be undone. As soon as the code is accepted, the organization is gone for every member, and its teams, projects, scans, findings, policies, stored files, integrations and pending invitations are erased. Its subscriptions are cancelled at once: usage not billed yet is invoiced, and the rest of the period is not refunded. Member accounts, yours included, are kept.
+
+Nothing changes on GitHub, GitLab, Jira, Linear or Slack: remove the CybeDefend app there yourself if you no longer need it.
+</Warning>
+
+1. Ask for the code. It is sent to the creator's e-mail address, and the answer (`202`) gives its expiry as `expiresAt`:
+
+   ```bash
+   curl -X POST "https://api-eu.cybedefend.com/organization/$ORG_ID/deletion-code" \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+2. Send the code as `code` in the body of the delete call:
+
+   ```bash
+   curl -X DELETE "https://api-eu.cybedefend.com/organization/$ORG_ID" \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"code":"012345"}'
+   ```
+
+Use `https://api-us.cybedefend.com` if your organization is on the US cloud. To get a token, see the [API introduction](/latest/api-reference/introduction). A delete call without a 6-digit `code` in its body is refused with `400`.
+
+| Limit | Value |
+|---|---|
+| A code is valid | 10 minutes, once. Asking for a new code replaces the previous one. |
+| Tries per code | 5, then ask for a new code |
+| Codes sent | 3 an hour, at least 60 seconds apart |
+| Wrong codes | 10 within 24 hours lock the deletion for 24 hours, and the creator is told by e-mail |
+
+A refusal carries its reason as `code` in the response body:
+
+| `code` | HTTP | Meaning |
+|---|---|---|
+| `NOT_ORGANIZATION_CREATOR` | 403 | The call was not made with the account that created the organization. |
+| `DELETION_CODE_INVALID` | 400 | The code is wrong, expired or already used. |
+| `DELETION_CODE_ATTEMPTS_EXCEEDED` | 400 | The code's 5 tries are used: ask for a new code. |
+| `DELETION_CODE_RATE_LIMITED` | 429 | A code was sent less than 60 seconds ago, or 3 codes were sent this hour: wait before asking again. |
+| `DELETION_LOCKED` | 429 | Too many wrong codes: the deletion is locked for 24 hours. |

@@ -1,14 +1,14 @@
 ---
 title: '.cybeignore Exclusion File'
-description: 'Exclude files from SAST reports with a .cybeignore file using gitignore syntax'
+description: 'Exclude files from your SAST, IaC, CI/CD and secret findings with a .cybeignore file using gitignore syntax'
 ---
 
 ## Overview
 
-The `.cybeignore` file lets you exclude specific files or directories from SAST vulnerability reports. It uses the same syntax as `.gitignore`, so it is familiar and easy to use.
+The `.cybeignore` file lets you exclude specific files or directories from your SAST, IaC, CI/CD and secret findings. It uses the syntax of `.gitignore`.
 
 <Tip>
-To suppress a single SAST, IaC or CI/CD finding on one precise line instead of a whole file, use an [inline `cybedefend-ignore` comment](/latest/code-scanning/scanning-options/inline-ignore-comments).
+To suppress a single SAST, IaC, CI/CD or secret finding on one precise line instead of a whole file, use an [inline `cybedefend-ignore` comment](/latest/code-scanning/scanning-options/inline-ignore-comments).
 </Tip>
 
 ## How It Works
@@ -22,17 +22,14 @@ The scanner reads the **first** file it finds, in this order:
 | Order | Path | Status |
 |-------|------|--------|
 | 1 | `.cybeignore` | **Recommended** |
-| 2 | `.cybedefend` | Deprecated — still read |
-| 3 | `.cybedefend/ignore` | Use when `.cybedefend` is a directory |
+| 2 | `.cybedefend` | Deprecated, still read |
+| 3 | `.cybedefend/ignore` | Read when `.cybedefend` is a directory |
 
 <Warning>
-**`.cybedefend` is deprecated.** It still works and nothing breaks today, but it collides with the `.cybedefend/` directory that [VibeDefend](/latest/agent-ai-integration/vibedefend) creates for `config.json` — a single path cannot be both a file and a directory. Rename your file to `.cybeignore`; the contents do not change.
+**`.cybedefend` is deprecated.** It is still read, but it collides with the `.cybedefend/` directory that [VibeDefend](/latest/agent-ai-integration/vibedefend) creates for `config.json`: a single path cannot be both a file and a directory. Rename your file to `.cybeignore`; the contents do not change.
 </Warning>
 
-If your repository is linked with VibeDefend, you already have a `.cybedefend/` **directory**. You have two options, and they behave identically:
-
-- Put your patterns in `.cybeignore` at the project root (recommended), or
-- Put them in `.cybedefend/ignore`, alongside `config.json`.
+If your repository is linked with VibeDefend, you already have a `.cybedefend/` **directory**. Put your patterns in `.cybeignore` at the project root: VibeDefend keeps its directory out of git, so a `.cybedefend/ignore` file is not committed with your code.
 
 ## Usage
 
@@ -63,21 +60,15 @@ vendor/
 
 ### Migrating from .cybedefend
 
-Renaming the file is the whole migration — the syntax is unchanged:
+Rename the file. The patterns stay the same:
 
 ```bash
 git mv .cybedefend .cybeignore
 ```
 
-If you use VibeDefend and the root path is taken by the `.cybedefend/` directory, move your patterns inside it instead:
-
-```bash
-mv my-patterns.txt .cybedefend/ignore
-```
-
 ### Supported Patterns
 
-The syntax is identical to `.gitignore`:
+The syntax is the one of `.gitignore`, except that `?` is not a wildcard:
 
 | Pattern | Description | Example |
 |---------|-------------|---------|
@@ -91,16 +82,17 @@ The syntax is identical to `.gitignore`:
 Negation is the tool for excluding a whole class while keeping one member of it under review:
 
 ```bash
-# Exclude every spec file…
+# Exclude every spec file
 **/*.spec.ts
 
-# …except this one, which carries a credential whose origin is still unconfirmed
-!services/export/redact-secrets.spec.ts
+# Except this one, which must stay under review.
+# After "!", write the file name without its path.
+!payments.spec.ts
 ```
 
 ## Scope
 
-`.cybeignore` filters every finding produced by the SAST/IaC scanner binary:
+`.cybeignore` applies to these scan types:
 
 | Scan type | Filtered by `.cybeignore`? |
 |-----------|----------------------------|
@@ -108,16 +100,20 @@ Negation is the tool for excluding a whole class while keeping one member of it 
 | IaC | Yes |
 | **Secret** | **Yes** |
 | CI/CD | Yes |
-| SCA | No — separate scanner |
-| Container | No — separate scanner |
+| SCA | No |
+| Container | No |
 
 <Warning>
-**Excluding a file also hides its secret findings.** Secret detection applies the same exclusion list, so a path you exclude here stops being reported for hardcoded credentials too — including credentials a *later* commit adds to that file.
+**Excluding a file also hides its secret findings.** Secret detection applies the same exclusion list, so a path you exclude here stops being reported for hardcoded credentials too, including credentials a *later* commit adds to that file.
 
-This matters most for the patterns people reach for first. `**/*.spec.ts` or `tests/` will silence secret detection across your whole test suite, which is exactly where fixture credentials — and the occasional real one pasted in by mistake — tend to live.
+This matters most for the patterns people reach for first. `**/*.spec.ts` or `tests/` will silence secret detection across your whole test suite, which is exactly where fixture credentials (and the occasional real one pasted in by mistake) tend to live.
 </Warning>
 
-When only a few SAST, IaC or CI/CD findings in a file are false positives, prefer [inline `cybedefend-ignore` comments](/latest/code-scanning/scanning-options/inline-ignore-comments) over listing the whole file here: the exclusion stays scoped to the lines and rules you reviewed, and the rest of the file keeps being scanned. Inline comments never silence a secret: for a secret false positive, such as a test fixture credential, [set the finding to **Ignored**](/latest/managing-vulnerabilities/updating-vulnerabilities) in the dashboard instead of excluding the file.
+<Note>
+**Excluding a path also closes the secrets already reported in it.** At the next scan, an open secret reported from an excluded file is set to **Resolved** while that file still holds a secret in the scanned code, a secret found in the branch's [git history](/latest/code-scanning/scanning-options/code-repository-scanning#git-history-coverage) included. A secret left only in older commits of a file stays open: set it to **Ignored**. Secrets you had set to **Ignored** or **Resolved** keep that status, and removing the exclusion later brings back only the secrets still in your code.
+</Note>
+
+When only a few findings in a file are false positives, prefer [inline `cybedefend-ignore` comments](/latest/code-scanning/scanning-options/inline-ignore-comments) over listing the whole file here: the exclusion stays scoped to the lines and rules you reviewed, and the rest of the file keeps being scanned. For a secret false positive, such as a test fixture credential, you can also [set the finding to **Ignored**](/latest/managing-vulnerabilities/updating-vulnerabilities) in the dashboard.
 
 ## Common Use Cases
 
@@ -170,7 +166,7 @@ Use `.cybeignore` responsibly. Don't ignore real vulnerabilities in production c
 
 ### Exclude Files, Not Findings You Dislike
 
-A file-level exclusion is right when the **whole file** is out of scope for SAST — a test fixture, a vendored dependency, a demo. When a SAST, IaC or CI/CD finding is a false positive but the file also holds production code, use an [inline `cybedefend-ignore` comment](/latest/code-scanning/scanning-options/inline-ignore-comments) instead, so the rest of the file stays under review.
+A file-level exclusion is right when the **whole file** is out of scope: a test fixture, a vendored dependency, a demo. When a SAST, IaC or CI/CD finding is a false positive but the file also holds production code, use an [inline `cybedefend-ignore` comment](/latest/code-scanning/scanning-options/inline-ignore-comments) instead, so the rest of the file stays under review.
 
 ### Document Your Exclusions
 
@@ -201,23 +197,13 @@ src/legacy/auth_handler.py
 
 ### Verify What You Wrote
 
-`.cybeignore` uses the gitignore engine, so git itself can check your patterns before you commit them:
+Git can check your patterns before you commit them:
 
 ```bash
 git ls-files | git -c core.excludesFile=.cybeignore check-ignore --no-index --stdin
 ```
 
-Every path it prints is a file that will drop out of your SAST results. If a production file appears in that list, your pattern is too broad.
-
-### Monitor Impact
-
-Check scan logs to see which file was loaded and how many vulnerabilities were filtered:
-
-```
-[IgnoreFilter] loaded exclusion patterns from .cybeignore
-Filtered out 12 vulnerabilities based on .cybeignore patterns
-After filtering: 45 vulnerabilities to report
-```
+Every path it prints is a file that will drop out of your results. If a production file appears in that list, your pattern is too broad.
 
 ## Troubleshooting
 
@@ -225,19 +211,13 @@ After filtering: 45 vulnerabilities to report
 
 - Use `**/` for recursive matching: `**/bad/**`
 - Ensure correct path separators (always `/`)
-- Check that `.cybeignore` is in the project root
-- Review scan logs for path details
-
-### File Not Found
-
-- Verify `.cybeignore` is included in your repository — it must be committed, not gitignored
-- Check file permissions
-- Ensure the file is at the project root level
-- If you have a `.cybedefend/` **directory**, the legacy root file cannot exist; use `.cybeignore` or `.cybedefend/ignore`
+- Replace a `?` wildcard: it only matches a literal question mark
 
 ### Nothing Is Being Filtered
 
-Look for the loader line in your scan logs. `[IgnoreFilter] no .cybeignore file found` means no candidate was readable at all — most often the file was never committed, or it sits in a subdirectory rather than the project root.
+- Check that `.cybeignore` is committed on the branch you scan, and not gitignored
+- Check that it sits at the project root, not in a subdirectory
+- If your patterns are in `.cybedefend/ignore`, move them to `.cybeignore`
 
 ## Example Configuration
 

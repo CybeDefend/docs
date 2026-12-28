@@ -1,17 +1,17 @@
 ---
 title: 'Priority Scoring'
-description: 'Composite priority that blends CVSS 4.0, EPSS, exploitability and business context into a single 0–100 score'
+description: 'Composite priority that blends CVSS 4.0, EPSS, exploitability and business context into a single score from 0 to 100'
 ---
 
 ## Overview
 
-Severity alone does not tell you what to fix first. CybeDefend computes a **Priority Score** for every detection — a weighted blend of four orthogonal signals — and exposes both the final score and the **per-signal contributions** so triage decisions are fully transparent.
+Severity alone does not tell you what to fix first. CybeDefend computes a **Priority Score** for every detection, a weighted blend of four signals, and shows both the final score and the **contribution of each signal**, so you can see why a finding ranks where it does.
 
 <CardGroup cols={2}>
   <Card title="Multi-signal" icon="layer-group">
     CVSS 4.0 environmental score · EPSS percentile · Exploitability · Business context
   </Card>
-  <Card title="0–100 Score" icon="gauge-high">
+  <Card title="Score from 0 to 100" icon="gauge-high">
     A single user-facing number (`priorityScore`) sortable across all scanners
   </Card>
   <Card title="Priority Levels" icon="bars-staggered">
@@ -44,7 +44,7 @@ The user-facing **`priorityScore`** is `compositeScore × 100` (rounded to one d
 | `w4` | Context (business criticality + data classification) | **0.15** |
 
 <Info>
-Weights are configured at the platform level (`PRIORITY_WEIGHT_*` env vars) and must always sum to `1.0`. When EPSS is unknown for a detection, `w2` is dropped and `w1 / w3 / w4` are renormalized so the score remains comparable.
+When EPSS is unknown for a detection, its weight is shared among the three other signals, so scores remain comparable.
 </Info>
 
 ---
@@ -69,16 +69,18 @@ A qualitative verdict mapped to a numeric score:
 | `theoretical` | 0.35 | Default before deeper analysis |
 | `proven` | 0.75 | Confirmed exploitable in this codebase |
 | `actively_exploited` | 0.95 | Known to be exploited in the wild |
+| `malicious` | 1.0 | The dependency is itself a [malicious package](/latest/managing-vulnerabilities/project-vulnerability-list#malicious-packages) |
 
 <Tip>
-For SCA detections, when **Exploitable Path** marks a dependency as **unused**, the exploitability contribution is forced to `0` — even before the verdict pipeline runs.
+For SCA detections, when **Exploitable Path** marks a dependency as **unused**, the exploitability contribution is `0`, whatever the verdict.
 </Tip>
 
-The verdict can come from three sources, persisted in `exploitabilitySource`:
+The verdict can come from four sources, given in `exploitabilitySource`:
 
-- **`static`** — heuristics on file path (test / vendor / example code is demoted) and reachability.
-- **`agent`** — Cybe Analysis LLM verdict with rationale.
-- **`manual`** — overridden by a user.
+- **`static`**: computed from the reachability of a dependency, or from the file name of a code finding: a finding in a test file, such as `user.spec.ts` or `user_test.go`, gets `not_exploitable`.
+- **`agent`**: the verdict of Cybe Analysis, with its rationale.
+- **`manual`**: set by a user.
+- **`malware`**: the dependency is a malicious package.
 
 ### 4. Context
 
@@ -98,7 +100,7 @@ The Context signal averages two project-level inputs:
 
 ## Priority levels
 
-The composite score is mapped to a discrete priority level used by filters, dashboards, and policy rules:
+The composite score is mapped to a discrete priority level used by filters and dashboards:
 
 | Composite Score | Priority |
 |-----------------|----------|
@@ -108,19 +110,17 @@ The composite score is mapped to a discrete priority level used by filters, dash
 | ≥ 0.20 | **Low** |
 | < 0.20 | **Very Low** |
 
-<Info>
-Thresholds are configurable platform-wide (`PRIORITY_THRESHOLD_*` env vars).
-</Info>
+Leaked secrets are not scored this way: they are always **Critical Urgent**, unless you set their priority yourself.
 
 ---
 
 ## Manual override
 
-A user with the right permission can pin a priority manually on a detection. When set:
+You can set the priority of a detection yourself, with **Update Issue** (see [Updating Vulnerabilities](/latest/managing-vulnerabilities/updating-vulnerabilities)). When set:
 
-- The composite score is **no longer recalculated** automatically.
+- The composite score is **not recalculated** automatically.
 - The detection is flagged with `priorityManualOverride: true` and `isManualOverride: true` in the decomposition response.
-- Subsequent scans, Security Context changes, or EPSS refreshes will not touch the priority until the override is cleared.
+- Subsequent scans, Security Context changes, or EPSS refreshes will not touch the priority until you clear the override: set **Exploitability** to **Not evaluated**, which also removes the exploitability verdict.
 
 ---
 
@@ -153,18 +153,16 @@ Response (abbreviated):
 ```
 
 <Tip>
-Use the decomposition to explain to a developer **why** a vulnerability landed at a given priority — particularly useful when the Security Context or exploitability verdict moves a finding up or down.
+Use the decomposition to explain to a developer **why** a vulnerability landed at a given priority, particularly when the Security Context or exploitability verdict moves a finding up or down.
 </Tip>
 
 ---
 
 ## How it impacts your workflow
 
-- **Sorting** — the Vulnerability List can be sorted by Priority Score across all scanners.
-- **Filtering** — filter by priority level (Critical Urgent, Urgent, Normal, Low, Very Low).
-- **Top Vulnerabilities widget** — see the [Top Vulnerabilities](/latest/managing-vulnerabilities/top-vulnerabilities) page.
-- **Policies** — Policy Management can gate merges/deploys on priority-level rules.
-- **Reports** — emailed reports group findings by priority instead of raw severity.
+- **Sorting**: findings lists are sorted by Priority Score as long as **Triage**, above the list, is on, which is the default. The **Container** tab has no **Triage** switch and is always sorted this way.
+- **Filtering**: filter by priority level (Critical Urgent, Urgent, Normal, Low, Very Low).
+- **Focus Top 5**: the five highest-priority findings of a project, see [Top Vulnerabilities](/latest/managing-vulnerabilities/top-vulnerabilities).
 
 ---
 

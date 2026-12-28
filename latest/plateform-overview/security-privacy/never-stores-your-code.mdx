@@ -8,7 +8,7 @@ In short: to scan your repository, CybeDefend has to receive it. We clone it int
 </Tip>
 
 <Info>
-**Scanning platform and VibeDefend are two different things.** The platform receives your repository when you ask it to scan. **VibeDefend**, the layer that plugs into your AI coding agent, runs on the developer's machine: edits happen locally and only governance metadata comes back. This page describes the platform.
+**Scanning platform and VibeDefend are two different things.** The platform receives your repository when you ask it to scan. **VibeDefend**, the layer that plugs into your AI coding agent, runs on the developer's machine: edits happen locally, and each feature sends only what it needs, such as the files named in a diff scan. See [What leaves the machine](/latest/vibedefend/endpoint-security#what-leaves-the-machine). This page describes the platform.
 </Info>
 
 ## Temporary Container Approach
@@ -41,7 +41,7 @@ If you enable the AI features that learn your repository's own conventions, we b
 
 The graph holds **file paths and a short description of what each file does**. **It does not contain your source code.**
 
-- You can **delete it at any time** from the project settings.
+- **Deleting the project** deletes its graph.
 - **Disabling the AI features** stops it being built in the first place, and no code is sent to the models.
 
 ### Where the analysis runs

@@ -3,31 +3,13 @@ title: "Cybe Security Champion"
 description: "How to use Cybe Security Champion to chat with your vulnerabilities and codebase for instant security insights."
 ---
 
-Cybe Security Champion is your AI-powered security expert that provides instant, context-aware guidance about your vulnerabilities and codebase through an interactive chat interface.
+Cybe Security Champion is your AI-powered security expert: ask it about your vulnerabilities and your codebase, and it answers in the context of your project.
 
 ---
 
 ## What is a Security Champion?
 
-In traditional organizations, a **Security Champion** is a designated expert—typically a senior developer with security expertise—who serves as the bridge between development teams and security departments.
-
-### The Traditional Challenge
-
-Human Security Champions face limitations:
-
-- **Limited Availability**: One person covering multiple teams
-- **Knowledge Bottlenecks**: Development slows when unavailable
-- **Scaling Issues**: Can't maintain recommended 1:10 ratio as teams grow
-- **Timezone Gaps**: Not available 24/7
-
-### The Cybe Solution
-
-Cybe Security Champion gives **every developer** their own AI security expert:
-
-- **24/7 Availability**: Always ready to help
-- **Instant Responses**: No waiting in queue
-- **Unlimited Capacity**: Serves all developers simultaneously
-- **Consistent Expertise**: Same level of guidance for everyone
+In traditional organizations, a **Security Champion** is a designated expert, typically a senior developer with security expertise, who serves as the bridge between development teams and security departments. Cybe Security Champion gives **every developer** their own AI security expert, available 24/7.
 
 ---
 
@@ -52,35 +34,27 @@ Cybe Security Champion leverages our proprietary **knowledge graph** created fro
 ### Requirements
 
 <Warning>
-**Cybe Security Champion requires**:
+**To chat with your codebase**:
 - **Cybe Analysis must be enabled** (for code parsing and knowledge graph)
 - Project must be scanned at least once
 - Code is stored in your sovereign cloud region if security champion's option is enabled
+
+Every answer spends **Cybe credits** of your organization, see [AI Usage Tracking](/latest/plateform-overview/plan-&-pricing/ai-usage-tracking).
 </Warning>
 
-### Enable Cybe Security Champion
+### Enable Cybe Analysis
 
-1. Navigate to **Project Settings**
-2. Ensure **Cybe Analysis is enabled**
-3. Find the **Cybe Security Champion** section
-4. Toggle **Enable Cybe Security Champion**
-5. Save your settings
-
-<Info>
-Once enabled, you can start chatting with your vulnerabilities and codebase immediately.
-</Info>
+1. Navigate to **Project Settings** → **Scanning**
+2. In the **Cybe Analysis** section, turn on **Analyze and prioritize vulnerabilities with Cybe**. The change is saved at once
+3. Run a scan
 
 ---
 
 ## Using Cybe Security Champion
 
-<Frame>
-  <img src="/images/key-features/cybe-security-champion.png" alt="Chat with a Vulnerability" style={{ borderRadius: '0.5rem' }} />
-</Frame>
-
 ### Chat with Vulnerabilities
 
-Click the **chat icon** on any vulnerability to:
+Click a finding in a results list, then **Ask Cybe** at the top of the panel that opens. On the page of a finding, select some text and click **Ask Cybe** to ask about that passage. The [Cybe chat](/latest/agent-ai-integration/cybe-chat-detail) opens on this finding. Use it to:
 
 - Ask about exploitation scenarios
 - Understand the vulnerability's context in your code
@@ -94,7 +68,7 @@ Click the **chat icon** on any vulnerability to:
 
 ### Chat with Your Codebase
 
-Open the general **Cybe Security Champion chat** to:
+Conversations about the code of a project go through the API: [create a conversation](/latest/api-reference/endpoint/ai-agent/create-security-champion-conversation) for the project and its branch, then [send your questions and stream the answers](/latest/api-reference/endpoint/ai-agent/stream-security-champion-messages). Use them to:
 
 - Ask questions about your application's security posture
 - Find specific security patterns in your code
@@ -118,23 +92,6 @@ Have natural language conversations about:
 - **Code patterns**: Understand security implications
 - **Best practices**: Learn secure coding for your stack
 - **Architecture decisions**: Evaluate security trade-offs
-
-### Proactive Learning
-
-Every interaction educates:
-
-- **Why vulnerabilities occur**: Understand root causes
-- **How to prevent them**: Learn prevention techniques
-- **Security principles**: Build security knowledge over time
-
-### Project-Specific Guidance
-
-Unlike generic security advice, Cybe Security Champion provides insights tailored to:
-
-- Your application's architecture
-- Your technology stack
-- Your specific dependencies
-- Your business logic
 
 ---
 
@@ -164,18 +121,7 @@ Your code is stored in your selected cloud region (EU or US) and:
 
 When Cybe Security Champion is **disabled**:
 
-- Cannot chat with vulnerabilities
-- Cannot chat with codebase
 - Code is removed from storage
-
----
-
-## Requirements
-
-- ✅ Cybe Analysis enabled (for code parsing)
-- ✅ Project scanned at least once
-- ✅ Code stored in sovereign cloud
-- ✅ Sufficient Cybe Security Champion credits in your subscription
 
 ---
 

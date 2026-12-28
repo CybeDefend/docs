@@ -7,7 +7,21 @@ description: "Overview and introduction to the CybeDefend platform and its innov
   <img src="/images/get-started/general-information/dashboard.png" alt="CybeDefend Banner" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
-Welcome to the CybeDefend documentation. This page provides an in-depth look at our platform, our motivations, and our future roadmap. Here you will discover how CybeDefend is revolutionizing cybersecurity by integrating robust security measures right from the start of development.
+Welcome to the CybeDefend documentation. This page provides an in-depth look at our platform, our motivations, and our future roadmap.
+
+## Choose your product
+
+<CardGroup cols={3}>
+  <Card title="AppSec Cloud" icon="cloud" href="/latest/get-started/account-setup/create-account-organization">
+    The hosted platform: scan your code, dependencies, containers and infrastructure, and manage the findings across your organization.
+  </Card>
+  <Card title="AppSec OSS" icon="code-branch" href="/latest/appsec-oss/overview">
+    The open source edition, on your own machine or server with Docker Compose.
+  </Card>
+  <Card title="VibeDefend" icon="shield-halved" href="/latest/vibedefend/overview">
+    Secures the AI coding agents your developers run: see each agent, control what it does, keep the proof.
+  </Card>
+</CardGroup>
 
 ---
 
@@ -15,19 +29,19 @@ Welcome to the CybeDefend documentation. This page provides an in-depth look at 
 
 ### What is CybeDefend?
 
-CybeDefend is a revolutionary SaaS cybersecurity platform designed to protect business applications against cyberattacks. By leveraging advanced artificial intelligence, our solution not only detects vulnerabilities but also analyzes them intelligently, eliminates false positives, and prioritizes real threats—ensuring robust security accessible to businesses of every size.
+CybeDefend is a cybersecurity platform that protects business applications against cyberattacks. It finds vulnerabilities, uses AI to analyze them and set false positives aside, and helps you fix the real threats first.
 
 ### Motivation
 
-Our journey began with firsthand experiences of cyberattacks and the costly rework that follows when vulnerabilities are detected too late. With CybeDefend, security is embedded at the very beginning of the development cycle—not as an afterthought. This proactive approach prevents the need to reverse entire development loops and fixes vulnerabilities early, saving both time and resources.
+Our journey began with firsthand experiences of cyberattacks and the costly rework that follows when vulnerabilities are detected too late. With CybeDefend, security is embedded at the very beginning of the development cycle, not as an afterthought. This proactive approach prevents the need to reverse entire development loops and fixes vulnerabilities early, saving both time and resources.
 
 
 ### With CybeDefend, You Can
 
 - **Secure Your Digital Assets:** Protect your applications and data from evolving cyber threats from the very first line of code.
 - **Automate Vulnerability Management:** Leverage AI to reduce false positives and streamline remediation.
-- **Gain a Unified View:** Access a single, integrated dashboard that combines all the standard security tools (SAST, DAST, SCA, etc.) with our innovative new features.
-- **Innovate Beyond the Norm:** Not only do we provide all the tools that our competitors offer, but we also push the envelope by introducing BLSA—a revolutionary new scanner that sets a new industry standard.
+- **Gain a Unified View:** Access a single, integrated dashboard that combines the standard security scanners: SAST, SCA, IaC, containers, secrets and CI/CD.
+- **Cover Your Business Logic:** BLSA (Business Logic Security Analysis) looks for flaws in the business logic of your applications.
 - **Choose your sovereignty and platform:** Select either a European or US infrastructure to ensure optimal latency and secure storage of your analyses, tailored to your geolocation and regulatory requirements.
 
 <Frame>
@@ -46,16 +60,16 @@ Security teams evaluating CybeDefend usually want this answer before anything el
 
 **The scanning platform receives your repository, because it cannot scan what it does not have.** Your repo is cloned into an isolated container, analysed, and the container together with its copy of the code is destroyed when the scan finishes. **We do not retain source code after analysis.** What we keep is the result: findings, their file and line, and repository metadata.
 
-**VibeDefend is a different thing.** It is the layer that plugs into your AI coding agent (Claude Code, Cursor, Windsurf, GitHub Copilot, OpenAI Codex) and it runs on the developer's machine. Edits happen locally, and only governance metadata comes back to the platform.
+**VibeDefend is a different thing.** It is the layer that plugs into your AI coding agent (Claude Code, Cursor, OpenAI Codex, Windsurf, VS Code Copilot, Google Antigravity, OpenCode) and it runs on the developer's machine. Edits happen locally, and each feature sends the platform only what it needs, such as the files named in a diff scan: see [What leaves the machine](/latest/vibedefend/endpoint-security#what-leaves-the-machine).
 
-**If you enable the AI features that learn your repository's conventions**, we additionally keep a business-logic knowledge graph. It holds **file paths and a short description of what each file does. It does not contain your source code.** You can delete it at any time, and disabling the AI features stops it being built.
+**If you enable the AI features that learn your repository's conventions**, we additionally keep a business-logic knowledge graph. It holds **file paths and a short description of what each file does. It does not contain your source code.** Deleting the project deletes its graph, and disabling the AI features stops it being built.
 
 **AI inference runs on open-weight models we host ourselves**, inside the region you selected: Scaleway for the EU region, Google Cloud for the US region. No code and no prompt is sent to any third-party AI API. Nothing crosses the regional boundary. Nothing you submit trains any model.
 
 **Certifications.** GDPR compliant today. **SOC 2 Type II and ISO 27001 audits are in progress**, controls are implemented and operating, and we expect the SOC 2 report shortly. Certifications listed in this documentation for Scaleway or Google Cloud belong to those providers and describe the infrastructure we run on, not CybeDefend itself.
 
 <Card title="Full detail" icon="shield" href="/latest/plateform-overview/security-privacy/never-stores-your-code">
-  What we destroy, what we keep, and how the knowledge graph works. See also [LLM Usage & Privacy](/latest/plateform-overview/security-privacy/llm-usage-privacy), our [Security page](https://cybedefend.com/en/legal/security), and the [sub-processor list](https://cybedefend.com/en/legal/subprocessors).
+  What we destroy, what we keep, and how the knowledge graph works. See also [LLM Usage & Privacy](/latest/plateform-overview/security-privacy/llm-usage-privacy), our [Security page](https://www.cybedefend.com/en/security), and the [sub-processor list](https://cybedefend.com/en/legal/subprocessors).
 </Card>
 
 ---
@@ -64,11 +78,11 @@ Security teams evaluating CybeDefend usually want this answer before anything el
 
 ### What is BLSA?
 
-BLSA (Business Logic Security Analysis) is our innovative, next-generation scanner that uses AI agents to detect vulnerabilities in business logic—ensuring security by design from the outset. This breakthrough tool:
+BLSA (Business Logic Security Analysis) is our scanner that uses AI agents to detect vulnerabilities in business logic, ensuring security by design from the outset. This tool:
 - **Detects Business Logic Flaws:** Uncovers vulnerabilities in the fundamental design of your applications that traditional scanners often miss.
 - **Utilizes AI Agents:** Leverages intelligent agents to continuously monitor and analyze application logic for potential security risks.
 - **Ensures Security by Design:** Integrates security measures early in the development process, preventing costly rework later on.
-- **Complements Traditional Tools:** Works seamlessly alongside SAST, DAST, and SCA, providing a comprehensive 360° view of your security posture.
+- **Complements Traditional Tools:** Works alongside SAST, DAST, and SCA.
 
 For more detailed information about BLSA, please visit our [BLSA documentation page](/latest/plateform-overview/key-features/blsa-business-logic-security-analysis).
 
@@ -85,15 +99,15 @@ For more detailed information about BLSA, please visit our [BLSA documentation p
 </Accordion>
 
 <Accordion icon="lightbulb" title="What is BLSA and how does it work?">
-  BLSA (Business Logic Security Analysis) is a groundbreaking new scanner that employs AI agents to detect design flaws and vulnerabilities within the business logic of your applications. It ensures security by design and complements traditional scanning tools like SAST, DAST, and SCA. [Learn more about BLSA](/blsa)
+  BLSA (Business Logic Security Analysis) is a scanner that employs AI agents to detect design flaws and vulnerabilities within the business logic of your applications. It ensures security by design and complements traditional scanning tools like SAST, DAST, and SCA. [Learn more about BLSA](/latest/plateform-overview/key-features/blsa-business-logic-security-analysis)
 </Accordion>
 
 <Accordion icon="shield" title="How does CybeDefend differ from other cybersecurity platforms?">
-  Unlike traditional cybersecurity tools that offer fragmented solutions, CybeDefend provides a unified platform encompassing all standard security tools plus innovative features like BLSA. This holistic approach delivers comprehensive protection across the entire development lifecycle.
+  CybeDefend brings the standard security tools and BLSA together in one platform, reviews findings with AI, and also secures the AI coding agents your developers run.
 </Accordion>
 
 <Accordion icon="users" title="Who can benefit from using CybeDefend?">
-  CybeDefend is designed for everyone—from individual developers and SMEs to large enterprises. Our scalable and flexible plans ensure that robust cybersecurity is accessible to organizations of all sizes.
+  CybeDefend is designed for everyone, from individual developers and SMEs to large enterprises. Our scalable and flexible plans ensure that robust cybersecurity is accessible to organizations of all sizes.
 </Accordion>
 
-For further information, please explore our [Website](https://www.cybedefend.com/).
+For further information, please explore our [Website](https://www.cybedefend.com/). To reach our team, click **Help** → **Support** at the bottom of the sidebar, or open the [support portal](https://cybedefend.atlassian.net/servicedesk/customer/portal/1).

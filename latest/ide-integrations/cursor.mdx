@@ -3,7 +3,7 @@ title: "Cursor"
 description: "Install the CybeDefend extension in Cursor by downloading the .vsix file from the Open VSX Registry."
 ---
 
-Scan. Detect. Fix. — Security meets AI, right in your editor.
+Scan. Detect. Fix. Security meets AI, right in your editor.
 
 ---
 
@@ -28,12 +28,12 @@ Cursor supports VS Code extensions, but does not connect to the Open VSX Registr
   <Step title="Install in Cursor">
     Open Cursor and install the extension using one of these methods:
 
-    **Option A — Command Palette:**
+    **Option A: Command Palette**
     1. Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`)
     2. Type **"Extensions: Install from VSIX..."**
     3. Select the downloaded `.vsix` file
 
-    **Option B — Terminal:**
+    **Option B: Terminal**
     ```bash
     cursor --install-extension path/to/cybedefend-cybedefend-<version>.vsix
     ```
@@ -42,13 +42,13 @@ Cursor supports VS Code extensions, but does not connect to the Open VSX Registr
     Follow the same setup steps as VS Code: select your region, authenticate via OAuth 2.0, configure your project, and start scanning.
 
     <Tip>
-    See the [VS Code Extension guide](/latest/ide-integrations/vscode#getting-started) for detailed step-by-step instructions — the workflow is identical.
+    See the [VS Code Extension guide](/latest/ide-integrations/vscode#getting-started) for detailed step-by-step instructions: the workflow is identical.
     </Tip>
   </Step>
 </Steps>
 
 <Warning>
-When a new version of CybeDefend is released, you will need to download and install the updated `.vsix` file manually. Cursor does not auto-update extensions installed from `.vsix` files.
+Cursor does not auto-update extensions installed from `.vsix` files. To update CybeDefend, download and install the latest `.vsix` file again.
 </Warning>
 
 ---
@@ -57,14 +57,16 @@ When a new version of CybeDefend is released, you will need to download and inst
 
 All features from the VS Code extension are available in Cursor:
 
-- **5 scan types** — SAST, SCA, IaC, Secrets, CI/CD
-- **CybeAgent** — AI-powered vulnerability analysis and fix suggestions
-- **DeepFix** — Automated dependency upgrades across 9 ecosystems
-- **Editor integration** — Gutter icons, diagnostics, context menu, status bar
-- **Vulnerability management** — Update status directly from the IDE
+- **5 scan types**: SAST, SCA, IaC, Secrets, CI/CD
+- **CybeAgent**: AI-powered vulnerability analysis and fix suggestions
+- **DeepFix**: Automated dependency upgrades across 9 ecosystems
+- **Editor integration**: Gutter icons, diagnostics, context menu, status bar
+- **Vulnerability management**: Update status directly from the IDE
 
 For full feature details, see the [VS Code Extension](/latest/ide-integrations/vscode) documentation.
 
 ---
 
 **Related:** [VS Code Extension](/latest/ide-integrations/vscode) · [Windsurf](/latest/ide-integrations/windsurf) · [Antigravity](/latest/ide-integrations/antigravity) · [MCP Server Integration](/latest/plateform-overview/key-features/mcp-server-integration)
+
+**One repository or folder only:** VibeDefend can be set up for a single repository or folder instead of your whole machine. See [One repository or folder only](/latest/agent-ai-integration/vibedefend#one-repository-or-folder-only).

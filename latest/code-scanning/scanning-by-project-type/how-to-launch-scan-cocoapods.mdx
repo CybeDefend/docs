@@ -5,7 +5,7 @@ description: "Use Podfile.lock files to ensure accurate dependency scanning for 
 
 import UseLockfiles from '/snippets/lockfiles.mdx';
 
-**iOS** and **macOS** projects managed with CocoaPods use a `Podfile.lock` file to pin exact dependency versions. CybeDefend leverages this file to accurately detect vulnerabilities in your CocoaPods dependencies.
+**iOS** and **macOS** projects managed with CocoaPods use a `Podfile.lock` file to pin exact dependency versions. CybeDefend reads this file to list your CocoaPods dependencies with their exact versions.
 
 ## Recommended Steps
 
@@ -30,6 +30,14 @@ import UseLockfiles from '/snippets/lockfiles.mdx';
    pod update PODNAME
    ```
 
+4. **Start the Scan**  
+   In the project, click **Start Scan**. For a repository linked through GitHub or GitLab, pick the branch to scan. Otherwise, enter a **Branch name** and upload a `.zip` of the code, lockfile included.
+
+   From a terminal, run the [CLI](/latest/code-scanning/local-code-scanning/cli-options) at the root of the project:
+   ```bash
+   cybedefend scan --dir . --project-id YOUR_PROJECT_ID --branch main
+   ```
+
 <UseLockfiles />
 
 ## Understanding Podfile.lock
@@ -38,16 +46,16 @@ The `Podfile.lock` file contains a snapshot of all your project's dependencies w
 
 - Reproducible builds across your team's environments
 - Protection against unexpected dependency changes
-- More accurate security scanning by CybeDefend
+- An accurate list of your dependencies in CybeDefend
 
 ## Supported Files for CocoaPods
 
 | File Examples      |
 |-------------------|
-| `Podfile`, `Podfile.lock` |
+| `Podfile.lock` |
 
 <Note>
-Without a <code>Podfile.lock</code> file, CybeDefend's SCA scanner can only use version constraints from <code>Podfile</code>, which may not accurately represent the actual dependencies used in your build.
+CybeDefend does not read the <code>Podfile</code>. Without a <code>Podfile.lock</code> file, none of your CocoaPods dependencies are detected.
 </Note>
 
 <Warning>

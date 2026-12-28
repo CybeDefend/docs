@@ -1,9 +1,9 @@
 ---
 title: "Creating Projects"
-description: "Learn how to create projects in CybeDefend, whether you're linking GitHub, GitLab, or uploading a ZIP file."
+description: "Learn how to create projects in CybeDefend, from a GitHub or GitLab repository, or from a ZIP file of your code."
 ---
 
-CybeDefend projects are the core of your DevSecOps workflow. They allow you to scan your code for vulnerabilities, track your security posture, and collaborate with your team. This guide will show you how to create projects in CybeDefend using GitHub, GitLab, or ZIP upload.
+CybeDefend projects are the core of your DevSecOps workflow. They allow you to scan your code for vulnerabilities, track your security posture, and collaborate with your team. This guide shows how to create one from a GitHub or GitLab repository, or from a ZIP file.
 
 ---
 
@@ -17,7 +17,11 @@ Before creating your first project, decide how you want to add your code to Cybe
    - [GitLab Integration Setup](/latest/get-started/connect-your-source-code/connect-gitlab)
    
 2. **Alternatively: Upload a ZIP**  
-   You can upload your code in a zip file for quick or offline testing. We strongly recommend connecting a Git repository for the best DevSecOps experience.
+   Create the project manually, then upload your code as a .zip file when you start a scan. We recommend linking a Git repository instead whenever you can.
+
+<Tip>
+Working with an AI coding agent? An agent connected to [Cybe MCP](/latest/agent-ai-integration/cybe-mcp#create-a-project-from-your-agent) can create the project and link it to the repository you are in, after asking you to confirm the name, the organization and the team. From a terminal, the project picker of [`vibedefend link`](/latest/agent-ai-integration/vibedefend#create-a-project-from-the-picker) offers **Create a new project** and does the same.
+</Tip>
 
 ---
 
@@ -37,10 +41,10 @@ Choose how you want to add your code:
   <img src="/images/get-started/setting-up-account/link-github-project.png" alt="Link GitHub Project" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
-- Click **Continue with GitHub**
-- Select your repository from the dropdown
-- Assign it to a specific team
-- Configure scan parameters
+- Open the **GitHub Import** tab. If GitHub is not connected yet, click **Connect GitHub**
+- Pick your repository, then click **Next**
+- Check the project name, filled in from the repository, and pick a team
+- In **Security context**, describe your project and click **Create Project**, or click **Skip & Create**
 
 #### Option B: Connect with GitLab
 
@@ -48,10 +52,10 @@ Choose how you want to add your code:
   <img src="/images/get-started/setting-up-account/link-gitlab-project.png" alt="Link GitLab Project" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
-- Click **Continue with GitLab**
-- Select your repository from the dropdown
-- Assign it to a specific team
-- Configure scan parameters
+- Open the **GitLab Import** tab. If GitLab is not connected yet, click **Connect GitLab**
+- Pick your repository, then click **Next**
+- Check the project name, filled in from the repository, and pick a team
+- In **Security context**, describe your project and click **Create Project**, or click **Skip & Create**
 
 #### Option C: Upload ZIP
 
@@ -59,18 +63,16 @@ Choose how you want to add your code:
   <img src="/images/get-started/setting-up-account/upload-zip-project.png" alt="Upload ZIP Project" style={{ borderRadius: '0.5rem'}} />
 </Frame>
 
-- Click **Upload ZIP**
-- Provide your code archive
-- Assign to a team
-- Configure scan parameters
+- Open the **Manual Creation** tab, enter the project name and pick a team
+- In **Security context**, describe your project and click **Create Project**, or click **Skip & Create**
+- In the project, click **Start Scan**, enter a **Branch name** and **Upload a .zip file**
 
 ### 3. Configure Scan Parameters
 
-Adjust scanning settings based on your needs:
+The wizard asks for no scan setting. Once the project exists, open its **Project Settings** → **Scanning** to choose:
 
-- **Severity levels**: Choose which vulnerabilities to detect
-- **Scanner types**: SAST, SCA, IaC, Container
-- **Advanced options**: Enable Cybe Analysis etc.
+- The scanners to run, and the severities each one reports
+- Whether [Cybe Analysis](/latest/agent-ai-integration/cybe-analysis-detail) reviews the findings: it is on when the project is created
 
 See more details in our [Scan Project Parameters](/latest/code-scanning/scanning-options/scan-parameters) guide.
 
@@ -80,8 +82,37 @@ See more details in our [Scan Project Parameters](/latest/code-scanning/scanning
 
 Once your project is created:
 
-- **Initial Scan Starts**: CybeDefend automatically begins scanning your code
+- **Initial Scan Starts**: CybeDefend starts scanning the repository you linked. A project created manually is scanned only when you start a scan
 - **Vulnerabilities Detected**: Results appear in your project dashboard
+
+---
+
+## Which Branch Is Scanned
+
+A project linked to GitHub or GitLab is scanned on each push to the repository's default branch. A push to any other branch starts no scan.
+
+| To | Do this |
+|---|---|
+| Scan another branch on each push | Unlink the repository, then link it again over the API ([GitHub](/latest/get-started/connect-your-source-code/connect-github#link-a-repository-to-an-existing-project), [GitLab](/latest/get-started/connect-your-source-code/connect-gitlab#link-a-repository-to-an-existing-project)) with `"scanBranch": "<branch>"` in the body. That branch replaces the default one until you unlink the repository |
+| Scan feature branches and pull requests | Run the scan in your pipeline, for example with [GitHub Actions](/latest/code-scanning/ci-cd-integrations/github-action-setup), or with the [CLI](/latest/code-scanning/local-code-scanning/cli-options) |
+| Scan another branch once | Send its `repositoryId` and `branch` to `POST /project/{projectId}/github/start-scan`, or to `POST /integrations/gitlab/project/{projectId}/start-scan` on GitLab |
+| Stop the scans on push | Turn off **Scan on every commit** in **Project Settings** → **General**. It is on by default. You can still start scans yourself |
+
+---
+
+## Reference Branch
+
+**Reference Branch**, in **Project Settings** → **General**, is the branch that stands for the project in its figures. It reads **All branches** until you choose one, and it does not change which branch is scanned.
+
+| Where it counts | With a reference branch | With **All branches** |
+|---|---|---|
+| Branch shown the first time you open the project in a browser. After that, it is the last one you viewed there | That branch, once scanned | The first of `main`, `master`, `staging` and `dev` that has been scanned, otherwise the last branch scanned |
+| [CybeRisk score](/latest/plateform-overview/key-features/cyber-risk-score) | That branch | The repository's default branch, otherwise `main` or `master` |
+| [Findings export](/latest/managing-vulnerabilities/findings-export) | That branch | `main` and `master` |
+| [Security reports](/latest/managing-vulnerabilities/security-reports) with **Reference Branch Only** | That branch | Every branch of the project |
+| [Container scan](/latest/container-scanning/container-image-scanning#choosing-the-branch) started without a branch | That branch, if the repository has it | The repository's default branch, or `main` without a repository |
+
+Choose one when your main branch is called neither `main` nor `master`: until then, the findings export leaves its findings out.
 
 ---
 

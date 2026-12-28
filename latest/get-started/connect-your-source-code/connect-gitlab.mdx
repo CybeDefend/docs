@@ -13,15 +13,13 @@ To begin performing **static code scans** on your GitLab repositories with CybeD
 
 ## 1. Access Organization Integrations
 
-1. **Navigate to "Integration Settings"** 
-   Go to your Organization's settings > Integrations.
-2. **Search for "GitLab"** 
-   Within that section, choose the **GitLab** option for installation instructions.
-3. **Click "Install & Authorize"**  
-   You'll be redirected to GitLab's official authorization flow.
+1. **Open the integrations**  
+   Go to **Organization Settings** → **Integrations**.
+2. **Click the GitLab card**  
+   You are sent to GitLab's authorization page.
 
 <Note>
-You must have <strong>Administrator or Manager privileges</strong> in CybeDefend to add integrations.
+If **Integrations** is not offered to you, ask an organization administrator.
 </Note>
 
 ---
@@ -30,10 +28,10 @@ You must have <strong>Administrator or Manager privileges</strong> in CybeDefend
 
 When GitLab prompts you to authorize **CybeDefend**:
 
-1. **Choose Repositories**  
-   Select either all or specific repositories to grant CybeDefend read access.  
-2. **Confirm Permissions**  
-   We need at least read access for scanning. Write access is optional but enables advanced features like **Auto-Fix Merge Requests**.
+1. **Check the Account**  
+   CybeDefend gets the access of the gitlab.com account you are signed in with. You choose the repositories later, when you create your projects.  
+2. **Authorize**  
+   The authorization covers reading your repositories, to scan them, and writing to them, to open [Cybe AutoFix](/latest/agent-ai-integration/cybe-autofix-detail) merge requests and to open, comment and close the [GitLab issues](/latest/issue-tracker-integrations/github-gitlab-issues) of your findings.
 3. **Complete Installation**  
    Wait a few seconds for GitLab to finalize authorization.
 
@@ -48,12 +46,56 @@ If you have organizational policies restricting third-party integrations, contac
 After installation, you can associate any authorized repository with a **new project** in CybeDefend:
 
 - **Go to "Create Project"**: Navigate to [Create Project](/latest/get-started/project-management/create-project).  
-- **Select "Continue with GitLab"**: Your authorized repos will appear in a dropdown.  
-- **Choose Your Repo**: Pick a repository, assign it to a team, and configure scanning parameters.
+- **Open the "GitLab Import" tab**: Your authorized repositories are listed, with a search field.  
+- **Choose Your Repo**: Pick a repository, then check the project name and pick a team.
 
 <Note>
 If you just installed the integration, it may take a few moments before your repositories become visible in the "Create Project" flow.
 </Note>
+
+<Note>
+A repository is linked to one project at a time, so a repository another project already holds is not offered in the "Create Project" flow. To use it in a new project, first unlink it from the project that holds it: in that project's settings, click **Unlink Project** under **Unlink from GitLab**. Over the API, linking a repository another project holds answers `409`.
+</Note>
+
+### Link a repository to an existing project
+
+A project created from a ZIP file can be linked later, and a first scan of the repository starts. A project holds one repository, from GitHub or GitLab.
+
+The findings of the ZIP file and their triage stay on the **Branch name** given with it. If the repository has no branch of that name, the project does not offer it in its branch menu: these findings only count in **All branches**, on the project's overview.
+
+- **While you connect GitLab** from **Organization Settings** → **Integrations**: at the end, click **Link to existing project**, click **Select** on the project's row, then **Link** on the repository.
+- **Once GitLab is connected**: if you are the member who connected it, click the GitLab card, then **Reconnect**. After GitLab's authorization page, you get the same **Link to existing project**. The projects already linked stay linked.
+- **Over the API**: the first call lists your repositories with their `id`, the second links one:
+
+```bash
+curl "https://api-eu.cybedefend.com/integrations/gitlab/organization/$ORG_ID/repositories" \
+  -H "Authorization: Bearer $TOKEN"
+
+curl -X POST "https://api-eu.cybedefend.com/integrations/gitlab/organization/$ORG_ID/project/$PROJECT_ID/link" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"repositoryId": "<repository-id>"}'
+```
+
+Use `https://api-us.cybedefend.com` if your organization is on the US cloud. To get a token, see the [API introduction](/latest/api-reference/introduction). To scan another branch than the default one, see [Which Branch Is Scanned](/latest/get-started/project-management/create-project#which-branch-is-scanned).
+
+---
+
+## 4. Reconnect or Disconnect GitLab
+
+Once GitLab is connected, its card in **Organization Settings** → **Integrations** opens the **GitLab Integration** window.
+
+**Reconnection required** means that GitLab refused the connection, usually because the CybeDefend application was revoked on GitLab. The linked repositories are not scanned until you click **Reconnect**.
+
+**Disconnect** asks you to confirm, then:
+
+- unlinks every project from its GitLab repository and stops the scans on push;
+- keeps the scan history, the findings and the credentials of your [GitLab container registries](/latest/container-scanning/registry-integrations/gitlab-container-registry);
+- removes the CybeDefend webhooks of your repositories and revokes its access on GitLab. If the window showed **Reconnection required**, delete the CybeDefend webhook of each linked repository on GitLab yourself.
+
+After connecting GitLab again, [link each project](#link-a-repository-to-an-existing-project) to its repository.
+
+**Reconnect** is offered to the member who connected GitLab, and to everyone who can disconnect it when the window shows **Reconnection required**. If **Disconnect** is not offered to you, ask an organization administrator.
 
 ---
 

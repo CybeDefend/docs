@@ -1,0 +1,215 @@
+---
+title: "AppSec OSS API"
+sidebarTitle: "Introduction"
+description: "Call the REST API of the AppSec OSS instance you host: address, personal access tokens, limits, errors, and the calls a CI job chains."
+---
+
+With the API of your AppSec OSS instance, you manage organizations, teams and projects, import scan results, read and update findings, generate reports, and read the verdict of your policies from a pipeline. Each route has its page in the menu.
+
+<Note>
+This reference is for an instance you host. AppSec Cloud has other addresses and another way to authenticate: see the [AppSec Cloud API](/latest/api-reference/introduction).
+</Note>
+
+## Address
+
+The API answers under `/api`, at the public URL of your instance (`CYBEDEFEND_PUBLIC_URL`, `http://localhost:8080` by default). The pages of this reference show the default address: replace it with yours.
+
+To test the connection, call the root of the API. It needs no token and gives the version your instance runs. Keep the trailing slash:
+
+```bash
+export CYBEDEFEND_PUBLIC_URL=https://appsec.example.com
+curl "$CYBEDEFEND_PUBLIC_URL/api/"
+```
+
+---
+
+## Authentication
+
+Send a personal access token with every request, in the `Authorization` header:
+
+```bash
+read -rs CYBEDEFEND_TOKEN && export CYBEDEFEND_TOKEN
+curl -H "Authorization: Bearer $CYBEDEFEND_TOKEN" "$CYBEDEFEND_PUBLIC_URL/api/organizations"
+```
+
+Create the token in your profile, tab **Access Tokens** (see [Create a personal access token](/latest/appsec-oss/install#create-a-personal-access-token)). It starts with `cdp_`, is shown once, and gives the same access as your account. It stops working when it expires, when you delete it, when your password is changed or reset, and when you are removed from an organization.
+
+### Create a token from a script
+
+Sign in with your e-mail address and password, then create the token with the access token you get. `expiresAt` is optional: without it, the token does not expire.
+
+```bash
+read -r EMAIL && export EMAIL
+read -rs PASSWORD && export PASSWORD
+
+ACCESS_TOKEN=$(jq -n '{email: env.EMAIL, password: env.PASSWORD}' |
+  curl -fsS -H "Content-Type: application/json" -d @- \
+    "$CYBEDEFEND_PUBLIC_URL/api/auth/login" | jq -r .accessToken)
+
+jq -n '{name: "ci", currentPassword: env.PASSWORD, expiresAt: "2030-01-01T00:00:00Z"}' |
+  curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" -d @- \
+    "$CYBEDEFEND_PUBLIC_URL/api/me/personal-access-tokens" | jq -r .token
+```
+
+That access token lasts 15 minutes. You need it only to manage personal access tokens and to change your password, two things that refuse a personal access token with a `403`.
+
+---
+
+## Requests
+
+- **Bodies** are JSON, sent with `Content-Type: application/json` and uncompressed, except the [import of results](#import-results-and-read-the-verdict-in-ci), which is a multipart form.
+- **IDs.** List your organizations with `GET /organizations`, then the projects of one of them with `GET /organization/{organizationId}/projects`. The interface shows the project's ID in its **Settings**, tab **General**.
+- **Pages of results.** The names of the parameters and the largest page size change from one route to another: they are on the page of each route.
+- **Unknown names.** A query parameter or a JSON field that a route does not know is ignored, without an error. When a filter seems to do nothing, check its spelling. The import of results is stricter: it refuses a field or a file it does not know with a `400`, code `IMPORT_INVALID_REQUEST`.
+
+---
+
+## Limits
+
+| Limit | Value | Past it |
+|---|---|---|
+| Requests | 300 per minute for each person, all their tokens together | `429` |
+| JSON body | 1 MB | `413` |
+| Imported file | 50 MB for each file | `413`, code `IMPORT_UPLOAD_TOO_LARGE` |
+| Reports being generated | 3 at a time for each organization | `429` |
+| Reports stored | 500 for each organization by default (see [Stored reports](/latest/appsec-oss/install#stored-reports)) | `429` |
+
+Three headers follow your requests: `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`, the seconds left before the count starts again. Past 300 requests, the API refuses yours for one minute, then for twice as long each time it happens again within the hour, up to 15 minutes. Wait for the number of seconds in the `Retry-After` header.
+
+Sign-in, password and token creation have lower limits, given on their pages.
+
+---
+
+## Errors
+
+Every error of the API has the same body:
+
+```json
+{
+  "statusCode": 409,
+  "error": "Conflict",
+  "message": "PAT_NAME_TAKEN",
+  "code": "PAT_NAME_TAKEN",
+  "timestamp": "2026-01-15T10:30:00.000Z",
+  "path": "/me/personal-access-tokens"
+}
+```
+
+`message` is a text, or a list of texts when fields are refused. `code` is a fixed name for the reason: when it is there, test it rather than `message`. Some refusals have no `code` and give the fixed name in `message` instead: the page of each route says which one to test.
+
+Some errors are sent before the request reaches the API, and their body is an HTML page: a `413` for a JSON body over 1 MB or an import over 101 MB, a `415` for an import that is not a multipart form, and a `502` while the instance starts or stops. Test the status before you read the body as JSON.
+
+| Status | Meaning |
+|---|---|
+| `400` | A parameter or a field is missing or not accepted. |
+| `401` | The token is missing, wrong, expired or revoked. |
+| `403` | You cannot do this, or the organization, team or project ID does not exist. |
+| `404` | The item does not exist in this organization or project. |
+| `409` | The request conflicts with the current state, for example a scan already in progress. |
+| `413` | The body is too large. |
+| `429` | A limit is reached. |
+| `500`, `502`, `503`, `504` | The instance failed, or a service it needs does not answer. Try again later. |
+
+---
+
+## Import results and read the verdict in CI
+
+This script sends a SARIF file, waits for the end of the import, then for the policies, and fails the job when a **Block** rule is broken. It needs `curl` and `jq`.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+: "${CYBEDEFEND_PUBLIC_URL:?}" "${CYBEDEFEND_TOKEN:?}" "${PROJECT_ID:?}" "${BRANCH:?}"
+API="$CYBEDEFEND_PUBLIC_URL/api"
+AUTH="Authorization: Bearer $CYBEDEFEND_TOKEN"
+
+# 1. Send the results
+SCAN_ID=$(curl -fsS -H "$AUTH" -F file=@results.sarif -F type=sast --form-string "branch=$BRANCH" \
+  "$API/project/$PROJECT_ID/scan/import/start" | jq -r .scanId)
+
+# 2. Wait for the end of the import
+for _ in {1..120}; do
+  SCAN=$(curl -fsS -H "$AUTH" "$API/project/$PROJECT_ID/scan/$SCAN_ID")
+  STATE=$(jq -r .state <<<"$SCAN")
+  case $STATE in completed | completed_degraded | failed | cancelled) break ;; esac
+  sleep 5
+done
+if [[ $STATE != completed ]]; then
+  echo "Import $STATE: $(jq -r '.errorMessage // "no message"' <<<"$SCAN")" >&2
+  exit 1
+fi
+
+# 3. Wait for the policies
+for _ in {1..100}; do
+  STATUS=$(curl -fsS -H "$AUTH" "$API/projects/$PROJECT_ID/scans/$SCAN_ID/evaluation-status" | jq -r .status)
+  if [[ $STATUS == COMPLETED ]]; then break; fi
+  sleep 3
+done
+if [[ $STATUS != COMPLETED ]]; then
+  echo "No verdict, the evaluation is $STATUS" >&2
+  exit 1
+fi
+
+# 4. Read the verdict
+BLOCKING=$(curl -fsS -H "$AUTH" "$API/projects/$PROJECT_ID/scans/$SCAN_ID/compliance" | jq .result.blockingViolationsCount)
+if ((BLOCKING > 0)); then
+  echo "Blocking violations: $BLOCKING" >&2
+  exit 1
+fi
+echo "No blocking violation"
+```
+
+Read the verdict only once the evaluation is `COMPLETED`: before that, the project looks compliant. Step 3 does not stop at `FAILED`, because a failed evaluation is tried again by itself.
+
+The other result types, the SBOM and the reasons an import fails are on [Integrations, imports and CI](/latest/appsec-oss/integrations-and-ci#import-results).
+
+---
+
+## Start a scan on your cluster
+
+With a [Kubernetes cluster connected](/latest/appsec-oss/kubernetes-scans), the instance scans a ZIP archive of your code. `GET /instance/capabilities` then answers `clusterScans: true`. Prepare the archive first: its upload must start within 10 seconds of the answer.
+
+```bash
+export PROJECT_ID=<project id> BRANCH=main
+git archive --format=zip --output=code.zip HEAD
+
+START=$(jq -n '{branch: env.BRANCH}' |
+  curl -fsS -H "Authorization: Bearer $CYBEDEFEND_TOKEN" -H "Content-Type: application/json" -d @- \
+    "$CYBEDEFEND_PUBLIC_URL/api/project/$PROJECT_ID/scan/start")
+curl -fsS -T code.zip -H "Content-Type: application/zip" "$(jq -r .url <<<"$START")"
+SCAN_ID=$(jq -r .scanId <<<"$START")
+```
+
+The archive goes to the storage of the instance (`CYBEDEFEND_STORAGE_PUBLIC_URL`), which your script must reach. Do not send your token there.
+
+Then set `API` and `AUTH` as in the import script above, and run its steps 2 to 4 to wait for the end of the scan and read the verdict. Two things differ from an import:
+
+- **Time.** The scanners have up to 2 hours, and the scan may first wait as `queued`. Step 2 gives up after 120 tries, which is 10 minutes: raise that number.
+- **Partial results.** A scan can end as `completed_degraded`: a scanner failed, or its results are incomplete. Step 2 fails the job in that case.
+
+---
+
+## Download a report
+
+A report is generated in the background: start it, wait until it is `ready`, then download it.
+
+```bash
+API="$CYBEDEFEND_PUBLIC_URL/api"
+AUTH="Authorization: Bearer $CYBEDEFEND_TOKEN"
+
+REPORT_ID=$(curl -fsS -H "$AUTH" "$API/project/$PROJECT_ID/owasp-report/pdf" | jq -r .reportId)
+
+for _ in {1..60}; do
+  REPORT=$(curl -fsS -H "$AUTH" "$API/project/$PROJECT_ID/reports/$REPORT_ID")
+  case $(jq -r .status <<<"$REPORT") in ready | failed) break ;; esac
+  sleep 5
+done
+
+if [[ $(jq -r .status <<<"$REPORT") == ready ]]; then
+  curl -fsS -o report.pdf "$(jq -r .downloadUrl <<<"$REPORT")"
+else
+  echo "No report: $(jq -r '.status + " " + .error' <<<"$REPORT")" >&2
+fi
+```
+
+`downloadUrl` also points to the storage and works for 15 minutes, without a token. To get another link, call `GET /project/{projectId}/reports/{reportId}` again. Do not repeat the call that starts the report, even to wait for the file: it is a `GET`, but each call creates another report.

@@ -1,0 +1,157 @@
+---
+title: "Run AppSec OSS on a server"
+sidebarTitle: "Run on a server"
+description: "Serve your AppSec OSS instance over HTTPS behind your own TLS proxy, keep the per-address limits right, and set how people join and recover their accounts."
+---
+
+On any address other than `localhost`, sign-in works only over HTTPS: the sign-in cookie is always `Secure`. Install the instance as on [Install](/latest/appsec-oss/install), then put a TLS proxy in front of it.
+
+## The addresses
+
+| Setting | Example | What it is |
+|---|---|---|
+| `CYBEDEFEND_PUBLIC_URL` | `https://appsec.example.com` | The address users open: the web interface, and the API under `/api` |
+| `CYBEDEFEND_STORAGE_PUBLIC_URL` | `https://storage.example.com` | The storage. Browsers (and scan pods) use signed URLs on this address, so it needs a server name of its own |
+| `CYBEDEFEND_MCP_PUBLIC_URL` | your proxy's address for the MCP server | The address coding agents reach the MCP server at |
+
+---
+
+## Put a TLS proxy in front
+
+Run the proxy on the same host, in front of `127.0.0.1:8080` and `127.0.0.1:9000`, and leave `CYBEDEFEND_BIND_ADDRESS` unset: the published ports stay on `127.0.0.1`, and the proxy is the only listener on the network.
+
+<Steps>
+  <Step title="Proxy the instance">
+    Forward **everything** to the `dashboard` container, `/api` included. For example, with nginx:
+
+    ```nginx
+    server {
+        listen 443 ssl;
+        server_name appsec.example.com;
+        ssl_certificate     /etc/ssl/appsec.example.com.pem;
+        ssl_certificate_key /etc/ssl/appsec.example.com.key;
+        client_max_body_size 101m;  # an import: a SARIF and an SBOM, 50 MB each
+
+        location / {
+            proxy_pass http://127.0.0.1:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_buffering off;    # the live updates are server-sent events
+            proxy_read_timeout 1h;
+        }
+    }
+    ```
+  </Step>
+  <Step title="Proxy the storage">
+    Keep the `Host` the URLs are signed for:
+
+    ```nginx
+    server {
+        listen 443 ssl;
+        server_name storage.example.com;
+        ssl_certificate     /etc/ssl/storage.example.com.pem;
+        ssl_certificate_key /etc/ssl/storage.example.com.key;
+        client_max_body_size 101m;
+
+        location / {
+            proxy_pass http://127.0.0.1:9000;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_request_buffering off;
+            proxy_buffering off;
+        }
+    }
+    ```
+  </Step>
+  <Step title="Set the addresses">
+    In `.env`:
+
+    ```bash
+    CYBEDEFEND_PUBLIC_URL=https://appsec.example.com
+    CYBEDEFEND_STORAGE_PUBLIC_URL=https://storage.example.com
+    ```
+
+    Then list your proxy in `CYBEDEFEND_TRUSTED_PROXIES` (next section), and run `docker compose up -d` again.
+  </Step>
+</Steps>
+
+The refresh cookie's path is `/api/auth`: keep the API under `/api` and do not rewrite that prefix in your proxy.
+
+### When the proxy runs on another host
+
+Set `CYBEDEFEND_BIND_ADDRESS` to the address of the one interface that network reaches (for example `CYBEDEFEND_BIND_ADDRESS=10.0.0.12`), and filter it there. The same applies when a scan cluster reaches the instance without a proxy.
+
+---
+
+## Behind your own proxy
+
+The instance trusts the `X-Forwarded-Proto` and `X-Forwarded-For` of a request only when the connection comes from an address of `CYBEDEFEND_TRUSTED_PROXIES`. List your TLS proxy there:
+
+- Without it, no `Strict-Transport-Security` header is sent.
+- Without it, **every user shares your proxy's address** in the per-address limits: sign-in (10 per address and e-mail per 15 minutes, 100 per address), sign-up, first-run setup, password reset and invitations (10 per address). Anyone could then lock an account, or the whole instance, out of signing in.
+
+`CYBEDEFEND_TRUSTED_PROXIES` is a comma-separated list of IPv4 or IPv6 addresses or CIDRs:
+
+| Your proxy runs | Set |
+|---|---|
+| On the same host, reaching the published port | The first address of `CYBEDEFEND_SUBNET`: `CYBEDEFEND_TRUSTED_PROXIES=172.30.240.1` with the default subnet |
+| On another host | Its address as the instance sees it, `CYBEDEFEND_TRUSTED_PROXIES=10.0.0.5`, or its subnet, `CYBEDEFEND_TRUSTED_PROXIES=10.0.0.0/24,fd00:10::/64` |
+
+From a listed address, the instance takes the client address your proxy puts last in `X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`; Caddy and Traefik send it by default). List only your proxies: a listed address can claim any client address. A value that is not an address or a CIDR, or a prefix of `/0`, stops the `dashboard` container at start with a message (`docker compose logs dashboard`).
+
+To check, sign in through the proxy and read the address at the start of the access log lines (`docker compose logs dashboard`): before the setting it is the proxy's, after it the browser's.
+
+<Warning>
+**Do not log the paths that carry a token.** An invitation link accepts the invitation with its token alone, and the Jira webhook's path is the secret that authenticates Jira's calls. The instance's own access log writes `***` in place of the token in `/invite/…`, `/api/auth/invitations/…` and `/api/webhooks/jira/…`, and no query string. Make your proxy mask them the same way, or not log them (Caddy and Traefik write no access log unless you turn it on).
+</Warning>
+
+### The MCP server
+
+The MCP server listens on its own port (`CYBEDEFEND_MCP_PORT`, 3010), not behind the web interface. To let agents on other machines reach it, put your TLS proxy in front of `127.0.0.1:3010` too, and set `CYBEDEFEND_MCP_PUBLIC_URL` to that address.
+
+It allows each person 120 requests a minute, and each client address 60 requests a minute without a token. Behind your proxy every agent comes from the proxy's address, so one client could use up the per-address limits for all of them: list your proxy in `CYBEDEFEND_TRUSTED_PROXIES`, as the MCP server's container sees it.
+
+---
+
+## Accounts
+
+### Who may create an account
+
+`AUTH_SIGNUP_MODE` in `.env`:
+
+| Value | Who joins |
+|---|---|
+| `invite_only` (default) | People invited to an organization |
+| `open` | Anyone who reaches the sign-up page |
+
+<Warning>
+**`open` does not verify e-mail addresses.** Anyone who reaches the instance can register any address, a colleague's included, before that colleague is invited, and use that account until the address's owner takes it back with a password reset. Keep `invite_only`; use `open` only on an instance that trusted users alone can reach.
+</Warning>
+
+### Invitations
+
+With SMTP configured (see [E-mail](/latest/appsec-oss/integrations-and-ci#e-mail)), the invitation link goes to the invitee by e-mail only. Without SMTP, the link is shown to the person who sends the invitation, who passes it on.
+
+<Warning>
+Whoever holds an invitation link can accept it and choose the account's password. Without SMTP, hand the link over through a channel you trust.
+</Warning>
+
+### Password reset
+
+With SMTP, **Forgot your password?** on the sign-in page sends a reset link, valid 30 minutes. Without SMTP there is no reset e-mail: on the server, print a single-use reset link (valid 30 minutes) for the account:
+
+```bash
+docker compose exec -w /app/global-management-service global-management \
+  node dist/main.auth-reset-password user@example.com
+```
+
+A password reset signs out every session and revokes every personal access token of the account, so nothing created by someone who registered the address first keeps working.
+
+### Sessions and tokens
+
+- An access token lives 15 minutes; the sign-in session (the refresh cookie) 30 days.
+- A password change or reset signs out every session and revokes every personal access token of the account, in the same step. An access token already issued stays valid up to 15 minutes, and so can a live update stream opened with a revoked personal access token, until it reconnects.
+- Removing a member from an organization signs out every session and revokes every personal access token of that account, whichever organization they were created for. The account keeps access to the organizations it still belongs to.
+- Creating a personal access token asks for the account's password. Each attempt, right or wrong, counts toward a limit of 10 per account per 15 minutes, shared with password changes.
+- To revoke a token, use your profile, tab **Access Tokens**. A personal access token cannot create or revoke tokens.

@@ -39,6 +39,14 @@ import UseLockfiles from '/snippets/lockfiles.mdx';
    flutter pub upgrade package_name
    ```
 
+4. **Start the Scan**  
+   In the project, click **Start Scan**. For a repository linked through GitHub or GitLab, pick the branch to scan. Otherwise, enter a **Branch name** and upload a `.zip` of the code, lockfile included.
+
+   From a terminal, run the [CLI](/latest/code-scanning/local-code-scanning/cli-options) at the root of the project:
+   ```bash
+   cybedefend scan --dir . --project-id YOUR_PROJECT_ID --branch main
+   ```
+
 <UseLockfiles />
 
 ## Understanding pubspec.lock
@@ -56,7 +64,7 @@ The `pubspec.lock` file contains a snapshot of all your project's dependencies w
 | `pubspec.yaml`, `pubspec.lock` |
 
 <Note>
-Without a <code>pubspec.lock</code> file, CybeDefend's SCA scanner can only use version constraints from <code>pubspec.yaml</code>, which may not accurately represent the actual dependencies used in your build.
+Without a <code>pubspec.lock</code> file, CybeDefend only sees the packages declared in <code>pubspec.yaml</code>, not the versions your build resolves: the packages they pull in are missed, and vulnerabilities can be reported for versions you do not use.
 </Note>
 
 <Warning>

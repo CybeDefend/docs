@@ -1,0 +1,22 @@
+---
+title: "SIEM export"
+sidebarTitle: "SIEM Export"
+description: "Send your security findings to a SIEM or a GRC platform with the findings export of the AppSec Platform."
+---
+
+<Note>
+The SIEM export comes with the **AppSec Platform**: it is the [Findings Export](/latest/managing-vulnerabilities/findings-export).
+</Note>
+
+The Findings Export is a read-only, organization-wide feed of your security findings, made for a SIEM, a GRC platform, a compliance warehouse or any job that pulls the whole picture on a timer. One endpoint, paginated with a cursor, filtered by status, severity, project or the time of the last change, so a SIEM can pull only what changed since its last run.
+
+It holds the findings of the AppSec Platform's scans: SAST, IaC, CI/CD, secrets, SCA and containers. It does not hold the activity of your agents: guard triggers, MCP calls and diff scans are read on the [audit trail](/latest/vibedefend/audit-trail) pages, and **Insights** exports the **Coverage** of your projects as CSV.
+
+<CardGroup cols={2}>
+  <Card title="Findings Export (GRC / SIEM)" icon="file-export" href="/latest/managing-vulnerabilities/findings-export">
+    The endpoint, its filters, the response, and how to pull incrementally.
+  </Card>
+  <Card title="Audit trail" icon="clock-rotate-left" href="/latest/vibedefend/audit-trail">
+    What your agents did, in one timeline you can filter.
+  </Card>
+</CardGroup>

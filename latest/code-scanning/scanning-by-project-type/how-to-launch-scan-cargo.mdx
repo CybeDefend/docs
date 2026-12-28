@@ -20,9 +20,7 @@ import UseLockfiles from '/snippets/lockfiles.mdx';
    ```
 
 2. **Commit Cargo.lock to Your Repository**  
-   For applications, always commit the `Cargo.lock` file to ensure all developers and CI systems use identical dependencies.
-   
-   For libraries, the Rust community convention is not to commit the lockfile, but for CybeDefend scanning, we recommend generating and committing it anyway.
+   Always commit the `Cargo.lock` file, for applications and libraries alike, to ensure all developers, CI systems and CybeDefend see identical dependencies.
 
 3. **Keep Cargo.lock Updated**  
    When you update dependencies in `Cargo.toml`, regenerate the lockfile with:
@@ -32,15 +30,15 @@ import UseLockfiles from '/snippets/lockfiles.mdx';
    cargo update -p package-name  # Updates specific package
    ```
 
+4. **Start the Scan**  
+   In the project, click **Start Scan**. For a repository linked through GitHub or GitLab, pick the branch to scan. Otherwise, enter a **Branch name** and upload a `.zip` of the code, lockfile included.
+
+   From a terminal, run the [CLI](/latest/code-scanning/local-code-scanning/cli-options) at the root of the project:
+   ```bash
+   cybedefend scan --dir . --project-id YOUR_PROJECT_ID --branch main
+   ```
+
 <UseLockfiles />
-
-## Cargo.lock for Library Crates
-
-While the Rust community convention is not to commit `Cargo.lock` for library crates, for security scanning purposes with CybeDefend we recommend:
-
-1. Generate the lockfile with `cargo generate-lockfile`
-2. Commit it to your repository
-3. Add a note in your README that the lockfile is committed for security scanning purposes
 
 ## Supported Files for Rust
 
@@ -49,7 +47,7 @@ While the Rust community convention is not to commit `Cargo.lock` for library cr
 | `Cargo.lock`, `Cargo.toml` |
 
 <Note>
-Without a <code>Cargo.lock</code> file, CybeDefend's SCA scanner can only use version constraints from <code>Cargo.toml</code>, which may not accurately represent the actual dependencies used in your build.
+Without a <code>Cargo.lock</code> file, CybeDefend only sees the packages declared in <code>Cargo.toml</code>, not the versions your build resolves: the packages they pull in are missed, and vulnerabilities can be reported for versions you do not use.
 </Note>
 
 <Warning>

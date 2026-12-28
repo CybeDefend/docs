@@ -1,23 +1,31 @@
 ---
 title: "Google Container Registry"
-description: "Scan container images stored in Google Container Registry."
+description: "Scan container images stored in Google Artifact Registry, including gcr.io addresses."
 ---
 
-**Google Container Registry (GCR)** is Google Cloud's managed Docker registry service. CybeDefend integrates with GCR to scan your container images using service account authentication.
+**Google Container Registry (GCR)** images are hosted by Google Artifact Registry. CybeDefend scans the images of both `gcr.io` and `pkg.dev` addresses, using a service account key.
+
+<Note>
+Container registry integrations are available on the Pro plan and above.
+</Note>
 
 ## CybeDefend Configuration
 
+In **Organization Settings → Integrations → Container Registries**, open **GCR** and click **Add credential**. Once it is saved, select its **Linked projects** and click **Save linked projects**: only those projects can browse its images and start scans with it.
+
 | Field | Description | Example |
 |-------|-------------|---------|
+| **Credential Name** | Name shown in your list of credentials | `Production GCR` |
 | **GCP Project ID** | Your Google Cloud project ID | `my-gcp-project-123` |
-| **Registry Hostname** | GCR hostname for your region | `gcr.io (Global/US)` |
+| **Registry Hostname** | Hostname at the start of your image addresses, without `https://` | `europe-west9-docker.pkg.dev` |
 | **Service Account Key (JSON)** | Full JSON content of service account key | `{"type": "service_account", ...}` |
 
 ### Available Registry Hostnames
 
 | Hostname | Region |
 |----------|--------|
-| `gcr.io` | Global / United States |
+| `<region>-docker.pkg.dev` | The region of your Artifact Registry repository, for example `europe-west9-docker.pkg.dev` |
+| `gcr.io` | United States |
 | `us.gcr.io` | United States |
 | `eu.gcr.io` | Europe |
 | `asia.gcr.io` | Asia |
@@ -34,7 +42,7 @@ description: "Scan container images stored in Google Container Registry."
   </Step>
   
   <Step title="Assign Role">
-    Grant the role **Storage Object Viewer** (read access) or **Storage Admin** (read/write)
+    Grant it the **Artifact Registry Reader** role on the project
   </Step>
   
   <Step title="Create Key">
@@ -42,7 +50,7 @@ description: "Scan container images stored in Google Container Registry."
   </Step>
   
   <Step title="Paste JSON Content">
-    Paste the complete JSON content in CybeDefend
+    Paste the complete JSON content in **Service Account Key (JSON)**
   </Step>
 </Steps>
 
@@ -54,13 +62,10 @@ The service account key JSON file contains sensitive credentials. Store it secur
 
 <CardGroup cols={2}>
   <Card title="Least Privilege" icon="shield-halved">
-    Use `Storage Object Viewer` role for read-only access to images.
+    Scanning only needs read access: grant `Artifact Registry Reader` and nothing more.
   </Card>
   <Card title="Rotate Keys" icon="rotate">
     Rotate service account keys regularly to minimize security risks.
-  </Card>
-  <Card title="Use Workload Identity" icon="google">
-    Prefer Workload Identity over service account keys when possible.
   </Card>
   <Card title="Audit Access" icon="chart-line">
     Enable Cloud Audit Logs for monitoring and compliance.
@@ -76,7 +81,10 @@ The service account key JSON file contains sensitive credentials. Store it secur
     - Ensure the project ID matches your registry
   </Accordion>
   <Accordion title="Permission Denied" icon="ban">
-    - Verify the service account has `Storage Object Viewer` role
-    - Check if Container Registry API is enabled
+    - Verify the service account has the `Artifact Registry Reader` role on the project
+    - Check that the Artifact Registry API is enabled on the project
+  </Accordion>
+  <Accordion title="Image not found when starting a scan" icon="image">
+    - From the CLI or the API, pass the image without the hostname and the project ID, which are prepended automatically: `repository/image:tag` for a `pkg.dev` hostname, `image:tag` for a `gcr.io` hostname
   </Accordion>
 </AccordionGroup>

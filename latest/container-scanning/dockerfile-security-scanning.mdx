@@ -1,50 +1,52 @@
 ---
 title: "Dockerfile Security Scanning"
-description: "Detect vulnerabilities and security issues in Dockerfile configurations and container image builds during code scanning."
+description: "Detect misconfigurations in your Dockerfiles and Docker Compose files during code scanning."
 ---
 
-CybeDefend's **Dockerfile Security Scanning** analyzes your Dockerfile configurations for security vulnerabilities, misconfigurations, and best practice violations. This scanning is automatically integrated into your regular code scanning process, ensuring container security is part of your development workflow.
+CybeDefend's **Dockerfile Security Scanning** analyzes your Dockerfiles for misconfigurations and best practice violations. It is part of your regular code scan.
 
 ## How It Works
 
-When CybeDefend scans your codebase, it automatically detects Dockerfile files and performs comprehensive security analysis alongside your source code scanning. This integrated approach ensures both your application code and container configurations are secure.
+When CybeDefend scans your codebase, it detects your Dockerfiles and Docker Compose files. **KICS** checks both. The findings appear in the project's **Infrastructure as Code** tab.
 
 ### Automatic Detection
 
 CybeDefend automatically identifies and scans:
 - `Dockerfile` files in your repository
 - Multi-stage build configurations
-- Docker Compose files with build contexts
+- Docker Compose files
 - Custom Dockerfile variants (e.g., `Dockerfile.prod`, `Dockerfile.dev`)
 
 ### Security Analysis
 
-The scanner examines multiple aspects of your Dockerfile:
+The scan examines multiple aspects of your Dockerfile:
 
-1. **Base Image Security**
-   - Identifies vulnerable base images
-   - Recommends secure alternatives
-   - Checks for outdated image versions
+1. **Base Image Version**
+   - Flags a base image without an explicit version
+   - Flags the `latest` tag
 
 2. **Configuration Issues**
    - Detects insecure configurations
    - Identifies privilege escalation risks
-   - Finds exposed sensitive data
 
 3. **Best Practice Violations**
    - Running containers as root user
    - Missing health checks
    - Inefficient layer management
 
+<Note>
+This scan reads the Dockerfile, not the image. To find the known vulnerabilities (CVEs) of a base image and its packages, use [Container Image Scanning](/latest/container-scanning/container-image-scanning).
+</Note>
+
 ## Types of Issues Detected
 
 <CardGroup cols={2}>
-  <Card title="Vulnerable Base Images" icon="exclamation-triangle">
-    Detection of base images with known CVEs and security vulnerabilities
+  <Card title="Unpinned Base Images" icon="exclamation-triangle">
+    Base images without an explicit version, or using the `latest` tag
   </Card>
   
   <Card title="Secrets Exposure" icon="eye-slash">
-    Hard-coded passwords, API keys, or sensitive data in Dockerfile instructions
+    Hard-coded passwords, API keys, or tokens in Dockerfile instructions. The secret scanner reports them, in the **Secrets** tab.
   </Card>
   
   <Card title="Privilege Escalation" icon="user-shield">
@@ -58,26 +60,20 @@ The scanner examines multiple aspects of your Dockerfile:
 
 ## Integration with Code Scanning
 
-Dockerfile scanning is seamlessly integrated into your regular code scanning workflow:
-
 ### Automatic Inclusion
-- No additional configuration required
-- Scans run alongside SAST, SCA, and IaC analysis
-- Results appear in the same vulnerability dashboard
+- Dockerfiles are scanned with **IaC** scanning, which is on by default. If it was turned off, turn it on in **Project Settings** → **Scanning**.
+- Scans run alongside SAST and SCA analysis
 
 ### Scan Triggers
 - **Repository Scans**: Includes all Dockerfiles in the repository
-- **CI/CD Integration**: Scans Dockerfiles in pull requests and commits
+- **Commits**: Scans each commit pushed to the monitored branch of a linked repository, unless **Scan on every commit** is turned off in the project settings
+- **CI/CD Integration**: Scans Dockerfiles each time your pipeline runs a CybeDefend scan
 - **Manual Scans**: On-demand analysis of container configurations
 
 ### Results Integration
-- Dockerfile issues appear with other security findings
-- Severity levels aligned with overall vulnerability scoring
+- Misconfigurations appear in the **Infrastructure as Code** tab, with the findings of your other infrastructure files
+- Hard-coded secrets appear in the **Secrets** tab
 - Remediation guidance provided for each issue
-
-<Note>
-Dockerfile security scanning is automatically enabled when you scan repositories containing Docker configurations. No additional setup is required beyond your regular code scanning configuration.
-</Note>
 
 ---
 

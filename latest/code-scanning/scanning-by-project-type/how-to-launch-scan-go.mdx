@@ -1,21 +1,21 @@
 ---
 title: "How to Launch a Scan on a Go Project"
-description: "Use go.sum files to ensure accurate dependency scanning for Go projects in CybeDefend."
+description: "Keep go.mod tidy to ensure accurate dependency scanning for Go projects in CybeDefend."
 ---
 
 import UseLockfiles from '/snippets/lockfiles.mdx';
 
-**Go** projects use the `go.sum` file to validate the checksums and versions of dependencies. CybeDefend leverages this file to accurately detect vulnerabilities in your Go dependencies.
+**Go** projects list their dependencies and the exact versions in `go.mod`. CybeDefend reads this file to detect vulnerabilities in your Go dependencies.
 
 ## Recommended Steps
 
-1. **Generate go.sum**  
-   Run one of these commands in your project directory:
+1. **Tidy go.mod**  
+   Run these commands in your project directory:
    ```bash
    # Initialize a new module if you don't have a go.mod file
    go mod init your-module-name
    
-   # Download dependencies and generate go.sum
+   # List every dependency in go.mod and generate go.sum
    go mod tidy
    ```
 
@@ -33,34 +33,30 @@ import UseLockfiles from '/snippets/lockfiles.mdx';
    # Update a specific dependency
    go get -u github.com/example/dependency
    
-   # Regenerate go.sum with updated dependencies
+   # Clean up go.mod and go.sum
    go mod tidy
    ```
 
+4. **Start the Scan**  
+   In the project, click **Start Scan**. For a repository linked through GitHub or GitLab, pick the branch to scan. Otherwise, enter a **Branch name** and upload a `.zip` of the code.
+
+   From a terminal, run the [CLI](/latest/code-scanning/local-code-scanning/cli-options) at the root of the project:
+   ```bash
+   cybedefend scan --dir . --project-id YOUR_PROJECT_ID --branch main
+   ```
+
 <UseLockfiles />
-
-## Understanding go.sum
-
-Unlike other lockfiles, `go.sum` doesn't just record versions—it stores cryptographic checksums for each dependency version. This ensures:
-
-- Integrity verification of code
-- Protection against dependency tampering
-- Exact reproducibility of builds
 
 ## Supported Files for Go
 
 | File Examples     |
 |-------------------|
-| `go.mod`, `go.sum` |
+| `go.mod` |
 
 <Note>
-Without a <code>go.sum</code> file, CybeDefend's SCA scanner can only use version constraints from <code>go.mod</code>, which might not provide enough information for accurate vulnerability matching.
+A module missing from <code>go.mod</code> is not scanned, indirect dependencies included. Run <code>go mod tidy</code> before you commit so that they are all listed.
 </Note>
 
 <Warning>
 Never edit the <code>go.sum</code> file manually. Always use Go commands to manage it.
 </Warning>
-
-<Tip>
-To ensure your dependencies are secured against supply chain attacks, consider enabling Go's checksum database with <code>GOSUMDB=sum.golang.org</code> and using <code>go mod verify</code> regularly.
-</Tip>

@@ -4,15 +4,17 @@ description: "Use CybeDefend local scanning in your Atlassian Bamboo pipeline, e
 icon: "leaf"
 ---
 
-**Bamboo** (from Atlassian) can run **CybeDefend** local scans to keep your code private. Whether you’re using Docker tasks or an executable on the agent, you’ll upload only the minimal data to CybeDefend for analysis.
+**Bamboo** (from Atlassian) can run **CybeDefend** scans without giving CybeDefend access to your repository: the CLI uploads the checked-out code, and CybeDefend scans it. Run it in a Docker task or as an executable on the agent.
 
 ## Prerequisites
 
-- **Personal Access Token (PAT)**: Create one via [Personal Access Tokens (PAT)](/latest/code-scanning/local-code-scanning/introduction-api-key) and store it in **Plan Variables** (e.g. `CYBEDEFEND_PAT`).  
-- **Branch Target**: We advise scanning only your main branch to prevent mixing partial or experimental features.
+- **Personal Access Token (PAT)**: Create one via [Personal Access Tokens (PAT)](/latest/code-scanning/local-code-scanning/introduction-api-key) and store it in **Plan Variables**, for example as `CYBEDEFEND_PAT_SECRET`: Bamboo hides the value of a variable whose name contains `secret`.
+- **Project ID**: [create the project](/latest/get-started/project-management/create-project) in CybeDefend first, then click **Copy Project ID** next to its name. A scan does not create it for you. Store it in **Plan Variables** as `CYBEDEFEND_PROJECT_ID`.
 
 <Note>
-Make sure your build agent has sufficient disk space, since the CLI zips your code locally before upload.
+Two flags depend on your organization:
+- Add `--region eu` to every command if your account is in the EU region. The CLI uses `us` by default.
+- Add `--policy-check=false` to the scan if your plan does not include [policies](/latest/plateform-overview/key-features/policy-management) (Team plan and above). Without it, the command exits with code `1` once the scan has ended.
 </Note>
 
 ---
@@ -25,39 +27,36 @@ If your Bamboo agent supports Docker:
    Ensures your repository is cloned into the workspace.
 2. **Docker Task**  
    - **Command**: “Run a Docker container”  
-   - **Image**: `cybedefend/local-scanner:latest`  
-   - **Container Command**:
+   - **Image**: `ghcr.io/cybedefend/cybedefend-cli:latest`  
+   - **Environment variables**: `CYBEDEFEND_PAT=${bamboo.CYBEDEFEND_PAT_SECRET}`  
+   - **Container Command** (the image already starts the CLI, so the command begins with `scan`):
      ```bash
-     cybedefend scan . \
-       --project-id ${bamboo.CYBEDEFEND_PROJECT_ID} \
-       --ci
+     scan --dir . --ci --project-id ${bamboo.CYBEDEFEND_PROJECT_ID} --branch ${bamboo.planRepository.branchName}
      ```
-3. **Save & Run**  
-   On the first run, if the project doesn’t exist yet in CybeDefend, it will be created automatically.
-
-<Accordion icon="branch" title="Branch Configuration">
-  <p>Under Plan Configuration > Repositories, limit builds to <strong>main</strong> or your default branch for consistent, consolidated vulnerability data.</p>
-</Accordion>
+3. **Save & Run**
 
 ---
 
 ## Option 2: Executable Capability
 
 1. **Download Binary**  
-   Place the `cybedefend` CLI on the Bamboo agent(s). Mark it executable (`chmod +x cybedefend`).
+   Place the [`cybedefend` CLI](https://github.com/CybeDefend/cybedefend-cli/releases) on the Bamboo agent(s). Mark it executable (`chmod +x cybedefend`).
 2. **Agent Capability**  
    - In Bamboo, go to **Build Resources → Agents**.  
    - Select the agent, add an **Executable** capability (e.g. label: “CybeDefend CLI,” path: `/usr/local/bin/cybedefend`).
 3. **Plan → Tasks**  
-   - Add a **Command** task.  
+   - Add a **Command** task, after the source code checkout.  
    - Under **Executable**, choose “CybeDefend CLI.”  
+   - **Environment variables**: `CYBEDEFEND_PAT=${bamboo.CYBEDEFEND_PAT_SECRET}`  
    - **Argument field**:  
      ```bash
-     scan . --project-id ${bamboo.CYBEDEFEND_PROJECT_ID} --ci
+     scan --dir . --ci --project-id ${bamboo.CYBEDEFEND_PROJECT_ID} --branch ${bamboo.planRepository.branchName}
      ```
 
+`--branch` is the branch the results are stored on in CybeDefend (`main` by default).
+
 <Note>
-If your code is large, consider ignoring extraneous directories to speed up scanning (e.g., <strong>node_modules</strong>, <strong>vendor</strong>, or <strong>build</strong> artifacts).
+The CLI uploads the whole folder. Run the scan before the tasks that install dependencies or build, so that <strong>node_modules</strong>, <strong>vendor</strong> or build artifacts are not sent with your code.
 </Note>
 
 ---
@@ -65,16 +64,16 @@ If your code is large, consider ignoring extraneous directories to speed up scan
 ## Checking Results
 
 - **Bamboo Logs**: Check logs for a summary.  
-- **Extra Command**: 
+- **Extra Command**: add a task with the same environment variable, to save the findings to a file: 
   ```bash
-  cybedefend results --project-id ${bamboo.CYBEDEFEND_PROJECT_ID} --output html
+  cybedefend results --project-id ${bamboo.CYBEDEFEND_PROJECT_ID} --branch ${bamboo.planRepository.branchName} --output html --filename results.html
   ```
 - **CybeDefend Dashboard**: Full details on vulnerabilities, severity, and recommended fixes.
 
 <Warning>
-If you plan to gate releases, parse the CLI exit code or use <strong>--fail-on</strong> if we offer that feature for gating merges.
+The job waits until the scan ends: give it a long enough timeout. To start the scan without waiting for its results, add `--wait=false`.
 </Warning>
 
 <Tip>
-You can also define global variables for <strong>CYBEDEFEND_PAT</strong> to reuse across multiple plans or projects.
+To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
 </Tip>

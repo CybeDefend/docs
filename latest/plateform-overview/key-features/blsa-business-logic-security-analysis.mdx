@@ -12,13 +12,10 @@ Traditional scanners (SAST, IAC, SCA) excel at finding known patterns or misconf
 ## Why BLSA?
 
 1. **Contextual Understanding**  
-   AI doesn't just read lines of code—it <strong>understands</strong> how different parts interact, spotting vulnerabilities when business flows are implemented incorrectly (e.g., logic around payment processing or user account privileges).
+   AI doesn't just read lines of code: it <strong>understands</strong> how different parts interact, spotting vulnerabilities when business flows are implemented incorrectly (e.g., logic around payment processing or user account privileges).
 
 2. **Agent-Based Analysis**  
    Each AI "agent" focuses on a segment of your code, forming an overall "mental model." This is especially valuable for complex monoliths or microservices that standard scanners struggle to piece together.
-
-3. **Split Prompting & Intelligent Correlation**  
-   We split large codebases into chunks (split prompting) so our AI system can analyze the entire repository in detail, then reassemble findings into a single, cohesive report.
 
 <Info>
 **Availability.** BLSA is **live for design partners** and is not yet generally available. If you want access, ask us and we will tell you honestly whether your stack is a fit today. Follow the [Roadmap](https://cybedefend.featurebase.app/roadmap) for general availability.
@@ -30,7 +27,7 @@ Traditional scanners (SAST, IAC, SCA) excel at finding known patterns or misconf
 
 - **Uncover Hidden Flaws**: Identify logic breaks that hackers can exploit, such as bypassing payment checks or manipulating workflow states.
 - **Reduce Manual Audits**: BLSA can flag suspicious flows that might otherwise require specialized security consultants.
-- **Enhance DevSecOps**: Integrating BLSA results alongside SAST, IAC, and SCA ensures a complete coverage of technical and logical vulnerabilities.
+- **Enhance DevSecOps**: Alongside SAST, IAC, and SCA, BLSA adds the logical vulnerabilities to the technical ones.
 
 <Tip>
 We do not publish the full <strong>technical architecture</strong>, but we run live demos on a real repository with design partners. Ask for one rather than take our word for it.

@@ -1,23 +1,29 @@
 ---
 title: "How to Launch a Scan on a C/C++ Project"
-description: "Integrate CybeDefend with your C/C++ toolchain and lock dependencies, typically via conan.lock."
+description: "Scan your C/C++ source code, and lock your Conan dependencies with conan.lock."
 ---
 
 import UseLockfiles from '/snippets/lockfiles.mdx';
 
-CybeDefend supports scanning C/C++ code for vulnerabilities in your source files and **conan.lock** for dependency management. By committing this lockfile to your repository, you enhance security scanning and ensure consistent builds.
+CybeDefend scans your C/C++ source files for vulnerabilities, and reads **conan.lock** to list the libraries your project uses with their exact versions. Committing this lockfile to your repository also ensures consistent builds.
 
 ## Recommended Steps
 
-1. **Adopt Conan (or Another Manager)**  
-   If you rely on external libraries, use a package manager like **Conan** that can produce `conan.lock`.
+1. **Declare Your Libraries in Conan**  
+   If you rely on external libraries, manage them with **Conan**, which produces `conan.lock`. Libraries declared only in `CMakeLists.txt` are not listed.
 2. **Generate & Commit conan.lock**  
    - Ensure you have a Conan profile set up: `conan profile detect` (if needed)
    - Run `conan lock create . --lockfile-out=conan.lock` to produce the lockfile.  
-   - Run `conan install` to install dependencies using your lockfile.
    - Commit `conan.lock` so everyone uses the exact same library versions.
 3. **Keep a Clean Codebase**  
    Add any `.deps/` or build artifacts to `.gitignore` so that only the lockfile and source are tracked.
+4. **Start the Scan**  
+   In the project, click **Start Scan**. For a repository linked through GitHub or GitLab, pick the branch to scan. Otherwise, enter a **Branch name** and upload a `.zip` of the code, lockfile included.
+
+   From a terminal, run the [CLI](/latest/code-scanning/local-code-scanning/cli-options) at the root of the project:
+   ```bash
+   cybedefend scan --dir . --project-id YOUR_PROJECT_ID --branch main
+   ```
 
 <UseLockfiles />
 
@@ -32,19 +38,19 @@ conan lock create . --lockfile-out=conan.lock
 For older Conan 1.x projects, use:
 
 ```bash
-conan lock create conanfile.py --lockfile=conan.lock
+conan lock create conanfile.py --lockfile-out=conan.lock
 ```
 
 ## Supported Files for C/C++
 
 | File Examples |
 |--------------|
-| `conan.lock`, `CMakeLists.txt`, `.cpp`, `.h`, `conanfile.py`, `conanfile.txt` |
+| `conan.lock`, `conanfile.txt`, `.c`, `.cpp`, `.h` |
 
 <Note>
-CybeDefend can detect vulnerabilities in known C/C++ libraries if your lockfile references them. Without a lockfile, your scanning might be incomplete or prone to version ambiguity.
+Without a <code>conan.lock</code> file, CybeDefend only lists the libraries pinned to an exact version in <code>conanfile.txt</code>, not the ones they pull in. A <code>conanfile.py</code> alone lists nothing.
 </Note>
 
 <Warning>
-Always re-run <strong>conan lock create</strong> after updating library versions, and commit the new lockfile to keep CybeDefend scanning accurate.
+Always re-run <strong>conan lock create</strong> after updating library versions, and commit the new lockfile.
 </Warning>

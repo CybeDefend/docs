@@ -3,13 +3,13 @@ title: "VS Code Extension"
 description: "Integrate CybeDefend security scanning and AI-powered remediation directly into Visual Studio Code."
 ---
 
-Scan. Detect. Fix. — Security meets AI, right in your editor.
+Scan. Detect. Fix. Security meets AI, right in your editor.
 
 ---
 
 ## Overview
 
-The CybeDefend VS Code extension brings comprehensive security analysis and AI-powered remediation directly into your development workflow. Identify vulnerabilities, get AI-generated fixes, and manage your security posture — all without leaving Visual Studio Code.
+The CybeDefend VS Code extension brings comprehensive security analysis and AI-powered remediation directly into your development workflow. Identify vulnerabilities, get AI-generated fixes, and manage your security posture, all without leaving Visual Studio Code.
 
 <Card title="Install from Marketplace" icon="download" href="https://marketplace.visualstudio.com/items?itemName=CybeDefend.cybedefend">
   Get the CybeDefend extension for VS Code
@@ -35,7 +35,7 @@ The CybeDefend VS Code extension brings comprehensive security analysis and AI-p
 
 | Scan Type | What It Detects |
 |-----------|-----------------|
-| **SAST** | SQL injection, XSS, path traversal, command injection — with taint analysis and data flow tracking |
+| **SAST** | SQL injection, XSS, path traversal, command injection, with taint analysis and data flow tracking |
 | **SCA** | Known CVEs in dependencies (npm, Maven, pip, Go, NuGet, RubyGems, Cargo, Swift, Packagist) |
 | **IaC** | Misconfigurations in Terraform, CloudFormation, Kubernetes, Docker |
 | **Secrets** | Leaked API keys, tokens, passwords, certificates |
@@ -43,17 +43,32 @@ The CybeDefend VS Code extension brings comprehensive security analysis and AI-p
 
 ### Editor Integration
 
-- **Gutter icons** — Severity-colored markers on every vulnerable line (Critical, High, Medium, Low, Info)
-- **Diagnostics** — Native squiggly underlines visible in the Problems panel
-- **Context menu** — Right-click on vulnerable code to view details or trigger AI fix
-- **Status bar** — Live scan progress and result summary
-- **Code navigation** — Click any vulnerability to jump to the exact line of code
+- **Gutter icons**: Severity-colored markers on every vulnerable line (Critical, High, Medium, Low, Info)
+- **Diagnostics**: Native squiggly underlines visible in the Problems panel
+- **Context menu**: Right-click on vulnerable code to view details or trigger AI fix
+- **Status bar**: Live scan progress and result summary
+- **Code navigation**: Click any vulnerability to jump to the exact line of code
 
-### CybeAgent — AI-Powered Fix
+### CybeAgent: AI-Powered Fix
 
-Click **"Fix with CybeAgent"** on any vulnerability. The AI agent receives the full vulnerability context — severity, CWE, OWASP classification, data flow, code snippet, and remediation guidance — then proposes a precise code fix that you review and apply.
+Click **"Fix with CybeAgent"** on any vulnerability. The AI agent receives the full vulnerability context (severity, CWE, OWASP classification, data flow, code snippet, and remediation guidance), then proposes a precise code fix that you review and apply.
 
-### DeepFix — Automated Dependency Upgrades
+You can also ask it anything from its chat: it reads and searches your code, edits and creates files, runs terminal commands and drives a browser. By default:
+
+| Action | What happens |
+|--------|--------------|
+| Read or search files of the workspace | Runs without asking |
+| Use the browser | Runs without asking |
+| Run a terminal command | Runs without asking if the command starts with an entry of `cybedefend.allowedCommands`, is refused if it starts with an entry of `cybedefend.deniedCommands`, otherwise asks you |
+| Call a tool of an MCP server | Asks you, unless you marked the tool as always allowed |
+| Create, edit or delete a file | Asks you |
+| Read or write outside the workspace | Asks you |
+
+To change this, open the **Auto-Approve** section of CybeAgent's settings. To make it ask before every action, turn off **Auto-Approve Enabled** there, or press `Ctrl+Alt+A` / `Cmd+Alt+A` to switch it off and on.
+
+A conversation with CybeAgent uses your organization's Cybe credits, **"Fix with CybeAgent"** included: one credit when it starts, then one more each time it passes another 150,000 tokens. After 15 minutes without activity, your next message counts as a new conversation. See [AI usage tracking](/latest/plateform-overview/plan-&-pricing/ai-usage-tracking). DeepFix uses no credit.
+
+### DeepFix: Automated Dependency Upgrades
 
 Automatically resolves safe version upgrades for SCA vulnerabilities. Supports **9 package ecosystems**: npm, Maven, pip/PyPI, Go, NuGet, Packagist, RubyGems, Cargo, and SwiftPM.
 
@@ -71,17 +86,17 @@ Automatically resolves safe version upgrades for SCA vulnerabilities. Supports *
     ```
   </Step>
   <Step title="Select Your Region">
-    Open VS Code settings and set `cybedefend.region` to **eu** (Europe — default) or **us** (United States) depending on your CybeDefend instance.
+    Open VS Code settings and set `cybedefend.region` to **eu** (Europe, the default) or **us** (United States) depending on your CybeDefend instance.
   </Step>
   <Step title="Authenticate">
     Click the CybeDefend icon in the Activity Bar and click **Login**. Your browser opens for a secure OAuth 2.0 authentication flow. After completing login, you are redirected back to VS Code automatically.
 
     <Tip>
-    No API key or Personal Access Token is needed — the extension uses secure browser-based OAuth 2.0 with PKCE.
+    No API key or Personal Access Token is needed: the extension uses secure browser-based OAuth 2.0 with PKCE.
     </Tip>
   </Step>
   <Step title="Configure Project">
-    Open your project folder. The extension guides you to select the corresponding CybeDefend Organization and Project. You can also use the command `CybeDefend: Update Project ID (Current Workspace)`.
+    Open your project folder. The extension guides you to select the corresponding CybeDefend Organization and Project.
   </Step>
   <Step title="Scan">
     Open the CybeDefend Security panel from the Activity Bar and click the **Start Vulnerability Scan** icon. Results appear directly in your editor with gutter icons and diagnostics.
@@ -116,10 +131,10 @@ Common directories like `node_modules`, `.git`, `dist`, `build`, `venv`, and `__
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `cybedefend.region` | `eu` | Region (`eu` or `us`) — determines auth and API endpoints |
+| `cybedefend.region` | `eu` | Region (`eu` or `us`) of your CybeDefend instance |
 | `cybedefend.enableCodeActions` | `true` | Show quick-fix code actions on vulnerabilities |
-| `cybedefend.allowedCommands` | `["git log", "git diff", "git show"]` | Terminal commands the AI agent can run |
-| `cybedefend.deniedCommands` | `[]` | Blocked terminal commands |
+| `cybedefend.allowedCommands` | `["git log", "git diff", "git show"]` | Commands CybeAgent runs without asking you. An entry covers every command that starts with it |
+| `cybedefend.deniedCommands` | `[]` | Commands CybeAgent is refused, without asking you |
 | `cybedefend.commandExecutionTimeout` | `0` | Command timeout in seconds (0 = no limit) |
 | `cybedefend.apiRequestTimeout` | `600` | API request timeout in seconds |
 | `cybedefend.debug` | `false` | Enable debug logging |
@@ -148,3 +163,5 @@ You can update vulnerability status directly from VS Code:
 ---
 
 **Related:** [JetBrains Plugin](/latest/ide-integrations/jetbrains) · [Create Your Account](/latest/get-started/account-setup/create-account-organization) · [CybeDefend Ignore File](/latest/code-scanning/scanning-options/cybedefend-ignore-file)
+
+**One repository or folder only:** VibeDefend can be set up for a single repository or folder instead of your whole machine. See [One repository or folder only](/latest/agent-ai-integration/vibedefend#one-repository-or-folder-only).

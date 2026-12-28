@@ -30,6 +30,14 @@ import UseLockfiles from '/snippets/lockfiles.mdx';
    mix deps.update dependency_name
    ```
 
+4. **Start the Scan**  
+   In the project, click **Start Scan**. For a repository linked through GitHub or GitLab, pick the branch to scan. Otherwise, enter a **Branch name** and upload a `.zip` of the code, lockfile included.
+
+   From a terminal, run the [CLI](/latest/code-scanning/local-code-scanning/cli-options) at the root of the project:
+   ```bash
+   cybedefend scan --dir . --project-id YOUR_PROJECT_ID --branch main
+   ```
+
 <UseLockfiles />
 
 ## Understanding mix.lock
@@ -47,7 +55,7 @@ The `mix.lock` file contains a snapshot of all your project's dependencies with 
 | `mix.exs`, `mix.lock` |
 
 <Note>
-Without a <code>mix.lock</code> file, CybeDefend's SCA scanner can only use version constraints from <code>mix.exs</code>, which may not accurately represent the actual dependencies used in your build.
+Without a <code>mix.lock</code> file, CybeDefend knows which packages <code>mix.exs</code> declares but not their versions, and can report vulnerabilities that do not affect you. The packages they pull in are missed.
 </Note>
 
 <Warning>
@@ -55,5 +63,5 @@ Never edit <code>mix.lock</code> manually. Always use Mix commands to manage it.
 </Warning>
 
 <Tip>
-For Elixir umbrella applications, ensure each sub-application has its dependencies properly declared and that the root <code>mix.lock</code> file is committed to your repository.
+For Elixir umbrella applications, commit the root <code>mix.lock</code> file: it covers every sub-application.
 </Tip>

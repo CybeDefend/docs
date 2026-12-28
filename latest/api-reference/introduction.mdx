@@ -5,7 +5,7 @@ description: 'CybeDefend API Documentation for Application Security Analysis'
 
 ## Welcome
 
-CybeDefend is an advanced API designed for application security analysis. It provides a comprehensive solution for managing users, organizations, and projects. With secure authentication and granular permission management, CybeDefend excels in static, dynamic, and Infrastructure as Code security analyses (SAST, DAST, IaC, etc.).
+With the CybeDefend API, you manage your organizations, teams, members and projects, start scans, and read and update their findings (SAST, SCA, IaC, CI/CD, secrets and containers).
 
 ## Base URLs
 
@@ -37,9 +37,9 @@ The exchange is performed against the region-specific authentication domain:
 | EU | `https://auth-eu.cybedefend.com` |
 | US | `https://auth-us.cybedefend.com` |
 
-The token exchange requires the **CLI application ID** (`appId`). Only the CLI client is authorized to exchange a PAT for an access token — other clients (VS Code, IntelliJ) use a browser-based OAuth flow and have separate app IDs.
+The token exchange requires the **CLI application ID** (`appId`). Only the CLI client is authorized to exchange a PAT for an access token: other clients (VS Code, IntelliJ) use a browser-based OAuth flow and have separate app IDs.
 
-### Step 1 — Retrieve the CLI Application ID
+### Step 1: Retrieve the CLI Application ID
 
 Fetch the current app IDs for your region:
 
@@ -63,7 +63,8 @@ Example response:
   },
   "intellij": {
     "appId": "t40evldybv8uh97gsu7u1"
-  }
+  },
+  "logtoResource": "https://api-eu.cybedefend.com"
 }
 ```
 
@@ -75,12 +76,12 @@ The CLI `appId` to use:
 | US | `7o6r9cvvi8um0kisvn7hm` |
 
 <Note>
-These values are provided as a reference. Always verify against the live `/client-apps` endpoint before using them — the app ID may change between releases.
+These values are provided as a reference. Always verify against the live `/client-apps` endpoint before using them: the app ID may change.
 </Note>
 
 ---
 
-### Step 2 — Exchange Your PAT for an Access Token
+### Step 2: Exchange Your PAT for an Access Token
 
 Send a `POST` request to the `/oidc/token` endpoint of your region's auth domain, using the `urn:ietf:params:oauth:grant-type:token-exchange` grant type:
 
@@ -114,14 +115,14 @@ Example response:
 {
   "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
   "token_type": "Bearer",
-  "expires_in": 3600,
+  "expires_in": 600,
   "scope": "openid profile email"
 }
 ```
 
 ---
 
-### Step 3 — Call the API
+### Step 3: Call the API
 
 Use the `access_token` from the response as a Bearer token in all subsequent requests:
 
@@ -134,8 +135,53 @@ Access tokens expire after 10 minutes. Repeat the exchange in Step 2 to obtain a
 
 ---
 
-## API Key — Deprecated
+## Request Format
+
+Send request bodies uncompressed, with no `Content-Encoding` header.
 
 <Warning>
-**API Keys are fully deprecated and no longer functional.** The `X-API-Key` header and all API key-based authentication have been removed. Please use Personal Access Tokens (PAT) as described above.
+**A compressed request body is refused with `400`.** A body sent with `Content-Encoding: br`, `gzip` or `deflate` is not decoded, so it fails JSON parsing. If your HTTP client or an outbound proxy compresses what it sends, turn that off for the CybeDefend API.
+</Warning>
+
+| Direction | Compression |
+|---|---|
+| Request body | Not accepted: send it uncompressed. |
+| Response body | Send `Accept-Encoding: br` or `gzip`: responses over 1 KB come back encoded. |
+
+### Request Body Size
+
+A request body is read up to **1 MiB**. A larger body is refused with `413` before the request is processed: split a bulk call into several requests. The routes that take a file upload are the exception: their multipart files have their own limits.
+
+---
+
+## Rate Limits
+
+Requests are limited per minute. The limit is counted per user: all the tokens of one account share it. Responses carry where you stand:
+
+| Header | Meaning |
+|---|---|
+| `X-RateLimit-Limit` | Requests allowed in the current minute |
+| `X-RateLimit-Remaining` | Requests left in it |
+| `X-RateLimit-Reset` | Seconds until the count starts again |
+
+Past the limit, a request is refused with `429` and a `Retry-After` header, in seconds. Wait that long before you call again: until then every call is refused. The wait is 60 seconds, and doubles each time you go over again within the hour, up to 15 minutes.
+
+---
+
+## Where to Find the IDs
+
+| ID | Where to find it |
+|---|---|
+| Organization | At the top of the **Organization Settings** pages, with a copy button, or [`GET /organizations`](/latest/api-reference/endpoint/organization/get-organizations-of-user) |
+| Project | The **Copy Project ID** icon next to the project's name, or [`GET /organization/{organizationId}/projects`](/latest/api-reference/endpoint/project/get-all-projects-of-an-organization-with-pagination) |
+| Team | [`GET /organization/{organizationId}/teams`](/latest/api-reference/endpoint/team/get-all-teams-of-an-organization), or `cybedefend team list --organization-id <id>` |
+| User | [`GET /organization/{organizationId}/members`](/latest/api-reference/endpoint/organization/get-organization-members) |
+| Registry credential | [`GET /integrations/container-registry/organization/{organizationId}/credentials`](/latest/api-reference/endpoint/container-registry-credentials/get-all-container-registry-credentials-for-an-organization) |
+
+---
+
+## API Keys (Deprecated)
+
+<Warning>
+**API keys are not accepted.** A request sent with an `X-API-Key` header is refused with `410`: use a Personal Access Token (PAT) as described above.
 </Warning>

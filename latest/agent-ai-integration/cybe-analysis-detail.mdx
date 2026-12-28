@@ -1,9 +1,9 @@
 ---
 title: "Cybe Analysis"
-description: "How to configure and use Cybe Analysis for intelligent vulnerability detection and false positive reduction."
+description: "How to configure and use Cybe Analysis to review your findings and set false positives aside."
 ---
 
-Cybe Analysis is CybeDefend's autonomous AI agent that analyzes vulnerabilities with senior-level expertise, eliminates false positives, and provides deep contextual security insights.
+Cybe Analysis is CybeDefend's AI agent: it reviews the findings of your scans in the context of your code, sets false positives aside, and explains each verdict.
 
 <Frame>
   <img src="/images/key-features/ai-false-positive-reduction.png" alt="Cybe Analysis Interface" style={{ borderRadius: '0.5rem' }} />
@@ -43,10 +43,9 @@ Using custom tools built specifically to interact with the knowledge graph, the 
   <img src="/images/agent-ai/cybe-analysis-enabled.png" alt="Enable Cybe Analysis in Project Settings" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
-1. Navigate to **Project Settings**
+1. Navigate to **Project Settings** → **Scanning**
 2. Find the **Cybe Analysis** section
-3. Toggle **Enable Cybe Analysis**
-4. Save your settings
+3. Turn on **Analyze and prioritize vulnerabilities with Cybe**. The change is saved at once
 
 <Warning>
 Enabling Cybe Analysis requires code parsing, which stores your code in your selected sovereign cloud (EU or US) to ensure zero hallucinations and optimal performance.
@@ -58,16 +57,15 @@ Enabling Cybe Analysis requires code parsing, which stores your code in your sel
   <img src="/images/agent-ai/vulnerability-groups-selection.png" alt="Select SAST Vulnerability Groups" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
-For **SAST scanning**, you can select specific vulnerability groups to analyze:
+For **SAST** and **IaC**, you can select the vulnerability groups Cybe analyzes, to focus on the ones relevant to your application. In **Project Settings** → **Scanning**, click **Configure** under the scanner and tick the groups under **Cybe analysis Category**. For SAST, they include:
 
 - SQL Injection
 - LDAP Injection
 - Cross-Site Scripting (XSS)
-- Path Traversal
-- Command Injection
-- And more...
+- Path & File Manipulation
+- OS Command Injection
 
-**Why selective scanning?** This allows you to focus on vulnerabilities relevant to your application and optimize analysis time.
+The list appears once the scanner and Cybe Analysis are both on. The **CI/CD Security** group is in the SAST list. Every group is ticked on a new project: a SAST, IaC or CI/CD finding outside the ticked groups gets no verdict from Cybe.
 
 ---
 
@@ -80,13 +78,37 @@ Once configured, Cybe Analysis automatically:
 1. **Scans selected vulnerability groups** when a scan is triggered
 2. **Analyzes each finding** using the knowledge graph for context
 3. **Adds detailed comments** to vulnerabilities like a security expert would
-4. **Updates vulnerability status** (confirmed, false positive, etc.)
+4. **Updates the finding's status**: **Confirmed**, or **Ignored** with a reason when it is a false positive
+
+### Following an Analysis in Progress
+
+Scanner results reach the results pages as soon as the scanners finish, so you can start triaging while Cybe is still reviewing. The **Scan progress** panel on the results pages shows where the **Cybe AI analysis** stands:
+
+| Step | What is happening |
+|------|-------------------|
+| **Indexing code** | Cybe builds the knowledge graph of your code. |
+| **Waiting for scanner results** | Cybe waits for the SAST and IaC scanners to finish. |
+| **Waiting for an AI slot** | Your analysis waits its turn. The panel shows its approximate position. |
+| **AI analysis** | Cybe reviews the findings. The panel shows how many it has covered. |
+
+### When an Analysis Stops Early
+
+When the analysis does not run to the end, the panel shows **AI analysis skipped**, **AI analysis interrupted** or **AI analysis failed**, with the reason. The findings Cybe reviewed before it stopped keep their verdicts, and your scanner findings are not affected.
+
+| Reason shown | What to do |
+|--------------|------------|
+| There were no SAST or IaC results to analyze. | Nothing, if the scan left no new finding to review in the vulnerability groups you selected. If SAST and IaC are both off in **Project Settings** → **Scanning**, turn one on. If they failed, run a new scan. |
+| AI result improvement is turned off for this project.<br />Cybe did not analyze this scan, for instance because Cybe Analysis is turned off for the project. | Turn on **Analyze and prioritize vulnerabilities with Cybe** in the project settings, then run a new scan. |
+| Your organization's analysis quota is used up. | Check your Cybe Analysis credits in [AI Usage & Entitlements](/latest/plateform-overview/plan-&-pricing/ai-usage-tracking). |
+| The code could not be indexed.<br />Indexing the code took longer than allowed.<br />Indexing the code never reported its end. | Run a new scan: Cybe needs your code indexed before it can review findings. |
+| No AI slot came free within the allowed wait.<br />The analysis ran past its time limit.<br />The scan reached its maximum duration. | Run a new scan: Cybe reviews the findings it has not covered yet. |
+| The analysis ran into an error.<br />The AI analysis service could not be reached. | Run a new scan. |
 
 ### Priority Assignment
 
-If **vulnerability triage** is enabled in settings:
+**Analyze and prioritize vulnerabilities with Cybe** also makes Cybe prioritize the findings it reviews:
 
-- Cybe Analysis assigns **priority levels** (Critical, High, Medium, Low)
+- Cybe Analysis assigns a **priority**: Critical Urgent, Urgent, Normal, Low or Very Low
 - Prioritization considers:
   - Exploitability in your specific context
   - Data sensitivity
@@ -99,11 +121,28 @@ If **vulnerability triage** is enabled in settings:
 
 ### Vulnerability Comments
 
-Each analyzed vulnerability receives a comment from Cybe
+Each analyzed vulnerability receives a comment from Cybe.
 
 <Frame>
   <img src="/images/agent-ai/false-positive-detection.png" alt="Cybe Analysis False Positive Detection" style={{ borderRadius: '0.5rem' }} />
 </Frame>
+
+### In Your Reports
+
+With **Detailed Report** on (the default), the project's **OWASP Top 10**, **CWE Top 25** and **Reports by Scanner Type** reports in HTML and PDF print a **Cybe Analysis** box for the findings Cybe reviewed: its verdict, **Why it matters**, and **How to fix** (**Recommended action** for a false positive). Organization and team reports do not include it.
+
+### When an Analysis Is Out of Date
+
+A verdict reflects the finding and the project's security context at the time Cybe reviewed it. On SAST, IaC and CI/CD findings, CybeDefend flags a verdict that may be out of date:
+
+| Flag | When it appears |
+|------|-----------------|
+| **This agent analysis predates the latest security context** | You changed the project's **Security Context** settings after the verdict. |
+| **This agent analysis dates from a previous scan** | A scan of the same type ran after the verdict. |
+
+- In the results list, an amber warning icon next to the finding's analysis marks gives the reason when you hover it.
+- On the finding's page, a banner gives the reason, with **Re-run agent analysis** to have Cybe review that finding again.
+- On the SAST, IaC and CI/CD results pages, a banner counts the analyses that predate the security context, with **Re-run all**.
 
 ---
 
@@ -111,7 +150,7 @@ Each analyzed vulnerability receives a comment from Cybe
 
 - Project must be created in CybeDefend
 - Code parsing must be enabled (automatic when Cybe Analysis is enabled)
-- SAST scanner must be enabled for the project
+- The SAST or the IaC scanner must be enabled for the project
 - Sufficient Cybe Analysis credits in your subscription
 
 ---

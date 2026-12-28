@@ -2,6 +2,7 @@
 title: 'List Scaleway Images'
 description: 'List Docker images from a Scaleway Container Registry namespace'
 api: 'GET /integrations/scaleway/container-registry/project/{projectId}/credentials/{credentialId}/images'
+authMethod: 'bearer'
 ---
 
 ## Path Parameters
@@ -27,10 +28,6 @@ api: 'GET /integrations/scaleway/container-registry/project/{projectId}/credenti
 <ParamField query="pageSize" type="number">
   Number of items per page. Default: `20`
 </ParamField>
-
-## Authorization
-
-Requires `read` permission on the project.
 
 ## Response
 

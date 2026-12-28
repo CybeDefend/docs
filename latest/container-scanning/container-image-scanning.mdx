@@ -9,6 +9,10 @@ CybeDefend's **Container Image Scanning** provides comprehensive security analys
   <img src="/images/container-scanning/container-image-scanning.png" alt="Container Image Scanning" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
+<Note>
+Container image scanning and container registry integrations are available on the Pro plan and above. On a plan without container scanning, container findings cannot be read in the dashboard, through the API or through the MCP server either.
+</Note>
+
 ## Scanning Options
 
 ### Public Container Images
@@ -16,7 +20,7 @@ CybeDefend's **Container Image Scanning** provides comprehensive security analys
 Scan any publicly available container image from popular registries:
 
 - **Docker Hub**: Pull and scan any public image directly by name
-- **Public Registries**: Access images from GCR, ECR, and other public repositories
+- **Other Public Registries**: Scan a public image of another registry by its full name, through the [API](/latest/api-reference/endpoint/scan/start-a-public-container-scan)
 - **Official Images**: Scan official language runtime images, database images, and more
 - **Community Images**: Analyze community-maintained containers for security issues
 
@@ -25,10 +29,33 @@ Scan any publicly available container image from popular registries:
 Securely scan your organization's private container images:
 
 - **Private Registries**: Connect to your private Docker registries with authentication
-- **Secure Access**: Use API keys, tokens, service accounts, or cross-account IAM roles (e.g. AWS ECR) — no secret leaves your control
+- **Secure Access**: Use a token, a robot account or a service account. On AWS ECR, a cross-account IAM role lets you share no secret with CybeDefend
 - **Organization Credentials**: Define registry credentials once at the organization level and link them to the projects allowed to use them
 - **Organization Images**: Scan custom-built images from your CI/CD pipelines
 - **Multi-Registry Support**: Connect multiple private registries simultaneously
+
+## Choosing the Branch
+
+A container scan is stored on a branch of the project. When you start one from the CLI (`--branch`) or the API (`branch`), send the git branch the image was built from:
+
+| You send | The scan is stored on |
+|---|---|
+| A branch of the GitHub or GitLab repository linked to the project | That branch |
+| A value that is not a branch of the linked repository | Nothing: the scan is refused |
+| No branch | The project's **Reference Branch** if the repository has it, otherwise the repository's default branch |
+| Any value, on a project with no linked repository | The value you send, otherwise the project's **Reference Branch**, otherwise `main` |
+
+A leading `refs/heads/` is removed: `refs/heads/release/2.1` is stored on `release/2.1`.
+
+Keep the image tag in the image name. On a project linked to GitHub or GitLab, a tag sent as the branch is refused:
+
+```bash
+# Refused: v2.1.0 is a tag, not a branch of the repository
+cybedefend container scan harbor --image my-app:v2.1.0 --credential-id <credential-id> --branch v2.1.0
+
+# Accepted
+cybedefend container scan harbor --image my-app:v2.1.0 --credential-id <credential-id> --branch main
+```
 
 ## How Container Scanning Works
 
@@ -40,21 +67,15 @@ Securely scan your organization's private container images:
    - Base operating system vulnerabilities
    - Installed packages and libraries
    - Application dependencies
-   - Configuration files
 
 3. **Vulnerability Detection**  
-   Identify security issues across multiple categories:
-   - **CVE Vulnerabilities**: Known security vulnerabilities in packages
-   - **Malware Detection**: Scan for malicious code or suspicious files
-   - **Secrets Scanning**: Detect exposed API keys, passwords, or tokens
-   - **Configuration Issues**: Identify misconfigurations and security weaknesses
+   Identify the known vulnerabilities (CVEs) of the operating system packages and application dependencies in the image.
 
 4. **Results & Reporting**  
    Get detailed reports with:
    - Vulnerability severity levels (Critical, High, Medium, Low)
    - Affected packages and versions
    - Remediation recommendations
-   - Layer-by-layer breakdown
 
 ## Scanning Process
 
@@ -68,7 +89,7 @@ Securely scan your organization's private container images:
   </Step>
   
   <Step title="Configure Scan">
-    Set scanning parameters and select vulnerability types to detect
+    All severities are reported by default. To report only some of them, start the scan from the CLI with `--severities`
   </Step>
   
   <Step title="Run Analysis">
@@ -80,15 +101,21 @@ Securely scan your organization's private container images:
   </Step>
 </Steps>
 
+## Images Built on an End-of-Life OS
+
+An image marked **OS end of life: detection incomplete** in the images list is built on a distribution release that no longer publishes security advisories. Its findings are incomplete, and **0 vulnerabilities does not mean that the image is clean**. When you open the image, the **Base OS no longer supported** notice names the release.
+
+Rebuild the image on a supported base image, then scan it again. A pipeline that reads the findings alone does not see this notice: check that `osEosl` is not `true` on the image, in the response of `GET /project/{projectId}/results/container/images`.
+
+## Deleting an Image
+
+Deleting an image from the images list also deletes its findings, with the decisions made on them. This cannot be undone.
+
 ## Benefits
 
 <CardGroup cols={2}>
   <Card title="Early Detection" icon="magnifying-glass">
     Identify vulnerabilities before deploying containers to production environments.
-  </Card>
-  
-  <Card title="Layer Visibility" icon="layer-group">
-    Understand which layer introduced specific vulnerabilities for targeted fixes.
   </Card>
   
   <Card title="Registry Integration" icon="link">

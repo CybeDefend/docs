@@ -22,14 +22,14 @@ Teams are ideal for grouping people working on the same projects or requiring si
 2. **Navigate to Teams**  
    Click **Teams** → **Create New Team**.
 3. **Provide Basic Info**  
-   Name your team and optionally include a description.
+   Enter a **Team Name** and a **Team Description**: both are required.
 
 <Frame>
   <img src="/images/get-started/setting-up-account/create-team-step.png" alt="Create Team Popup" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
 <Note>
-Each organization has at least **one** Team Manager, who can manage team members and their projects.
+Whoever creates a team becomes its **Team Manager**, and can manage its members and projects.
 </Note>
 
 ## Inviting Organization Members
@@ -42,9 +42,24 @@ Each organization has at least **one** Team Manager, who can manage team members
   <img src="/images/get-started/setting-up-account/invite-dialog.png" alt="Invite Organization Member Popup" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
+The dialog offers only the roles your own role lets you give:
+
+| Your role | Roles you can give |
+|---|---|
+| Creator | Administrator, Manager, Billing Manager, Member |
+| Administrator | Manager, Billing Manager, Member |
+| Manager | Member |
+
+In **Team Assignments (Optional)**, pick only teams where you are a Team Manager (the creator and administrators can pick any team): any other team gets the whole invitation refused.
+
+<Note>
+An invitation gives only what its sender can still give when it is accepted. If the sender has left the organization, or their role no longer lets them give the invited role, the invitation can no longer be accepted: send a new one. Teams and products the sender can no longer give are left out.
+</Note>
+
 2. **Pending Invitations**  
-   - Once invited, the user appears in the member list with a **Pending** status.
-   - You can cancel the invite at any time if needed.
+   - Until they accept, the invited user is listed under **Manage Pending Invitations**, with their email, role and **Expires At** date.
+   - An invitation expires after 24 hours. To cancel it sooner, click **Cancel** next to it in that list.
+   - An invitation that gives the AppSec Platform (an Administrator's always does) holds an AppSec Platform seat until it is accepted, cancelled or expires, and it is refused when no seat is free. An invitation that gives VibeDefend alone takes no seat. See [Seats and Invitations](/latest/plateform-overview/plan-&-pricing/manage-billing-subscription#seats-and-invitations).
 
 <Frame>
   <img src="/images/get-started/setting-up-account/invite-pending-list.png" alt="Pending Invitation List" style={{ borderRadius: '0.5rem' }} />
@@ -54,14 +69,48 @@ Each organization has at least **one** Team Manager, who can manage team members
    - **Receive Email**: The invitee gets an email with a unique link.  
    - **Sign Up or Log In**: If they don’t have a CybeDefend account, they’ll be prompted to create one.  
    - **Accept Invitation**: After confirming, they’re redirected to the main dashboard with new **Organization Access**.
+   - The invitation can be accepted only from an account with the invited email address. Someone who sees **This invitation is for another email address** has to sign in with the address that received it, or be invited again at the address they use.
+
+The number of invitations an organization can send in 24 hours is limited. Past it, sending one is refused: try again later.
 
 <Frame>
   <img src="/images/get-started/setting-up-account/invitation-landing-page.png" alt="Invitation Landing Page" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
-<Note>
-Admins can revoke an invitation before it’s accepted, ensuring you maintain full control over who joins your organization.
-</Note>
+### Per-member product access
+
+Each member holds only the products given to them: the **AppSec Platform**, **VibeDefend**, both, or none. A member who opens a product they do not hold sees that they don't have access to it, and is asked to request it from an administrator.
+
+- **When inviting**: tick at least one product under **Products** in the invite dialog. It offers only the products active on the organization and, if you are a Manager, only those you hold yourself.
+- **Afterwards**: the creator and administrators change a member's products with **Manage** in the member list. Unticking every product is allowed: the member stays in the organization with no product.
+- The creator and administrators always hold both products. Making a member an Administrator gives them both, so a member without the AppSec Platform needs a free seat for it.
+
+Over the API, `products` is a field of the invitation (`appsec`, `vibedefend`); leave it out to give every active product you can give. A member's products are set in one call:
+
+```bash
+curl -X POST "https://api-eu.cybedefend.com/organization/$ORG_ID/invite" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"dev@example.com","role":"member","products":["vibedefend"]}'
+
+curl -X PUT "https://api-eu.cybedefend.com/organization/$ORG_ID/members/$USER_ID/products" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"products":["appsec","vibedefend"]}'
+```
+
+Use `https://api-us.cybedefend.com` if your organization is on the US cloud.
+
+---
+
+## Removing a Member from the Organization
+
+1. In **Organization Settings**, click **Manage** next to the member.
+2. Click **Delete User**, then confirm.
+
+The person leaves every team of the organization and loses their products. If they held the AppSec Platform, their seat is free at once. Their CybeDefend account and their other organizations are kept. To come back, they need a new [invitation](#inviting-organization-members).
+
+You can remove only someone whose role you could give, as in the table above: a Manager can remove Members only. The creator of the organization cannot be removed.
 
 ---
 
@@ -70,9 +119,9 @@ Admins can revoke an invitation before it’s accepted, ensuring you maintain fu
 1. **Go to Teams**  
    In **Organization Settings** → **Teams**, pick the team you want to modify.
 2. **+ Add Member**  
-   Enter the user’s email and a team role (Team Manager, Analyst Developer, Developer, or Read Only).
-3. **Save & Notify**  
-   Once they accept your organization invite, they’ll see team details and projects.
+   Search for the person by email among the members of the organization, and pick a team role (Team Manager, Analyst Developer, Developer, or Read Only). Someone who is not in the organization yet must be [invited](#inviting-organization-members) first.
+3. **Confirm**  
+   Click **Add Member**: the person joins the team at once.
 
 <Frame>
   <img src="/images/get-started/setting-up-account/add-team-member-step.png" alt="Add Team Member Popup" style={{ borderRadius: '0.5rem' }} />
@@ -80,9 +129,23 @@ Admins can revoke an invitation before it’s accepted, ensuring you maintain fu
 
 ---
 
+## Deleting a Team
+
+<Warning>
+Deleting a team also deletes all its projects, with their scans, their findings and their VibeDefend data, and the team's reports. It cannot be undone.
+</Warning>
+
+1. Wait for the scans of the team's projects to finish. A project with a scan queued or running stops the deletion: the team stays, but the projects deleted before that one are gone.
+2. In **Organization Settings** → **Teams**, pick the team.
+3. Click **Delete Team**, then confirm.
+
+The members of the team keep their account and their place in the organization. The last team of an organization cannot be deleted, so **Delete Team** is not shown when there is only one.
+
+---
+
 ## Switching Organizations in the UI
 
-If you belong to multiple organizations, use the top navigation bar or settings dropdown to switch org contexts easily.
+If you belong to multiple organizations, click the organization's name at the top of the sidebar, then pick another one under **Select an organization**.
 
 <Frame>
   <img src="/images/get-started/setting-up-account/switch-organization-ui.png" alt="Switch Organization UI" style={{ borderRadius: '0.5rem' }} />

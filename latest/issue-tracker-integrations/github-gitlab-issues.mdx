@@ -1,0 +1,94 @@
+---
+title: "GitHub and GitLab Issues"
+description: "File the findings of a project as issues of its linked GitHub or GitLab repository after each scan, on the branches you select."
+---
+
+After each scan, CybeDefend files the findings of a project as issues in the repository linked to it. There is nothing to connect besides [GitHub](/latest/get-started/connect-your-source-code/connect-github) or [GitLab](/latest/get-started/connect-your-source-code/connect-gitlab) itself.
+
+<Note>
+Select at least one branch. With no branch selected, no issue is created, even when the field reads **All branches (default)**.
+</Note>
+
+<Warning>
+An issue can be read by everyone who can open the repository. On a public repository, your open vulnerabilities and their locations are public.
+</Warning>
+
+---
+
+## 1. Choose the branches that get issues
+
+<Steps>
+  <Step title="Open the Issues tab">
+    Open the project's **Settings**, then the **Issues** tab, and find **GitHub / GitLab Issues**. The section is there once the project is linked to a repository. If **Issues** is not offered to you, ask an organization administrator.
+  </Step>
+  <Step title="Check the switch">
+    **GitHub Issues** or **GitLab Issues** is on when the project is created. Turn it off to stop filing issues: the scans then leave the open ones as they are, and you close them yourself.
+  </Step>
+  <Step title="Select the branches">
+    Under **Branch Selection**, select one or more **Target branches**. Only the findings detected on these branches get an issue. For the scans started by a push, select the [branch scanned on each push](/latest/get-started/project-management/create-project#which-branch-is-scanned).
+  </Step>
+  <Step title="Choose how findings are grouped">
+    Pick an **Issue Grouping Mode**. It also applies to the [Jira](/latest/issue-tracker-integrations/jira) and [Linear](/latest/issue-tracker-integrations/linear) tickets created after a scan.
+  </Step>
+</Steps>
+
+| Issue Grouping Mode | One issue per |
+| --- | --- |
+| **One issue per vulnerability type** (default) | rule or CVE, with all its occurrences |
+| **One issue per vulnerability detection** | individual detection |
+| **One issue per affected file** | file |
+
+Over the API, send the branches as `issueCreationBranches` to `PATCH /project/{projectId}`. The list you send replaces the current one.
+
+---
+
+## 2. What is filed
+
+The SAST, SCA, IaC and Secret findings of the scan that are still **To Verify**. Container and CI/CD findings do not get an issue.
+
+Each issue holds:
+
+- A title with the scanner, the rule, CVE or file, and the number of occurrences.
+- The branch, the highest severity, a description, and the CWE and OWASP Top 10 references of the rule when it has some.
+- The locations, up to **20**, each with a link to CybeDefend.
+- The labels `security`, `cybedefend`, the scanner (`sast`, `sca`, `iac` or `secret`) and one label per severity found: `severity:high` on GitHub, `severity::high` on GitLab.
+
+While an issue is open, the same rule, CVE or file does not get a second one, even when it is found on another of your target branches. Occurrences found by later scans are not added to the open issue: they are in CybeDefend.
+
+When you change the **Issue Grouping Mode**, the next scan files the open findings again under the new grouping. Close the earlier issues yourself.
+
+---
+
+## 3. When an issue is closed
+
+Only a scan closes an issue. Changing a finding in CybeDefend does not change its issue, and closing an issue does not change its findings.
+
+| What happens | The issue |
+| --- | --- |
+| A scan finds all the findings of the issue fixed | Closed, with a comment |
+| A scan finds some of them fixed | Stays open, with a comment that lists them |
+| The findings are fixed one after the other, over several scans | Stays open: close it yourself after the last fix |
+| You set the findings to **Resolved** or **Ignored** in CybeDefend | Stays open: close it yourself |
+| You close the issue while its findings are still **To Verify** | Filed again after the next scan |
+
+To stop an issue from coming back, [update its findings](/latest/managing-vulnerabilities/updating-vulnerabilities) in CybeDefend, then close it.
+
+---
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="No issue is created after a scan">
+    - Check that the scanned branch is in **Target branches**. An empty list creates no issue.
+    - Check that **GitHub Issues** or **GitLab Issues** is on, and that issues are enabled in the repository.
+    - Only SAST, SCA, IaC and Secret findings still **To Verify** are filed, and a group that already has an open issue is skipped.
+    - Check that your organization is not in [read-only mode](/latest/plateform-overview/plan-&-pricing/manage-billing-subscription#when-the-trial-is-used-up), for example because its trial is used up: no issue is created then.
+  </Accordion>
+  <Accordion title="The GitHub / GitLab Issues section is missing">
+    The project is not linked to a repository. [Link one to it](/latest/get-started/connect-your-source-code/connect-github#link-a-repository-to-an-existing-project).
+  </Accordion>
+</AccordionGroup>
+
+---
+
+**Related:** [Jira Cloud](/latest/issue-tracker-integrations/jira) · [Linear](/latest/issue-tracker-integrations/linear) · [Updating Vulnerabilities](/latest/managing-vulnerabilities/updating-vulnerabilities)

@@ -2,6 +2,7 @@
 title: 'Reset License Classifications'
 description: 'Reset all license classification overrides for an organization back to defaults'
 api: 'DELETE /organization/{organizationId}/licenses/classifications'
+authMethod: 'bearer'
 ---
 
 ## Path Parameters
@@ -9,10 +10,6 @@ api: 'DELETE /organization/{organizationId}/licenses/classifications'
 <ParamField path="organizationId" type="string" required>
   The UUID of the organization
 </ParamField>
-
-## Authorization
-
-Requires `manage` permission on the organization.
 
 ## Response
 

@@ -46,8 +46,9 @@ On Windows, some security tools may flag new executables. Ensure <strong>cybedef
    ```
 4. **View Results**  
    ```powershell
-   cybedefend.exe results --project-id YOUR_PROJECT_ID --output sarif
+   cybedefend.exe results --project-id YOUR_PROJECT_ID --output sarif --filename results.sarif
    ```
+   The findings are saved to `results.sarif` in the current folder.
 
 <Warning>
 If you see a SmartScreen prompt, confirm the binary’s source to proceed with the installation.

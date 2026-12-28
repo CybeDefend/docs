@@ -3,7 +3,7 @@ title: "Slack"
 description: "Connect your Slack workspace to receive CybeDefend scan results, security alerts, and reports directly in your team channels."
 ---
 
-The **Slack integration** lets CybeDefend push security notifications into the channels your team already uses. Once connected, you can map any project to a Slack channel and receive scan completions, zero-day alerts, and periodic security reports — without leaving Slack.
+The **Slack integration** lets CybeDefend push security notifications into the channels your team already uses: scan completions, zero-day alerts, and periodic security reports. Connect your workspace, map a channel to each project, then turn on the messages you want: every Slack message of a project is off at first.
 
 ---
 
@@ -11,16 +11,16 @@ The **Slack integration** lets CybeDefend push security notifications into the c
 
 <CardGroup cols={2}>
   <Card title="Scan Complete" icon="circle-check">
-    A summary of every scan: total findings, severity breakdown, and per-scanner counts (SAST, SCA, IaC, secrets, containers).
+    A summary when a scan ends: the open SAST, SCA, IaC and container findings of the scanned branch, those of earlier scans included, by severity and by scanner. Secret and CI/CD findings are not in its totals.
   </Card>
   <Card title="Zero-Day Alerts" icon="bell">
     Instant notifications when newly disclosed vulnerabilities affect packages already in your projects.
   </Card>
   <Card title="Weekly Reports" icon="calendar-week">
-    A 7-day summary of open findings, new vulnerabilities, and resolved issues per project.
+    A 7-day summary of open findings and new vulnerabilities per project, on Monday at 07:00 UTC.
   </Card>
   <Card title="Monthly Reports" icon="calendar">
-    A monthly rollup with severity distribution and trend indicators to share with stakeholders.
+    The same summary over a month, on the 1st at 07:30 UTC, to share with stakeholders.
   </Card>
 </CardGroup>
 
@@ -28,11 +28,11 @@ The **Slack integration** lets CybeDefend push security notifications into the c
 
 ## Prerequisites
 
-- You must have **Administrator** or **Manager** privileges on the CybeDefend organization (the `manage_integration` permission).
 - You must be a **workspace admin** in Slack, or have permission to install Slack apps in your workspace.
+- If **Connect to Slack** is not offered to you, ask an organization administrator.
 
 <Note>
-The Slack integration is configured at the **organization level**. Once connected, every project in the organization can map a channel — but each project can only target a single channel.
+The Slack integration is configured at the **organization level**. Once connected, every project in the organization can map a channel, and each project targets a single channel.
 </Note>
 
 ---
@@ -51,9 +51,9 @@ The Slack integration is configured at the **organization level**. Once connecte
   <Step title="Authorize the CybeDefend App">
     Slack will list the permissions the app needs:
 
-    - `chat:write` — post messages in channels the app is a member of
-    - `channels:read` — list public channels in the workspace
-    - `groups:read` — list private channels the app is invited to
+    - `chat:write`: post messages in channels the app is a member of
+    - `channels:read`: list public channels in the workspace
+    - `groups:read`: list private channels the app is invited to
 
     Click **Allow** to complete installation.
   </Step>
@@ -79,33 +79,47 @@ Each project routes its notifications to one Slack channel. The mapping is confi
   </Step>
 
   <Step title="Pick a Slack Channel">
-    Click the **Slack channel selector**. A searchable dropdown lists all accessible channels in the connected workspace — public channels and private channels the app has been invited to.
+    Under **Slack Channel**, click **Select channel**. A searchable list shows the public channels of the connected workspace, and the private channels the app has been invited to.
   </Step>
 
   <Step title="Select & Save">
-    Pick a channel (e.g. `#security-alerts`). The CybeDefend bot will automatically join public channels selected here.
+    Pick a channel (e.g. `#security-alerts`).
+  </Step>
+
+  <Step title="Invite the bot">
+    In Slack, type `/invite @CybeDefend` in that channel. Slack refuses the messages of an app that is not a member of the channel, public or private.
   </Step>
 </Steps>
-
-<Note>
-**Private channels:** The CybeDefend bot cannot auto-join private channels. You must invite it manually with `/invite @CybeDefend` inside the channel before notifications can be delivered.
-</Note>
 
 To **remove** the mapping, click the **×** next to the channel name. The project will stop sending notifications to Slack but the workspace integration remains active.
 
 ---
 
+## 3. Turn On the Messages You Want
+
+A channel alone sends nothing. On the same page, **Settings → Notifications**, turn on the **Slack** switch of each message the project should send. Each change is saved at once.
+
+| Switch | What the channel receives |
+|---|---|
+| **Zero-day alerts** | A message when a newly disclosed vulnerability of a selected severity affects the project. Choose the severities under **Zero-day severity filter**: **Critical** and **High** at first. |
+| **Scan complete** | A message when a scan of the project ends |
+| **Weekly report**, **Monthly report** | One message for the project, unless it has no open finding |
+
+The **Slack** switches stay greyed out until your organization has connected Slack. The **Email** switches next to them are described in [E-mail](/latest/notifications/email).
+
+---
+
 ## Notification Anatomy
 
-All CybeDefend Slack messages share a consistent layout: a colored sidebar indicating severity, a header with the project name, a compact breakdown, and an action button that deep-links into the CybeDefend dashboard.
+Every CybeDefend message has a colored sidebar, the project name, a short breakdown, and a button that opens the CybeDefend dashboard. Zero-day alerts are red and periodic reports are blue. On a **Scan Complete** message, the color gives the highest severity found:
 
 | Color | Meaning |
 |-------|---------|
 | 🔴 Red | At least one **Critical** finding |
 | 🟠 Orange | At least one **High** finding |
 | 🟡 Yellow | At least one **Medium** finding |
-| 🔵 Blue | Only **Low** findings, or informational |
-| 🟢 Green | Clean scan — no vulnerabilities |
+| 🔵 Blue | Only **Low** findings |
+| 🟢 Green | No vulnerabilities |
 
 ### Example: Scan Complete
 
@@ -125,22 +139,13 @@ my-frontend-app  —  `main`  ·  SAST · SCA
 🚨 Zero-Day Vulnerability Alert
 2 new vulnerabilities detected in api-backend
 
-🔴 CVE-2025-12345 — CRITICAL · CVSS 9.8
-🟠 CVE-2025-67890 — HIGH · CVSS 7.5
+🔴 CVE-2025-12345
+CRITICAL  ·  CVSS 9.8
+🟠 CVE-2025-67890
+HIGH  ·  CVSS 7.5
 
 [ View Details ]
 ```
-
----
-
-## Permissions Reference
-
-| Action | CybeDefend permission | Scope |
-|--------|----------------------|-------|
-| Connect / disconnect Slack | `manage_integration` | Organization |
-| List workspace channels | `manage_integration` | Organization |
-| Map a channel to a project | `manage_integration` + `update` | Organization + Project |
-| View a project's mapped channel | `start_scan` | Project |
 
 ---
 
@@ -153,12 +158,12 @@ Disconnecting Slack removes the integration **and all project channel mappings**
     Organization settings → Integrations → **Slack**.
   </Step>
   <Step title="Click Disconnect">
-    Confirm in the dialog. CybeDefend will revoke the bot token and delete the workspace mapping.
+    Confirm in the dialog. CybeDefend deletes the bot token it holds and the channel mapping of every project.
   </Step>
 </Steps>
 
 <Warning>
-Disconnecting is **irreversible from the dashboard**: project–channel mappings are deleted on disconnect. You will need to reconfigure them after re-installing the app.
+If you connect Slack again later, you will have to pick a channel for each project again.
 </Warning>
 
 ---
@@ -167,16 +172,16 @@ Disconnecting is **irreversible from the dashboard**: project–channel mappings
 
 <CardGroup cols={2}>
   <Card title="Encrypted Tokens" icon="lock">
-    The Slack bot token is encrypted at rest using **AES-256-GCM** before being stored in CybeDefend's database.
+    The Slack bot token is encrypted at rest with **AES-256-GCM**.
   </Card>
   <Card title="Least-Privilege Scopes" icon="shield-check">
-    The integration requests only the scopes needed to list channels and post messages — no message reading, no user identity scopes.
+    The integration requests only the scopes needed to list channels and post messages: no message reading, no user identity scopes.
   </Card>
   <Card title="No Code in Messages" icon="code">
-    CybeDefend never sends source code, secrets, or vulnerable file contents to Slack. Messages only include metadata (counts, severities, CVE IDs, deep links).
+    CybeDefend never sends source code, secrets, or vulnerable file contents to Slack. Messages only include metadata (counts, severities, CVE IDs, package and branch names, links).
   </Card>
   <Card title="Revoke Anytime" icon="rotate-left">
-    Disconnecting from CybeDefend revokes the bot token. You can also remove the app directly from your Slack workspace admin panel.
+    Disconnecting deletes the bot token CybeDefend holds. To revoke its access in Slack as well, remove the app from your Slack workspace.
   </Card>
 </CardGroup>
 
@@ -186,10 +191,11 @@ Disconnecting is **irreversible from the dashboard**: project–channel mappings
 
 <AccordionGroup>
   <Accordion title="No notifications are arriving" icon="circle-question">
+    - Check that the **Slack** switch of the message is on (Project → Settings → Notifications): they are all off at first.
     - Verify the workspace is still **Connected** in Organization settings → Integrations.
     - Confirm the project has a channel mapped (Project → Settings → Notifications).
-    - For **private channels**, ensure the CybeDefend bot has been invited with `/invite @CybeDefend`.
-    - Check that your organization is not in a **read-only** billing state — notification dispatch is gated by writability.
+    - Make sure the CybeDefend bot is a member of the channel: type `/invite @CybeDefend` in it.
+    - Check that your organization is not in [read-only mode](/latest/plateform-overview/plan-&-pricing/manage-billing-subscription#when-the-trial-is-used-up), for example because its trial is used up: no notification is sent then.
   </Accordion>
 
   <Accordion title="The channel selector is empty" icon="list">
@@ -203,10 +209,10 @@ Disconnecting is **irreversible from the dashboard**: project–channel mappings
   </Accordion>
 
   <Accordion title="`not_in_channel` error" icon="user-slash">
-    The bot tried to post in a channel it is not a member of. For public channels, re-select the channel in the project settings — CybeDefend will attempt to auto-join. For private channels, invite the bot manually.
+    The bot tried to post in a channel it is not a member of. Type `/invite @CybeDefend` in the channel.
   </Accordion>
 </AccordionGroup>
 
 ---
 
-**Related:** [Managing Vulnerabilities](/latest/managing-vulnerabilities/project-vulnerability-list) · [Policy Management](/latest/plateform-overview/key-features/policy-management) · [Account Setup](/latest/get-started/account-setup/assigning-roles)
+**Related:** [E-mail](/latest/notifications/email) · [Managing Vulnerabilities](/latest/managing-vulnerabilities/project-vulnerability-list) · [Policy Management](/latest/plateform-overview/key-features/policy-management) · [Account Setup](/latest/get-started/account-setup/assigning-roles)

@@ -1,53 +1,44 @@
 ---
 title: "Jenkins Setup for Local Code Scanning"
-description: "Integrate CybeDefend’s local scanning into a Jenkins pipeline without exposing your code externally."
+description: "Run CybeDefend scans from a Jenkins pipeline, without giving CybeDefend access to your repository."
 icon: "jenkins"
 ---
 
-**Jenkins** is a widely used CI/CD tool that you can host on-prem or in the cloud. By installing the **CybeDefend CLI** on your Jenkins agent, you can securely run scans locally and upload the results to CybeDefend.
+**Jenkins** is a widely used CI/CD tool that you can host on-prem or in the cloud. The **CybeDefend CLI**, run from your Jenkins agent, uploads the checked-out code to CybeDefend, which scans it.
 
 ## Requirements
 
-1. **Personal Access Token (PAT)**  
-   Follow [Personal Access Tokens (PAT)](/latest/code-scanning/local-code-scanning/introduction-api-key) to generate and store a PAT in Jenkins credentials (e.g., `CYBEDEFEND_PAT`).
-2. **Operating System**  
-   Jenkins agent must be on a supported OS (Linux x86_64, Windows, macOS). For Linux, ensure `glibc >= 2.27`.
-3. **Sufficient Resources**  
-   At least 2–4 GB RAM, plus the recommended disk space for your repo.
+- **Personal Access Token (PAT)**: Follow [Personal Access Tokens (PAT)](/latest/code-scanning/local-code-scanning/introduction-api-key) to create one. Store it in Jenkins as a **Secret text** credential, and bind it to the environment variable `CYBEDEFEND_PAT` in your job.
+- **Project ID**: [create the project](/latest/get-started/project-management/create-project) in CybeDefend first, then click **Copy Project ID** next to its name. A scan does not create it for you. Pass it to the job as `CYBEDEFEND_PROJECT_ID`.
+- **Agent**: Linux (x86), Windows or macOS, with access to the internet.
 
 <Note>
-By default, we recommend scanning the <strong>main</strong> (or <strong>master</strong>) branch to avoid mixing partial results across multiple branches.
+Two flags depend on your organization:
+- Add `--region eu` to every command if your account is in the EU region. The CLI uses `us` by default.
+- Add `--policy-check=false` to the scan if your plan does not include [policies](/latest/plateform-overview/key-features/policy-management) (Team plan and above). Without it, the command exits with code `1` once the scan has ended.
 </Note>
 
 ---
 
 ## Option 1: Docker-Based Scanning
 
-If your Jenkins agent supports Docker, run the **CybeDefend** scanner image:
-
-1. **Create a New Jenkins Project**  
-   - Choose **Pipeline** or **Freestyle** with a Docker step.
-2. **Configure Docker**  
-   Make sure your agent can run containers.
-3. **Build Step**:
+If your Jenkins agent supports Docker, run the **CybeDefend CLI** image in a shell build step:
 
 ```bash
 docker run --rm \
-  -v $WORKSPACE:/app \
-  -w /app \
-  -e CYBEDEFEND_PAT=$CYBEDEFEND_PAT \
-  cybedefend/local-scanner:latest \
-  cybedefend scan . --project-id $CYBEDEFEND_PROJECT_ID --ci
+  -v "$WORKSPACE":/src \
+  -w /src \
+  -e CYBEDEFEND_PAT \
+  ghcr.io/cybedefend/cybedefend-cli:latest \
+  scan --dir . --project-id "$CYBEDEFEND_PROJECT_ID" --branch main --ci
 ```
 
 ### Explanation
-- **-v $WORKSPACE:/app**: Mount your code from Jenkins into `/app`.
-- **cybedefend/local-scanner:latest**: Our Docker image containing the CLI.
+- **-v "$WORKSPACE":/src**: Mounts your code from Jenkins into the container.
+- **-e CYBEDEFEND_PAT**: Passes the variable to the container without writing its value in the command.
+- **scan**: The image already starts the CLI, so the command begins with `scan`.
+- **--branch**: The branch the results are stored on in CybeDefend (`main` by default).
 - **--ci**: Outputs minimal logs for a clean pipeline.
-
-<Accordion icon="box" title="Tagging the main branch only">
-  <p>We suggest setting <strong>Branch Specifier</strong> to main or master in your Jenkins job, so scans remain consistent.</p>
-</Accordion>
 
 ---
 
@@ -56,33 +47,30 @@ docker run --rm \
 1. **Download the Binary**  
    In a shell build step:
    ```bash
-   curl -L https://github.com/CybeDefend/cybedefend-cli/releases/download/v1.0.0/cybedefend-linux-amd64 -o cybedefend
-   chmod +x cybedefend
-   sudo mv cybedefend /usr/local/bin/
+   curl -fL https://github.com/CybeDefend/cybedefend-cli/releases/latest/download/cybedefend-linux-amd64 -o /tmp/cybedefend
+   chmod +x /tmp/cybedefend
+   sudo mv /tmp/cybedefend /usr/local/bin/
    ```
 2. **Run the Scan**  
    ```bash
-   cybedefend scan . \
-     --project-id $CYBEDEFEND_PROJECT_ID \
+   cybedefend scan --dir . \
+     --project-id "$CYBEDEFEND_PROJECT_ID" \
+     --branch main \
      --ci
    ```
-
-<Note>
-If this is your first time scanning the repo, a new project is created in CybeDefend. On subsequent scans, results are appended under the same <strong>Project ID</strong>.
-</Note>
 
 ---
 
 ## Checking Results
 
 - **Jenkins Console Output**: Quick summary of discovered vulnerabilities.  
-- **CybeDefend “results” command**: Add a new step to fetch more detailed results in JSON, HTML, or SARIF.  
+- **CybeDefend “results” command**: Add a new step to save the findings to a JSON, HTML, SARIF or Markdown file.  
 - **CybeDefend Dashboard**: Provides an in-depth view, charts, and historical vulnerability data.
 
 <Warning>
-For large repos, scanning may take a few minutes. Adjust <strong>Timeout</strong> settings accordingly.
+The job waits until the scan ends: give it a long enough timeout. To start the scan without waiting for its results, add `--wait=false`.
 </Warning>
 
 <Tip>
-Consider gating a release by parsing CLI output or exit codes, failing the build if high-severity issues remain.
+To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
 </Tip>

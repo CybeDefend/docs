@@ -1,0 +1,75 @@
+---
+title: "Security Reports"
+description: "Generate OWASP Top 10, CWE Top 25, license, EU AI Act and scanner reports for a project, a team or the whole organization, and download a project's SBOM."
+---
+
+<Note>
+Reports and the SBOM are available on the Team plan and above, and during the trial. **Reports by Scanner Type** are part of **Enterprise** only. If a report is not offered to you, ask an organization administrator.
+</Note>
+
+## Which Findings Each Report Covers
+
+| Report | Built from | Generate it for |
+|---|---|---|
+| **OWASP Top 10** | SAST, IaC, SCA and container findings | A project, a team, a selection of projects or the organization |
+| **CWE Top 25** | SAST, IaC, SCA and container findings | A project, a team, a selection of projects or the organization |
+| **EU AI Act Compliance Report (Annex IV)** | The project's [AI-BOM](/latest/plateform-overview/key-features/ai-bom) | A project, a team, a selection of projects or the organization |
+| **Licenses** | The licenses of the dependencies found by SCA, by [category](/latest/plateform-overview/key-features/license-compliance) | A team, a selection of projects or the organization |
+| **Reports by Scanner Type** | The findings of the scanners you tick: SAST, SCA, IaC, secrets, container, CI/CD, and the AI-BOM | A project |
+| **SBOM** | The components found by SCA | A project |
+
+<Warning>
+Secrets and CI/CD findings are not in the **OWASP Top 10** and **CWE Top 25** reports. If an auditor needs them, generate **Reports by Scanner Type** with these two scanners ticked.
+</Warning>
+
+## Generate a Report for a Project
+
+1. Open the project's **Reports** page.
+2. Choose the **Branch**. A report covers one branch, and the project's reference branch is selected for you.
+3. Choose the **Format**: JSON (the default), HTML or PDF.
+4. Leave **Detailed Report** on to include details and examples, or turn it off for a shorter report.
+5. Click **Generate** on the report you want, then **Download** once it is ready.
+
+**Reports by Scanner Type** have their own settings: tick the scanners to put in the document (all of them are ticked at first), choose PDF (the default), HTML, Markdown or JSON, then click **Generate report**.
+
+With [Cybe Analysis](/latest/agent-ai-integration/cybe-analysis-detail#in-your-reports) on, the detailed reports in HTML and PDF print its verdict on the findings it reviewed.
+
+### SBOM
+
+The SBOM is a CycloneDX file in JSON, downloaded from the same page. There is one per project, for the whole project and not for one branch. It is produced by scans: a project that has not been scanned yet shows **No SBOM Available**.
+
+You can also read it over the API: see [Get the SBOM of a project](/latest/api-reference/endpoint/results-&-vulnerabilities/get-sbom-report-for-a-project).
+
+## Generate a Report for a Team or the Organization
+
+1. Open **Security Reports** in the sidebar.
+2. Choose the scope: **Organization report** for every project, **Team report** for the projects of one team, or **Custom report** for the projects you pick.
+3. Choose the options:
+
+   | Option | Values |
+   |---|---|
+   | **Report Type** | **OWASP Top 10**, **CWE Top 25**, **Licenses** or **EU AI Act** |
+   | **Format** | PDF (the default), HTML or JSON |
+   | **Report Detail Level** | **Detailed** (the default) or **Summary** |
+   | **Branch Filter** | **All Branches** (the default), **Reference Branch Only** or **Selected Branches** |
+
+4. Generate the report. It downloads when it is ready, which can take a few minutes for a large scope.
+
+<Tip>
+From a terminal or a pipeline, use the `cybedefend report` commands of the [CLI](/latest/code-scanning/local-code-scanning/cli-options): `owasp`, `cwe`, `sbom`, `org`, `team` and `batch`. The last three make OWASP Top 10 and CWE Top 25 reports only.
+</Tip>
+
+## Stored Reports
+
+The reports you generate are kept under **Stored reports**, on the page you generated them from, where you can **Download** or **Delete** them. Each one shows how many days it has left.
+
+| Plan | Kept for | Reports per organization |
+|---|---|---|
+| Trial and Team | 90 days | 500 |
+| Enterprise | 365 days | 1,000 |
+
+Once the organization stores its maximum, a new report is refused until you delete one.
+
+<Warning>
+A report is erased when its time is up, and a deleted report cannot be recovered. Download the ones you must keep longer, for an audit for example.
+</Warning>

@@ -2,6 +2,7 @@
 title: 'List Scaleway Namespaces'
 description: 'List container registry namespaces accessible with stored credentials'
 api: 'GET /integrations/scaleway/container-registry/project/{projectId}/credentials/{credentialId}/namespaces'
+authMethod: 'bearer'
 ---
 
 ## Path Parameters
@@ -23,10 +24,6 @@ api: 'GET /integrations/scaleway/container-registry/project/{projectId}/credenti
 <ParamField query="pageSize" type="number">
   Number of items per page. Default: `20`
 </ParamField>
-
-## Authorization
-
-Requires `read` permission on the project.
 
 ## Response
 

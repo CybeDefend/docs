@@ -1,27 +1,28 @@
 ---
 title: "Scan Project Parameters"
-description: "Configure your scan settings: choose scanner types, enable fast scanning, and set vulnerability severity levels."
+description: "Choose which scanners run on a project, the severities each one reports, and the dependency and AI options."
 ---
 
 In CybeDefend, you can customize your scans by adjusting key parameters in **Project Settings** → **Scanning**. This guide covers the essential scan configuration options.
-
-<Frame>
-  <img src="/images/get-started/general-information/scan-settings-overview.png" alt="Scan Settings Overview" style={{ borderRadius: '0.5rem' }} />
-</Frame>
 
 ---
 
 ## Scanner Types
 
-CybeDefend supports multiple security scanning methods. Enable the scanners that match your project needs:
+CybeDefend supports multiple security scanning methods. Under **Types of analyzes**, turn on the scanners that match your project needs. Once a scanner is on, **Configure** opens its options.
 
 ### SAST (Static Application Security Testing)
 
-Analyzes source code for security vulnerabilities before runtime.
+Analyzes source code and CI/CD pipeline configurations for security vulnerabilities before runtime.
 
 ### SCA (Software Composition Analysis)
 
-Inspects open-source dependencies and libraries for known vulnerabilities.
+Inspects open-source dependencies and libraries for known vulnerabilities. **Configure** also offers these options, all on by default:
+
+- **Development Dependencies**: include development dependencies in the scan
+- **Transitive Dependencies**: include the packages your dependencies pull in
+- **Reachability Priority Adjustment**: raise the priority of vulnerabilities in packages your code uses, and set it to very low for unused packages
+- **Reachability Auto-Ignore**: set the vulnerabilities of unused packages to **Ignored**
 
 ### IaC (Infrastructure as Code)
 
@@ -29,11 +30,15 @@ Detects misconfigurations in infrastructure definitions (Terraform, Kubernetes, 
 
 ### Container
 
-Scans container images for vulnerabilities in base images, packages, and configurations.
+Scans container images for vulnerabilities in base images, packages, and configurations. Container image scanning is available on the Pro plan and above.
 
-<Frame>
-  <img src="/images/get-started/general-information/type-of-scanning.png" alt="Scanning Methods" style={{ borderRadius: '0.5rem' }} />
-</Frame>
+### Secret Detection
+
+Finds hardcoded credentials, API keys and tokens in your source code, and in the git history of a repository linked through GitHub or GitLab. SAST does not report them: keep this scanner on to find them.
+
+### AI-BOM and EU AI Act
+
+Inventories the AI components of your code (models, datasets, agents, MCP servers) and maps them to the obligations of the EU AI Act. [AI-BOM and the EU AI Act report](/latest/plateform-overview/key-features/ai-bom) are available on the Team plan and above.
 
 <Tip>
 We recommend **enabling all scanners** for comprehensive security coverage across your entire stack.
@@ -43,7 +48,7 @@ We recommend **enabling all scanners** for comprehensive security coverage acros
 
 ## Vulnerability Severity Levels
 
-Select which **severity levels** to include in your scan results:
+For each scanner except AI-BOM, click **Configure**, select under **Severity of vulnerability analyzed** which **severity levels** to include in your scan results, then click **Update Configuration**:
 
 - **Critical**: Immediate security risks requiring urgent action
 - **High**: Serious vulnerabilities that should be prioritized
@@ -54,20 +59,20 @@ Select which **severity levels** to include in your scan results:
   <img src="/images/get-started/general-information/severity-choice.png" alt="Vulnerability Severity Choice" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
-Unchecked severity levels will not appear in your results, allowing you to focus on the most critical findings.
+Unchecked severity levels will not appear in your results, allowing you to focus on the most critical findings. Known malicious packages are always reported, as critical.
 
 <Note>
-This setting filters scan results only—it does not impact scanning time or depth.
+This setting filters scan results only: it does not impact scanning time or depth.
 </Note>
 
 ---
 
 ## AI-Powered Features
 
-For advanced vulnerability analysis and remediation, CybeDefend offers AI agent features that can be enabled in project settings:
+For advanced vulnerability analysis and remediation, CybeDefend offers AI agent features:
 
-- **Cybe Analysis**: Intelligent false positive detection and vulnerability triage
-- **Cybe AutoFix**: Automated fix generation with pull/merge requests
+- **Cybe Analysis**: Intelligent false positive detection and vulnerability triage. Turn on **Analyze and prioritize vulnerabilities with Cybe** in the same **Scanning** settings
+- **Cybe AutoFix**: Automated fix generation with pull/merge requests. Turn on **Cybe Auto Fix** in the same settings, shown when the project is linked to a GitHub or GitLab repository
 - **Cybe Security Champion**: Interactive security guidance and chatbot
 
 <Info>
@@ -80,10 +85,6 @@ Learn more about configuring AI features in the [Agent & AI Integration](/latest
 
 After adjusting scan parameters:
 
-1. **Save your settings** in the project configuration
-2. **Trigger a new scan** manually or wait for automatic scanning
+1. **Save your settings**: turning a scanner on or off is saved at once, the options behind **Configure** are saved when you click **Update Configuration**
+2. **Trigger a new scan**: your changes apply from the next one. Click **Start Scan** in the project, or push a commit to the monitored branch if the project is linked to a repository and **Scan on every commit** is on in **Project Settings** → **General**
 3. **Review results** in your project dashboard
-
-<Tip>
-Balance **scan coverage** and **speed** based on your development stage. Use fast scanning for rapid iterations, and comprehensive scanning for releases.
-</Tip>

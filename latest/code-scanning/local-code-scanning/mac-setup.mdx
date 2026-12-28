@@ -22,14 +22,15 @@ This guide walks you through installing the **CybeDefend CLI** on macOS, ensurin
 brew tap cybedefend/cli
 brew install cybedefend
 ```
-Check version:
+
+Homebrew can install an older version than the [latest release](https://github.com/CybeDefend/cybedefend-cli/releases). Check which one you have:
 ```bash
 cybedefend version
 ```
 
 ### 2. Direct Download
 
-1. **Download**: `cybedefend-darwin-amd64` (for Intel) or `cybedefend-darwin-arm64` (for M1/M2) from [Releases](https://github.com/CybeDefend/cybedefend-cli/releases).  
+1. **Download**: `cybedefend-darwin-amd64` (for Intel) or `cybedefend-darwin-arm64` (for Apple Silicon) from [Releases](https://github.com/CybeDefend/cybedefend-cli/releases).  
 2. **Make Executable**:
    ```bash
    chmod +x cybedefend-darwin-*
@@ -65,8 +66,9 @@ If you encounter a macOS Gatekeeper prompt, right-click the binary in Finder →
    ```
 4. **Check Results**  
    ```bash
-   cybedefend results --project-id YOUR_PROJECT_ID --all
+   cybedefend results --project-id YOUR_PROJECT_ID
    ```
+   The findings are saved to `results.json` in the current folder.
    
 <Tip>
 You can also store your PAT in the <strong>CYBEDEFEND_PAT</strong> environment variable to avoid typing it each time:
