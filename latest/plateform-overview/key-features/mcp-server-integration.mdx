@@ -93,7 +93,7 @@ The `cybe.mcp` lines are calls to Cybe MCP. The `claude` lines are the agent's o
 ## Privacy, isolation and audit trail
 
 - **Region pinning.** EU MCP traffic stays on EU infrastructure (Scaleway, Paris). US MCP traffic stays on Google Cloud (US). The two regions are independent CybeDefend tenants. They do not share storage, identity or audit trail.
-- **No data crosses to a third-party LLM.** CybeDefend operates its own AI inference layer using open-weight Mistral models self-hosted on Scaleway. We do **not** call Anthropic, OpenAI or Google AI APIs. When *you* connect Claude Code or Cursor to our MCP, that agent runs on the agent vendor's infrastructure under your contract with that vendor; CybeDefend's role is only to answer the agent's tool calls.
+- **AI models depend on your plan.** On the Enterprise plan, CybeDefend hosts the models. On the other plans, AI requests are processed by our partner Mistral AI. Your code and prompts are never used to train a model: see [LLM Usage & Privacy](/latest/plateform-overview/security-privacy/llm-usage-privacy). When *you* connect Claude Code or Cursor to our MCP, that agent runs on the agent vendor's infrastructure under your contract with that vendor; CybeDefend's role is only to answer the agent's tool calls.
 - **No code is stored at the MCP layer.** Every tool call is answered as the user who signed in, and the response goes straight back to the agent. The MCP server keeps nothing at rest.
 - **Every change to a finding is traceable.** A change the agent makes with `update_vulnerability` or `set_exploitability` appears in the finding's history under your name, with its date.
 

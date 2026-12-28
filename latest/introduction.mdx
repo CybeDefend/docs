@@ -64,7 +64,7 @@ Security teams evaluating CybeDefend usually want this answer before anything el
 
 **If you enable the AI features that learn your repository's conventions**, we additionally keep a business-logic knowledge graph. It holds **file paths and a short description of what each file does. It does not contain your source code.** Deleting the project deletes its graph, and disabling the AI features stops it being built.
 
-**AI inference runs on open-weight models we host ourselves**, inside the region you selected: Scaleway for the EU region, Google Cloud for the US region. No code and no prompt is sent to any third-party AI API. Nothing crosses the regional boundary. Nothing you submit trains any model.
+**The AI models depend on your plan.** On the Enterprise plan, CybeDefend hosts the models. On the other plans, AI requests are processed by our partner Mistral AI. Your code and prompts are never used to train a model. See [LLM Usage & Privacy](/latest/plateform-overview/security-privacy/llm-usage-privacy).
 
 **Certifications.** CybeDefend is **GDPR compliant** and **SOC 2 Type II compliant**. The SOC 2 Type II report is available under NDA on request: see the [Security page](https://www.cybedefend.com/en/security). Our ISO 27001 audit is in progress. Certifications listed in this documentation for Scaleway or Google Cloud belong to those providers and describe the infrastructure we run on, not CybeDefend itself.
 
