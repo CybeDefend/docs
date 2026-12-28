@@ -2,6 +2,7 @@
 title: 'Toggle Package License Ignore'
 description: 'Toggle the ignore status for a package in license analysis'
 api: 'PUT /project/{projectId}/sca/packages/{packageId}/license-ignore'
+authMethod: 'bearer'
 ---
 
 ## Path Parameters
@@ -13,10 +14,6 @@ api: 'PUT /project/{projectId}/sca/packages/{packageId}/license-ignore'
 <ParamField path="packageId" type="string" required>
   The UUID of the SCA package
 </ParamField>
-
-## Authorization
-
-Requires `change_vulnerability_state` permission on the project.
 
 ## Request Body
 

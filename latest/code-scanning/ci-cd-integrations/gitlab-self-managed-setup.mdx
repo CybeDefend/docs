@@ -4,17 +4,17 @@ description: "Integrate the CybeDefend CLI into a GitLab Self-Managed CI/CD pipe
 icon: "gitlab"
 ---
 
-This guide shows you how to run **CybeDefend local scans** within a **GitLab Self-Managed** environment. It’s ideal if you want to keep your code in-house and still benefit from automated security checks.
+This guide shows you how to run **CybeDefend** scans from a **GitLab Self-Managed** pipeline, without giving CybeDefend access to your GitLab instance: the CLI uploads the checked-out code, and CybeDefend scans it.
 
 ## Prerequisites
 
-1. **Personal Access Token (PAT)**  
-   Ensure you've already created a PAT in the CybeDefend dashboard. If not, see [Personal Access Tokens (PAT)](/latest/code-scanning/local-code-scanning/introduction-api-key).
-2. **CybeDefend CLI**  
-   You can either install the CLI directly in your job container or use a Docker image containing the CLI.
+- **Personal Access Token (PAT)**: Create one via [Personal Access Tokens (PAT)](/latest/code-scanning/local-code-scanning/introduction-api-key). Store it in **Settings → CI/CD → Variables** as `CYBEDEFEND_PAT`, masked.
+- **Project ID**: [create the project](/latest/get-started/project-management/create-project) in CybeDefend first, then click **Copy Project ID** next to its name. A scan does not create it for you. Store it as the variable `CYBEDEFEND_PROJECT_ID`.
 
 <Note>
-The <strong>--ci</strong> flag in CybeDefend’s CLI disables colors and fancy formatting, providing minimal, script-friendly output. 
+Two flags depend on your organization:
+- Add `--region eu` to every command if your account is in the EU region. The CLI uses `us` by default.
+- Add `--policy-check=false` to the scan if your plan does not include [policies](/latest/plateform-overview/key-features/policy-management) (Team plan and above). Without it, the command exits with code `1` once the scan has ended.
 </Note>
 
 ---
@@ -29,11 +29,10 @@ security_scan_job:
   image: ubuntu:latest
   stage: security-scan
   script:
-    - apt-get update && apt-get install -y curl
-    - curl -L https://github.com/CybeDefend/cybedefend-cli/releases/download/v1.0.0/cybedefend-linux-amd64 -o cybedefend
-    - chmod +x cybedefend
-    - mv cybedefend /usr/local/bin/
-    - cybedefend scan --dir . --ci --project-id $CYBEDEFEND_PROJECT_ID
+    - apt-get update && apt-get install -y curl ca-certificates
+    - curl -fL https://github.com/CybeDefend/cybedefend-cli/releases/latest/download/cybedefend-linux-amd64 -o /usr/local/bin/cybedefend
+    - chmod +x /usr/local/bin/cybedefend
+    - cybedefend scan --dir . --ci --project-id $CYBEDEFEND_PROJECT_ID --branch $CI_COMMIT_REF_NAME
   only:
     - main
 ```
@@ -41,12 +40,22 @@ security_scan_job:
 ### Key Points
 
 - **Use the "security-scan" stage** or any custom stage relevant to your pipeline.  
-- **Install CLI**: Basic `curl` commands to grab the binary.  
-- **Run the scan**: Provide `--dir .` to scan current working directory.  
-- **Env Variables**: `$CYBEDEFEND_PAT` and `$CYBEDEFEND_PROJECT_ID` are stored in GitLab's CI/CD Variables.
+- **Install CLI**: Basic `curl` commands to grab the latest release.  
+- **Run the scan**: Provide `--dir .` to scan the current working directory. `--ci` keeps the output minimal. `--branch` is the branch the results are stored on in CybeDefend (`main` by default).
+- **Env Variables**: The CLI reads `CYBEDEFEND_PAT` from GitLab's CI/CD variables. If you mark the variable as protected, only the pipelines of protected branches get it.
 
-<Accordion icon="alert-triangle" title="Using Docker Instead">
-  <p>If you prefer Docker-based scanning, create or pull an image with <strong>cybedefend</strong> pre-installed, then run the scan inside a container in your pipeline.</p>
+<Accordion icon="docker" title="Using Docker Instead">
+The CLI also comes as an image. Override its entrypoint, and call the CLI by its full path:
+
+```yaml
+security_scan_job:
+  image:
+    name: ghcr.io/cybedefend/cybedefend-cli:latest
+    entrypoint: [""]
+  stage: security-scan
+  script:
+    - /app/cybedefend scan --dir . --ci --project-id $CYBEDEFEND_PROJECT_ID --branch $CI_COMMIT_REF_NAME
+```
 </Accordion>
 
 ---
@@ -56,12 +65,16 @@ security_scan_job:
 After the job completes, you can:
 
 - **Check the CLI output** for immediate details.  
-- **Use the CLI ‘results’ command** to fetch a more comprehensive vulnerability listing:
+- **Use the CLI ‘results’ command** to save the findings to a file:
   ```bash
-  cybedefend results --project-id $CYBEDEFEND_PROJECT_ID --all --output html
+  cybedefend results --project-id $CYBEDEFEND_PROJECT_ID --branch $CI_COMMIT_REF_NAME --output html --filename results.html
   ```
 - **Visit CybeDefend Dashboard** to see a full breakdown of vulnerabilities found during each pipeline run.
 
+<Warning>
+The job waits until the scan ends: give it a long enough timeout. To start the scan without waiting for its results, add `--wait=false`.
+</Warning>
+
 <Tip>
-For large codebases, consider caching dependencies to speed up builds – your security scans will remain unaffected as long as you keep scanning the final code or artifact.
+To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
 </Tip>

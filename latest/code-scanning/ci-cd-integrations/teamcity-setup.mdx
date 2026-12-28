@@ -4,70 +4,64 @@ description: "Quickly integrate local scanning with CybeDefend in a TeamCity pip
 icon: "server"
 ---
 
-Use **Docker** to run CybeDefend local scans in your TeamCity pipeline, keeping your code in-house while uploading only the needed data for security analysis.
+Use **Docker** to run CybeDefend scans from your TeamCity pipeline, without giving CybeDefend access to your repository: the CLI uploads the checked-out code, and CybeDefend scans it.
 
 ## Prerequisites
 
-- **Personal Access Token (PAT)**: [Create one](/latest/code-scanning/local-code-scanning/introduction-api-key) in your CybeDefend profile and store it as `CYBEDEFEND_PAT` in TeamCity parameters.
-- **Agent Permissions**: Ensure your self-hosted agent can install or run the CybeDefend CLI.
+- **Personal Access Token (PAT)**: [Create one](/latest/code-scanning/local-code-scanning/introduction-api-key) in your CybeDefend profile and store it as the TeamCity parameter `env.CYBEDEFEND_PAT`, of type **Password**. The `env.` prefix is what makes it an environment variable of the build.
+- **Project ID**: [create the project](/latest/get-started/project-management/create-project) in CybeDefend first, then click **Copy Project ID** next to its name. A scan does not create it for you. Store it as the parameter `env.CYBEDEFEND_PROJECT_ID`.
+- **Agent**: an agent that can run Docker containers and reach the internet.
 - **TeamCity Access**: Sufficient rights to modify your pipeline definition.
 
----
-
-## Best Practices
-
-- **Scan the main branch only**  
-  By default, all scan results unify under a single “main” or “master” branch in CybeDefend. Limiting scans to your default branch prevents mixing partial results from feature branches.
-- **Use Docker**  
-  This container-based approach simplifies environment setup, avoiding any installation overhead.
+<Note>
+Two flags depend on your organization:
+- Add `--region eu` to every command if your account is in the EU region. The CLI uses `us` by default.
+- Add `--policy-check=false` to the scan if your plan does not include [policies](/latest/plateform-overview/key-features/policy-management) (Team plan and above). Without it, the command exits with code `1` once the scan has ended.
+</Note>
 
 ---
 
 ## Example TeamCity Configuration (YAML)
 
-If you’re using a YAML-based approach or the TeamCity DSL, a **script** build step might look like:
-
 ```yaml
 jobs:
   local_security_scan:
+    name: CybeDefend Local Scan
     steps:
       - type: script
         name: CybeDefend Local Scan
-        docker-image: cybedefend/local-scanner:latest
-        script-content: >-
-          cybedefend scan ./ --ci 
-            --project-id %CYBEDEFEND_PROJECT_ID%
+        docker-image: ghcr.io/cybedefend/cybedefend-cli:latest
+        script-content: |-
+          /app/cybedefend scan --dir . --ci \
+            --project-id "$CYBEDEFEND_PROJECT_ID" \
+            --branch main
 ```
 
 ### Explanation
 
-- **docker-image**: Points to a Docker image (e.g., cybedefend/local-scanner) that already has the CybeDefend CLI installed.
-- **script-content**: Runs `cybedefend scan`, zipping your current directory (`./`) and securely uploading it to CybeDefend.
+- **docker-image**: The CybeDefend CLI image. In it, the CLI is `/app/cybedefend`.
+- **script-content**: Runs `cybedefend scan`, zipping your current directory and uploading it to CybeDefend.
 - **--ci**: Outputs minimal logs for a cleaner CI experience.
-- **Environment Variables**: `%CYBEDEFEND_PAT%` and `%CYBEDEFEND_PROJECT_ID%` are typically stored in **TeamCity** → **Project Settings** → **Parameters**, masking sensitive data.
-
-<Note>
-If this is your first time scanning the repo, CybeDefend will automatically create a new project (assuming the <strong>Project ID</strong> is valid or left empty to be generated). Subsequent scans append results to the same project.
-</Note>
+- **--branch**: The branch the results are stored on in CybeDefend (`main` by default).
 
 ---
 
 ## Verifying Results
 
 1. **Console Output**  
-   After the step finishes, TeamCity logs display a summary of any critical or high-severity issues.
+   After the step finishes, TeamCity logs display a summary of the findings.
 2. **Further Exploration**  
-   Add a subsequent step to fetch results in JSON, HTML, or SARIF formats:
+   Add a subsequent step, with the same image, to save the findings to a JSON, HTML, SARIF or Markdown file:
    ```bash
-   cybedefend results --project-id %CYBEDEFEND_PROJECT_ID% --output sarif --all
+   /app/cybedefend results --project-id "$CYBEDEFEND_PROJECT_ID" --branch main --output sarif --filename results.sarif
    ```
 3. **CybeDefend Dashboard**  
    Visit your CybeDefend account to see the complete vulnerability list, including severity breakdowns and recommended fixes.
 
 <Warning>
-For large codebases, scanning can take a few minutes. Make sure your TeamCity job does not have overly strict timeouts.
+The job waits until the scan ends: give it a long enough timeout. To start the scan without waiting for its results, add `--wait=false`.
 </Warning>
 
 <Tip>
-You can restrict scanning to <strong>main</strong> by adjusting your TeamCity triggers. This avoids mixing partial or experimental features in your final security reports.
+To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
 </Tip>

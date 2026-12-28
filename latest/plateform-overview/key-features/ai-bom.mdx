@@ -1,13 +1,17 @@
 ---
 title: 'AI-BOM & EU AI Act Compliance'
-description: 'Inventory every AI component in your code — models, datasets, frameworks, agents, MCP servers, guardrails — and assess compliance with the EU AI Act'
+description: 'Inventory every AI component in your code (models, datasets, frameworks, agents, MCP servers, guardrails) and assess compliance with the EU AI Act'
 ---
 
 ## Overview
 
-The **AI-BOM** (AI Bill of Materials) scanner builds a complete inventory of the artificial intelligence and machine-learning components used by your project. It discovers AI models, ML frameworks, AI SDKs, datasets, vector stores, agents, MCP servers, guardrails and model weight files directly from your source code and dependency manifests — then maps each component to the obligations of **Regulation (EU) 2024/1689 (the EU AI Act)**.
+The **AI-BOM** (AI Bill of Materials) scanner builds a complete inventory of the artificial intelligence and machine-learning components used by your project. It discovers AI models, ML frameworks, AI SDKs, datasets, vector stores, agents, MCP servers, guardrails and model weight files directly from your source code and dependency manifests, then maps each component to the obligations of **Regulation (EU) 2024/1689 (the EU AI Act)**.
 
-AI-BOM is a dedicated scanner type, alongside SAST, SCA, Container, IaC and Secret scanning. Unlike the others, it does not report vulnerabilities — it produces a **structured inventory** of your AI supply chain and the regulatory context that applies to it.
+AI-BOM is a dedicated scanner type, alongside SAST, SCA, Container, IaC and Secret scanning. Unlike the others, it does not report vulnerabilities: it produces a **structured inventory** of your AI supply chain and the regulatory context that applies to it.
+
+<Note>
+AI-BOM and the EU AI Act report are available on the Team plan and above.
+</Note>
 
 <CardGroup cols={2}>
   <Card title="AI Component Inventory" icon="microchip">
@@ -16,8 +20,8 @@ AI-BOM is a dedicated scanner type, alongside SAST, SCA, Container, IaC and Secr
   <Card title="EU AI Act Mapping" icon="scale-balanced">
     Classifies each component by risk category and links it to the applicable articles and obligations
   </Card>
-  <Card title="CycloneDX 1.6 ML-BOM" icon="file-code">
-    Output follows the standard CycloneDX 1.6 Machine Learning profile, ready to export and share
+  <Card title="CycloneDX 1.6 Types" icon="file-code">
+    Describes each component with the types and fields of the CycloneDX 1.6 standard
   </Card>
   <Card title="Model Weight Detection" icon="cube">
     Detects and fingerprints loose model weight files (.safetensors, .gguf, .onnx, .pt…) on disk
@@ -28,7 +32,7 @@ AI-BOM is a dedicated scanner type, alongside SAST, SCA, Container, IaC and Secr
 
 ## What Gets Detected
 
-The AI-BOM scanner inventories AI/ML usage from several angles — imported packages, declared dependencies, hard-coded model identifiers and model files present in the repository.
+The AI-BOM scanner inventories AI/ML usage from several angles: imported packages, declared dependencies, hard-coded model identifiers and model files present in the repository.
 
 | Component family | Examples |
 |------------------|----------|
@@ -42,7 +46,7 @@ The AI-BOM scanner inventories AI/ML usage from several angles — imported pack
 | **Model weight files** | `.safetensors`, `.gguf`, `.ggml`, `.onnx`, `.pt`, `.pth`, `.h5`, `.pkl`, `.tflite`… |
 
 <Info>
-Regular dependencies that have nothing to do with AI are **not** included — the AI-BOM focuses exclusively on AI/ML-relevant components. Code-level vulnerabilities remain the job of the SAST and SCA scanners.
+The AI-BOM focuses on AI/ML components. A few common Python packages that your code imports, such as web frameworks, HTTP clients and data libraries, are listed too. Code-level vulnerabilities remain the job of the SAST and SCA scanners.
 </Info>
 
 ---
@@ -51,10 +55,10 @@ Regular dependencies that have nothing to do with AI are **not** included — th
 
 The scanner combines multiple detection layers so that components are found even when one signal is missing:
 
-1. **Dependency manifests** — parses Python `requirements*.txt`, `setup.py` and `pyproject.toml` to discover declared AI packages and pin their versions. UTF-8 and UTF-16 (Windows-generated) manifests are both supported.
-2. **Source code analysis** — scans source files for AI-related imports and for hard-coded model identifiers (e.g. `"gpt-4o"`, `"claude-..."`, `"meta-llama/Llama-..."`) that would otherwise go unrecorded.
-3. **Model weight files** — discovers model artifacts on disk by extension, records them as components and fingerprints them with a SHA-256 hash.
-4. **Version & evidence enrichment** — attaches versions from manifests and records the exact file location where each component was found.
+1. **Dependency manifests**: parses Python `requirements*.txt`, `setup.py` and `pyproject.toml` to discover declared AI packages and pin their versions. UTF-8 and UTF-16 (Windows-generated) manifests are both supported.
+2. **Source code analysis**: scans source files for AI-related imports and for hard-coded model identifiers (e.g. `"gpt-4o"`, `"claude-..."`, `"meta-llama/Llama-..."`) that would otherwise go unrecorded. A model identifier written behind a provider route, such as `"azure/gpt-4o"` or `"vertex_ai/veo-3.1-generate-001"`, is recognised too: its PURL names the model and the provider that publishes it (`pkg:openai/gpt-4o`), not the route.
+3. **Model weight files**: discovers model artifacts on disk by extension, records them as components and fingerprints them with a SHA-256 hash.
+4. **Version & evidence enrichment**: attaches versions from manifests and records the exact file location where each component was found.
 
 ### Coverage
 
@@ -77,7 +81,6 @@ Every component is classified using the **CycloneDX 1.6** native component types
 | `data` | Datasets, vector stores, retrieval sources |
 | `application` | AI app frameworks (Streamlit, Gradio, …) |
 | `container` | Inference engines and serving runtimes |
-| `file` | Loose model weight files detected on disk |
 
 ---
 
@@ -85,15 +88,13 @@ Every component is classified using the **CycloneDX 1.6** native component types
 
 For each detected component, the AI-BOM records a rich, standards-aligned set of fields:
 
-- **Identity** — `name`, `version`, `type`, `purl` (Package URL) and `source` (e.g. a model hub, a package registry, a Git repository, or a local file)
-- **Licenses** — SPDX identifiers extracted from the component, including composite expressions
-- **Evidence** — the file path (and line where available) proving where the component is used
-- **Hashes** — SHA-256 fingerprints for model weight files
-- **External references** — links to model cards, documentation and source repositories
-- **Model card** — for ML models, structured metadata such as model parameters, quantitative analysis and considerations (when available)
-- **Tags & metadata** — additional classification labels and key/value metadata
-
-The complete inventory is also available as a raw **CycloneDX 1.6 ML-BOM** JSON document that you can export and feed into other tools or share with auditors.
+- **Identity**: `name`, `version`, `type`, `purl` (Package URL) and `source` (e.g. a model hub, a package registry, a Git repository, or a local file)
+- **Licenses**: SPDX identifiers extracted from the component, including composite expressions
+- **Evidence**: the file path (and line where available) proving where the component is used
+- **Hashes**: SHA-256 fingerprints for model weight files
+- **External references**: links to model cards, documentation and source repositories
+- **Model card**: for ML models, structured metadata such as model parameters, quantitative analysis and considerations (when available)
+- **Tags & metadata**: additional classification labels and key/value metadata
 
 ---
 
@@ -125,6 +126,8 @@ A per-framework compliance report aggregates the analysis for a project and bran
 - Count of components flagged for systemic risk
 - Applicable **obligations** and **articles**, with the components each one applies to
 
+To share it with auditors, generate the **EU AI Act Compliance Report (Annex IV)** from the project's **Reports** page, in JSON, HTML or PDF.
+
 <Tip>
 The AI-BOM inventory and compliance report together form the kind of technical record (in the spirit of the EU AI Act's Annex IV) that you can present to demonstrate visibility over your AI supply chain.
 </Tip>
@@ -140,7 +143,7 @@ AI-BOM scanning is configured per project.
     Navigate to your project's scanning configuration, where you choose which analysis types to run (SAST, SCA, IaC, Container, Secret, AI-BOM).
   </Step>
   <Step title="Enable AI-BOM">
-    Turn on the **AI-BOM** analysis type for the project.
+    The **AI-BOM & EU AI Act compliance** analysis type is on for a new project. If it is off, turn it on.
   </Step>
   <Step title="Run a Scan">
     Launch a scan as usual. When it completes, the AI-BOM inventory and compliance report are available for the scanned branch.
@@ -153,9 +156,9 @@ AI-BOM scanning is configured per project.
 
 Once a scan completes, the AI-BOM results are available in the project dashboard:
 
-- **Component inventory** — the full list of detected AI components, filterable by **branch** and **component type**
-- **Per-component detail** — identity, licenses, evidence (where it was found), external references and model card metadata
-- **Compliance view** — the EU AI Act risk breakdown, GPAI / systemic-risk flags and the applicable obligations
+- **Component inventory**: the full list of detected AI components, filterable by **branch** and **component type**
+- **Per-component detail**: identity, licenses, evidence (where it was found), external references and model card metadata
+- **Compliance**: the EU AI Act risk of each component, its GPAI and systemic-risk flags, and the applicable obligations and articles
 
 ---
 
@@ -163,7 +166,7 @@ Once a scan completes, the AI-BOM results are available in the project dashboard
 
 <AccordionGroup>
   <Accordion title="Review High-Risk and Prohibited Components First">
-    Start with components mapped to the **Prohibited** and **High** risk categories — these carry the strongest regulatory obligations under the EU AI Act.
+    Start with components mapped to the **Prohibited** and **High** risk categories: these carry the strongest regulatory obligations under the EU AI Act.
   </Accordion>
 
   <Accordion title="Track GPAI and Systemic-Risk Models">
@@ -174,8 +177,8 @@ Once a scan completes, the AI-BOM results are available in the project dashboard
     AI models often ship under non-standard or restrictive licenses. Use the recorded license information to confirm your usage is permitted.
   </Accordion>
 
-  <Accordion title="Export the CycloneDX ML-BOM">
-    Export the raw CycloneDX 1.6 ML-BOM to share with auditors, feed into governance tooling, or keep as part of your technical documentation.
+  <Accordion title="Keep the EU AI Act Report">
+    Generate the EU AI Act Compliance Report (Annex IV) to share with auditors or keep as part of your technical documentation.
   </Accordion>
 
   <Accordion title="Re-scan on Every Branch">

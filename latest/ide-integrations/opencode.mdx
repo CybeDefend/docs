@@ -27,7 +27,7 @@ Looking for the CybeDefend editor extension (scans, DeepFix, gutter icons)? See 
 
 <Steps>
   <Step title="Install">
-    Run the installer, pick your region, and keep **OpenCode** ticked in the list of detected agents:
+    Run the installer, pick where to set it up (asked when you run it in a repository or a folder; see One repository or folder only below) and your region, and keep **OpenCode** ticked in the list of detected agents:
 
     ```bash
     npx -y @cybedefend/vibedefend@latest install
@@ -56,11 +56,13 @@ Looking for the CybeDefend editor extension (scans, DeepFix, gutter icons)? See 
     Moving from V1 to V2? Sign in again: V2 does not use V1's sign-in. If OpenCode later reports that the server needs authentication, run the command again.
   </Step>
   <Step title="Link your project">
-    Add a `.cybedefend/config.json` with your project UUID at the root of the repository.
+    When exactly one CybeDefend project with VibeDefend turned on matches the repository's GitHub or GitLab `origin`, there is nothing to do. Otherwise, run this in the folder: it finds the project, or lets you pick or create one.
 
-    <Tip>
-    See [Link a project](/latest/agent-ai-integration/vibedefend#link-a-project) for the file and where to find the UUID.
-    </Tip>
+    ```bash
+    vibedefend link
+    ```
+
+    See [Link a project](/latest/agent-ai-integration/vibedefend#link-a-project) for what the command asks.
   </Step>
 </Steps>
 
@@ -70,15 +72,18 @@ Only want the MCP tools, without the rules and the guards? Follow the [OpenCode 
 
 ## What you get
 
-VibeDefend covers OpenCode 1.18.29 and later, and 2.x. It was tested with OpenCode 1.19 and checked against OpenCode 2.2.1. It wires the OpenCode it finds, whether the `opencode` or `opencode2` command or the desktop app.
+VibeDefend covers OpenCode 1.18.29 and later, and 2.x. It was tested with OpenCode 1.19, 2.4 and 2.5. It wires the OpenCode it finds, whether the `opencode` or `opencode2` command or the desktop app.
 
 - **CybeDefend MCP tools**: list findings, open a vulnerability and update its status from the chat.
-- **Business and security rules with each edit**: OpenCode can't hand the agent text before a tool runs, so the rules for an edit arrive with the edit's result. The agent reads them right after the write, before its next step. A call whose tool failed gets none, and the retry fetches them again. Rules are fetched the same way when the agent edits through a shell command.
+- **Business and security rules with each message and each edit**: every message you send brings the rules of its task, so the agent has them before it writes. The rules for an edit arrive with the edit's result. The agent reads them right after the write, before its next step. A call whose tool failed gets none, and the retry fetches them again. Rules are fetched the same way when the agent edits through a shell command.
 - **Action Guards on every tool call**: MCP tools and sub-agents included. OpenCode has no confirmation prompt for a tool call, so a guard either blocks the call (the agent reads the reason as the tool's error, and the call doesn't run) or lets it through. On V1, OpenCode's `--pure` option (or `OPENCODE_PURE=1`) runs it without external plugins, so in that mode no rule lands and no guard runs. V2 has no such option.
-- **Session start**: the CybeDefend doctrine is loaded and the proposals inbox is opened. The doctrine also reaches the agent through the MCP server's instructions.
-- **Session review**: a gap analysis at the end of a substantive session. `opencode run` ends as soon as its answer is complete, before the review can run. On V1 the review therefore needs a session that stays open after the answer. On V2 it still runs in the background once `opencode run` has exited, and `opencode run` prints none of it.
+- **Session start**: the agent gets the project and the CybeDefend workflow, and takes you through pending rule proposals. The workflow also reaches the agent through the MCP server's instructions.
+- **Scan of the changed files**: at the end of each turn, VibeDefend scans the files the agent changed with its edit tools and hands the problems found to the agent to fix, twice at most per message you send. On V1 a short notice tells you the result; on V2, read it under **Recent diff scans** on the project's **Scan diff** tab. OpenCode gets no gap analysis, but the scan runs only when the end-of-session gap analysis and the diff scan are both on (see [Tunables](/latest/agent-ai-integration/vibedefend#tunables)). `opencode run` ends as soon as its answer is complete: on V1 the scan needs a session that stays open after the answer; on V2 it still runs in the background, and `opencode run` prints none of it.
+- **Package check**: an install command or a manifest edit is checked before it runs, and refused when a package does not pass. Packages that reach a lockfile unchecked are checked at the end of the turn. See [Package check](/latest/vibedefend/package-check).
 
-OpenCode has no usable event to run the long-session gap analysis before its context is compacted, so that moment isn't covered. VibeDefend's MCP proxy isn't placed in front of OpenCode's other MCP servers, so your organization's MCP inventory and blocks don't reach them. The full comparison with the other agents is in the [VibeDefend](/latest/agent-ai-integration/vibedefend#supported-agents) page.
+Before OpenCode compacts its context, VibeDefend asks the summary to keep the project, the files changed and the rules applied, when the end-of-session gap analysis is on.
+
+VibeDefend's MCP proxy isn't placed in front of OpenCode's other MCP servers, so your organization's MCP inventory and blocks don't reach them. The full comparison with the other agents is in the [VibeDefend](/latest/agent-ai-integration/vibedefend#supported-agents) page.
 
 ---
 
@@ -93,13 +98,17 @@ VibeDefend can also update itself in the background, which rewrites the plugin w
 
 ---
 
+## One repository or folder only
+
+To set OpenCode up for a single repository or folder instead of your whole machine, run `vibedefend install --repo` there. VibeDefend writes two files there: `.opencode/plugins/cybedefend-vibedefend.js` and the `cybedefend` entry in `opencode.json` (or `opencode.jsonc` if you have one). Both are kept out of git. If your repository versions `opencode.json` (or `opencode.jsonc`), VibeDefend leaves it untouched and writes the `cybedefend` entry to `.opencode/opencode.json` (or `.opencode/opencode.jsonc`) instead, which OpenCode reads after the root file. Only when git tracks both files does VibeDefend leave the MCP server out; the plugin file is still written. On OpenCode V2, run `opencode service restart`, then sign in from the repository with `opencode mcp auth cybedefend`. Run the install again in each worktree you use. See [One repository or folder only](/latest/agent-ai-integration/vibedefend#one-repository-or-folder-only).
+
 ## Uninstall
 
 ```bash
 vibedefend uninstall
 ```
 
-`vibedefend uninstall` removes VibeDefend from every agent it wired, not only OpenCode, and asks you to confirm first (`--yes` skips the question). It also signs you out of VibeDefend and deletes the `~/.cybedefend/` folder, keeping your own `regions.json`.
+`vibedefend uninstall` removes VibeDefend from every agent it wired, not only OpenCode, and asks you to confirm first (`--yes` skips the question). It also signs you out of VibeDefend and deletes the `~/.cybedefend/` folder, keeping your own `regions.json`. If you use the open source [/cybedefend audit skill](/latest/appsec-oss/security-audit-skill), copy `~/.cybedefend/appsec/` elsewhere first: it is deleted too.
 
 For OpenCode, it deletes the plugin file (`plugins/cybedefend-vibedefend.js` in OpenCode's config directory, `~/.config/opencode` unless `XDG_CONFIG_HOME` is set) and the `cybedefend` entry of its `opencode.json` or `opencode.jsonc`. A file at that path that VibeDefend did not write is left alone.
 

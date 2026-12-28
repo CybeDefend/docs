@@ -33,6 +33,14 @@ import UseLockfiles from '/snippets/lockfiles.mdx';
    poetry update package_name
    ```
 
+4. **Start the Scan**  
+   In the project, click **Start Scan**. For a repository linked through GitHub or GitLab, pick the branch to scan. Otherwise, enter a **Branch name** and upload a `.zip` of the code, lockfile included.
+
+   From a terminal, run the [CLI](/latest/code-scanning/local-code-scanning/cli-options) at the root of the project:
+   ```bash
+   cybedefend scan --dir . --project-id YOUR_PROJECT_ID --branch main
+   ```
+
 <UseLockfiles />
 
 ## Troubleshooting Lockfile Generation
@@ -43,9 +51,6 @@ If you encounter Python version compatibility issues when generating a lockfile,
 # Specify a Python version that works with your dependencies
 poetry env use python3.x
 poetry lock
-
-# If you need to ignore certain dependency conflict issues
-poetry lock --no-update
 ```
 
 ## Supported Files for Python Poetry
@@ -55,13 +60,9 @@ poetry lock --no-update
 | `pyproject.toml`, `poetry.lock` |
 
 <Note>
-Without a <code>poetry.lock</code> file, CybeDefend's SCA scanner can only use version constraints from <code>pyproject.toml</code>, which may not accurately represent the actual dependencies used in your application.
+Without a <code>poetry.lock</code> file, CybeDefend only sees the packages declared in <code>pyproject.toml</code>, not the versions your build resolves: the packages they pull in are missed, and vulnerabilities can be reported for versions you do not use.
 </Note>
 
 <Warning>
 Never edit <code>poetry.lock</code> manually. Always use Poetry commands to manage it.
 </Warning>
-
-<Tip>
-If your project has complex Python version requirements, consider using <code>poetry.lock</code> alongside a <code>.python-version</code> or <code>.tool-versions</code> file to ensure consistent Python versions across environments.
-</Tip>

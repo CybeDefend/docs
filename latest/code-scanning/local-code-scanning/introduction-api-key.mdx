@@ -10,13 +10,11 @@ A **Personal Access Token (PAT)** lets you authenticate the CybeDefend CLI witho
 ## Create a Personal Access Token
 
 1. Log in to the CybeDefend web interface
-2. Navigate to **Profile → Personal Access Tokens**
-3. Click **+ Create New Token**, give it a name (e.g., "CLI Token")
-4. Copy and store the token securely — it is shown only once
+2. Open your profile, then the **Access Tokens** tab
+3. Click **New Token**, give it a name (e.g., "ci-pipeline") and choose its expiration
+4. Copy and store the token securely: it is shown only once
 
-<Frame>
-  <img src="/images/static-scanning-code-repository/local-code-scanning/create-api-key.png" alt="Create Personal Access Token" style={{ borderRadius: '0.5rem' }} />
-</Frame>
+You can hold up to 10 tokens. Delete one you no longer use to create another.
 
 <Note>
 Store your PAT in a secure secrets manager or as an encrypted CI/CD secret. Never commit it to source control.
@@ -30,10 +28,10 @@ Store your PAT in a secure secrets manager or as an encrypted CI/CD secret. Neve
 cybedefend login --pat YOUR_PAT --region eu
 ```
 
-Your credentials are saved to `~/.cybedefend/credentials.json`. Subsequent commands (scan, results…) use them automatically — no need to pass `--pat` every time.
+Your credentials are saved to `~/.cybedefend/credentials.json`. Subsequent commands (scan, results…) use them automatically: no need to pass `--pat` every time.
 
 <Tip>
-Once logged in, the `--region` flag is remembered automatically. You can simply run `cybedefend scan --dir .` for all future commands.
+The region is saved with your credentials: the next commands do not need `--region`. To switch region, run `cybedefend logout`, then log in again.
 </Tip>
 
 ---
@@ -52,17 +50,12 @@ This opens the CybeDefend login page in your default browser. After completing a
 
 ## Use a PAT Without Logging In
 
-For CI/CD environments where persistent sessions are not practical, you can pass the PAT directly via environment variable — no `cybedefend login` step needed:
+For CI/CD environments where persistent sessions are not practical, you can pass the PAT directly via environment variable, with no `cybedefend login` step:
 
 ```bash
 export CYBEDEFEND_PAT=your_pat_here
+export CYBEDEFEND_REGION=eu   # us (default) or eu
 cybedefend scan --dir . --project-id YOUR_PROJECT_ID
-```
-
-Or inline for a single command:
-
-```bash
-CYBEDEFEND_PAT=${{ secrets.CYBEDEFEND_PAT }} cybedefend scan --dir . --project-id YOUR_PROJECT_ID
 ```
 
 ## Credential Priority Order
@@ -70,9 +63,9 @@ CYBEDEFEND_PAT=${{ secrets.CYBEDEFEND_PAT }} cybedefend scan --dir . --project-i
 When running any command, credentials are resolved in this order:
 
 1. `--pat` flag (highest priority)
-2. `CYBEDEFEND_PAT` environment variable
-3. `pat` field in config file (`config.yml`)
-4. Stored credentials from `cybedefend login`
+2. Stored credentials from `cybedefend login`
+3. `CYBEDEFEND_PAT` environment variable
+4. `pat` key of the config file (deprecated)
 
 ## Logout
 

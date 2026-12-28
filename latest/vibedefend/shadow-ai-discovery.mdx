@@ -1,0 +1,39 @@
+---
+title: "Shadow AI discovery"
+sidebarTitle: "Shadow AI Discovery"
+description: "The coding agents, MCP servers and repositories your developers use that nothing protects yet, found on the workstations where VibeDefend runs."
+---
+
+VibeDefend lists what your developers' coding agents use that no guardrail covers: agents without the VibeDefend hooks, MCP servers reached directly, repositories outside any project, and members who have not installed it. It finds them on the workstations where VibeDefend is installed: a machine without VibeDefend reports nothing.
+
+## What is found
+
+| What | Where you see it |
+|---|---|
+| Agents without the VibeDefend hooks | The agent's map, in **Coverage**, on the [agent access map](/latest/vibedefend/agent-access-map) |
+| MCP servers that Claude Code, Cursor, VS Code and Windsurf reach directly, outside the MCP Security Proxy | The agent's map: each MCP server is **through the MCP Security Proxy** or **connected directly** |
+| The MCP servers your coding agents use, who uses them, and CybeDefend's verdict on each | **MCP**. See [What your organization sees](/latest/agent-ai-integration/vibedefend-mcp-proxy#what-your-organization-sees) |
+| Git repositories the agents opened that no project covers | **Git repositories without VibeDefend**, on the **Workstation** panel of the access map |
+| Claude Code skills that contain scripts | The Claude Code map |
+| Members without VibeDefend on their workstation | The **Members** card of the access map, in **See the fleet** |
+| Projects no agent was seen on in the last 7 days | **Projects**, with **Coverage: Not covered** |
+| The coding agents in use | **Insights**, and the **Coding agent** filter of the [audit trail](/latest/vibedefend/audit-trail) |
+
+## Bring them under a guardrail
+
+| Found | What to do |
+|---|---|
+| An agent VibeDefend supports, not wired | `vibedefend install` on the workstation. |
+| MCP servers outside the proxy | `vibedefend sync` on the workstation. See [MCP security](/latest/agent-ai-integration/vibedefend-mcp-proxy). |
+| An MCP server your organization refuses | Block it for the whole organization. See [Blocking a server for the whole organization](/latest/agent-ai-integration/vibedefend-mcp-proxy#blocking-a-server-for-the-whole-organization). |
+| A repository without VibeDefend | **Create project** or **Link**, on the repository's row. |
+| A member without VibeDefend | **Remind** e-mails them the install command. |
+
+The full list of fixes is in [Fix what is open](/latest/vibedefend/agent-access-map#fix-what-is-open).
+
+## Limits
+
+- Agents, skills and repositories are found by the agent access map, which runs in a machine-wide setup only. See [Limits](/latest/vibedefend/agent-access-map#limits).
+- The **MCP** page lists only the servers that go through the MCP Security Proxy. A server that Claude Code, Cursor, VS Code or Windsurf reaches directly appears on that agent's map, unless it is declared in a file inside a project, such as `.mcp.json`. The direct servers of Codex, Antigravity and OpenCode are not found.
+- Repositories are found in what Claude Code, Codex, Cursor, Windsurf, Antigravity and VS Code opened (not OpenCode) and next to your linked folders, up to 100 per map. A repository with no remote origin is left out.
+- File contents, local paths and secret values stay on the machine. The git origin of each repository no project covers and the name each MCP server has in the agent's config are sent. See [What a map sends](/latest/vibedefend/agent-access-map#what-a-map-sends).

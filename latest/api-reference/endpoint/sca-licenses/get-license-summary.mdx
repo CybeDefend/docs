@@ -2,6 +2,7 @@
 title: 'Get License Summary'
 description: 'Get aggregated license statistics for all SCA packages in a project'
 api: 'GET /project/{projectId}/results/sca/licenses/summary'
+authMethod: 'bearer'
 ---
 
 ## Path Parameters
@@ -17,16 +18,12 @@ api: 'GET /project/{projectId}/results/sca/licenses/summary'
 </ParamField>
 
 <ParamField query="organizationId" type="string">
-  The UUID of the organization (required for permission resolution)
+  The UUID of the organization
 </ParamField>
 
 <ParamField query="packageType" type="string[]">
   Filter by package ecosystem (e.g., `npm`, `pip`, `maven`, `go`). Can be specified multiple times.
 </ParamField>
-
-## Authorization
-
-Requires `read_scan_result` permission on the project.
 
 ## Response
 

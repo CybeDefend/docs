@@ -1,0 +1,7 @@
+# Files of this repository that are not documentation pages.
+CLAUDE.md
+README.md
+docs.json.backup
+essentials/
+scripts/
+update-endpoints.js

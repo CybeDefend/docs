@@ -1,31 +1,25 @@
 ---
 title: "Advanced Access Control with ReBAC"
-description: "Learn how CybeDefend leverages Role-Based and Relationship-Based Access Control to provide granular security within your organization."
+description: "How roles and relationships decide what each person can access in your organizations, teams and projects."
 ---
 
 CybeDefend uses a **dual approach** to access control:
-1. **RBAC** (Role-Based Access Control) assigns predefined roles, such as Admin or Viewer, to users within specific teams or projects.
-2. **ReBAC** (Relationship-Based Access Control) extends this model by considering relationships—like membership in multiple organizations or teams, each with unique roles.
+1. **RBAC** (Role-Based Access Control) assigns predefined roles to users, such as Administrator in an organization or Developer in a team.
+2. **ReBAC** (Relationship-Based Access Control) extends this model with relationships: a user can belong to several organizations and teams, with a different role in each, and their access to a project comes from the team that owns it.
 
 <Frame>
   <img src="/images/get-started/general-information/rebac-management.png" alt="RBAC & ReBAC Management" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
 <Note>
-ReBAC goes beyond basic role checks by examining the user’s relationship with an entity, allowing more <strong>flexible</strong> and <strong>fine-grained</strong> access rules.
+To give someone access to a project, add them to the team that owns it, with the role they need. There is no role to assign on the project itself. The Creator and the Administrators of the organization can open all its projects without being in the team.
 </Note>
 
 ---
 
 ## What is ReBAC?
 
-**Relationship-Based Access Control (ReBAC)** defines permissions based on the **relationship** between a user and an entity (e.g., “Alice is an Admin in Team1,” or “Bob is a Viewer in OrgA”). This approach is ideal for complex organizations that require nuanced distinctions between user roles and multiple groups or teams.
-
-### Key Advantages of ReBAC
-
-- **Granular Permissions**: Distinguish between different teams, projects, or business units with dynamic relationships.  
-- **Scalable Model**: As new users, teams, or roles are added, ReBAC easily adapts without significant refactoring.  
-- **Flexible Hierarchies**: Handle nested relationships (e.g., sub-teams) without needing to define every possible role combination in advance.
+**Relationship-Based Access Control (ReBAC)** defines permissions based on the **relationship** between a user and an entity (e.g., “Alice is a Team Manager in Team1 and a Developer in Team2,” or “Bob is a Member in OrgA”).
 
 ---
 

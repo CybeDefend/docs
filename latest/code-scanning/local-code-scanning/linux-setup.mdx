@@ -4,11 +4,11 @@ description: "Install the CybeDefend CLI on various Linux distributions for loca
 icon: "linux"
 ---
 
-CybeDefend’s CLI offers support for a wide range of Linux distributions. Install the CLI, provide your API key, and scan code right from your terminal or Docker-based environments.
+CybeDefend’s CLI runs on any x86 Linux distribution. Install it, sign in with a Personal Access Token, and scan code right from your terminal or Docker-based environments.
 
 ## Requirements
 
-- **Linux** (32-bit or 64-bit).  
+- **Linux** on x86 (32-bit or 64-bit). On ARM, [build the CLI from source](/latest/code-scanning/local-code-scanning/cli-options#2-build-from-source).  
 - [Personal Access Token (PAT)](/latest/code-scanning/local-code-scanning/introduction-api-key) from your CybeDefend account.
 - Basic terminal knowledge.
 
@@ -31,10 +31,6 @@ CybeDefend’s CLI offers support for a wide range of Linux distributions. Insta
    cybedefend version
    ```
 
-<Note>
-If you’re running Alpine or a musl-based distro, ensure compatibility or build from source using <strong>go build</strong>.
-</Note>
-
 ---
 
 ## Scanning Your Project
@@ -50,8 +46,9 @@ If you’re running Alpine or a musl-based distro, ensure compatibility or build
    ```
 3. **Check Results**  
    ```bash
-   cybedefend results --project-id YOUR_PROJECT_ID --all --output json
+   cybedefend results --project-id YOUR_PROJECT_ID
    ```
+   The findings are saved to `results.json` in the current folder.
 
 <Accordion icon="info" title="Integration with Docker">
   <p>If you run scans inside Docker, mount your source directory as a volume and pass your PAT via the <strong>CYBEDEFEND_PAT</strong> environment variable.</p>

@@ -4,16 +4,19 @@ description: "Use the CybeDefend CLI to integrate local scans into an on-prem Az
 icon: "cloud"
 ---
 
-Run **CybeDefend** scans in your on-prem **Azure DevOps Server** pipeline, maintaining code on your own infrastructure while benefiting from automated security checks.
+Run **CybeDefend** scans from your on-prem **Azure DevOps Server** pipeline, without giving CybeDefend access to your repository: the CLI uploads the checked-out code, and CybeDefend scans it.
 
 ## Prerequisites
 
-- **Personal Access Token (PAT)**: [Create one](/latest/code-scanning/local-code-scanning/introduction-api-key) in your CybeDefend profile and store it as `CYBEDEFEND_PAT` in Azure DevOps.
-- **Agent Permissions**: Ensure your self-hosted agent can install or run the CybeDefend CLI.
+- **Personal Access Token (PAT)**: [Create one](/latest/code-scanning/local-code-scanning/introduction-api-key) in your CybeDefend profile and store it as the secret variable `CYBEDEFEND_PAT` of the pipeline.
+- **Project ID**: [create the project](/latest/get-started/project-management/create-project) in CybeDefend first, then click **Copy Project ID** next to its name. A scan does not create it for you. Store it as the variable `CYBEDEFEND_PROJECT_ID`.
+- **Agent**: a self-hosted agent that can reach the internet. The example runs on Linux; the CLI also has binaries for Windows and macOS.
 - **Azure DevOps Access**: Sufficient rights to modify your pipeline definition.
 
 <Note>
-Make sure the agent’s OS matches one of our supported CLI binaries (Windows, Linux, or macOS).
+Two flags depend on your organization:
+- Add `--region eu` to every command if your account is in the EU region. The CLI uses `us` by default.
+- Add `--policy-check=false` to the scan if your plan does not include [policies](/latest/plateform-overview/key-features/policy-management) (Team plan and above). Without it, the command exits with code `1` once the scan has ended.
 </Note>
 
 ---
@@ -25,20 +28,21 @@ trigger:
   - main
 
 pool:
-  vmImage: 'ubuntu-latest'
+  name: 'Default'  # Your agent pool
 
 steps:
   - checkout: self
   - script: |
-      curl -L https://github.com/CybeDefend/cybedefend-cli/releases/download/v1.0.0/cybedefend-linux-amd64 -o cybedefend
-      chmod +x cybedefend
-      sudo mv cybedefend /usr/local/bin/
+      curl -fL https://github.com/CybeDefend/cybedefend-cli/releases/latest/download/cybedefend-linux-amd64 -o /tmp/cybedefend
+      chmod +x /tmp/cybedefend
+      sudo mv /tmp/cybedefend /usr/local/bin/
     displayName: 'Install CybeDefend CLI'
 
   - script: |
       cybedefend scan --dir . \
         --ci \
-        --project-id $(CYBEDEFEND_PROJECT_ID)
+        --project-id $(CYBEDEFEND_PROJECT_ID) \
+        --branch main
     displayName: 'Run CybeDefend Scan'
     env:
       CYBEDEFEND_PAT: $(CYBEDEFEND_PAT)
@@ -51,7 +55,7 @@ steps:
 2. **Download & Install**  
    Grabs the CLI binary, grants permissions, and moves it to `/usr/local/bin`.
 3. **Run the Scan**  
-   The `--ci` flag keeps the output minimal. We rely on environment variables for the API key and project ID.
+   The `--ci` flag keeps the output minimal. `--branch` is the branch the results are stored on in CybeDefend (`main` by default). Azure DevOps does not pass a secret variable to a script on its own: the `env` block does.
 
 ---
 
@@ -60,19 +64,21 @@ steps:
 1. **CLI Output**  
    The console output shows a summary of detected issues.  
 2. **CLI “results”**  
-   If you want more detail in the pipeline logs, add a step:
+   To save the findings to a file, add a step:
    ```yaml
    - script: |
-       cybedefend results --project-id $(CYBEDEFEND_PROJECT_ID) --all --output sarif
+       cybedefend results --project-id $(CYBEDEFEND_PROJECT_ID) --branch main --output sarif --filename results.sarif
      displayName: 'Fetch Results in SARIF'
+     env:
+       CYBEDEFEND_PAT: $(CYBEDEFEND_PAT)
    ```
 3. **CybeDefend Dashboard**  
-   Login to your CybeDefend account to see a full vulnerability breakdown.
+   Log in to your CybeDefend account to see a full vulnerability breakdown.
 
 <Warning>
-Large repos can take extra time to upload. Ensure your pipeline has enough timeout for the scan process.
+The job waits until the scan ends: give it a long enough timeout. To start the scan without waiting for its results, add `--wait=false`.
 </Warning>
 
 <Tip>
-For advanced gating, fail the job if a certain severity is found. Combine <strong>--ci</strong> with parsing the CLI exit codes or vulnerability count from the JSON output.
+To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
 </Tip>

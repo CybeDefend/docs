@@ -1,0 +1,72 @@
+---
+title: "Business rules"
+sidebarTitle: "Business Rules"
+description: "The business rules your agents receive before they write code, where proposals come from, and how you review them for a project."
+---
+
+Business rules describe how your application must behave: who may act on what, its limits and quotas, how billing and data must work. VibeDefend gives your agent the rules of the files it is about to write, so it follows them from the first line instead of being corrected afterwards.
+
+## How rules reach your agent
+
+| Moment | What happens |
+|---|---|
+| **Before a write** | The hooks hand the agent the business and security rules for the files it is about to write. On some agents they arrive right after the write, or the CybeDefend MCP server asks the agent to fetch them itself: see [Supported agents](/latest/agent-ai-integration/vibedefend#supported-agents). |
+| **At session start** | The agent takes you through the pending proposals: **Accept** or **Reject**. |
+| **At session end** (not on Windsurf or OpenCode) | Once the session reaches the edit threshold, the gap analysis surfaces a rule the session relied on but nobody wrote down, and proposes it for review. |
+| **Any time** | The agent can read the rules through the CybeDefend MCP server. |
+
+By default, the agent asks you before it proposes a rule. With **auto-propose**, it proposes without asking; with **non-blocking mode**, for an agent with nobody in the chat, no hook asks anything. See [Tunables](/latest/agent-ai-integration/vibedefend#tunables). Either way, the agent never accepts or rejects a proposal itself: a person does, in the session or on the **Business Rules** tab.
+
+When the agent writes a file in another git repository (another clone or worktree included), it gets the rules of that repository's project or, when that repository has none, those of the project it was started in.
+
+---
+
+## Getting the first proposals
+
+The proposals found in your code, and the project's [code map](/latest/vibedefend/code-map), come from an analysis of the repository. Importing a repository from VibeDefend starts it, and a scan in the AppSec Platform includes it. Otherwise the **Business Rules** tab says **Automatic proposals are waiting for a first analysis**:
+
+1. Click **Analyze the repository**. If it is not offered to you, ask an organization administrator.
+2. If the project is connected to a GitHub or GitLab repository, there is nothing to choose: the analysis runs on the latest commit of its monitored branch (the default branch, unless another one was set through the API). Otherwise, upload a `.zip` file of the code and fill in **Branch name**.
+3. Click **Analyze**. When the analysis is finished, the rules it found are listed under **Proposals**, sometimes a few minutes later.
+
+The analysis is included with VibeDefend: it uses no scan and no Cybe credit. Only one runs at a time on a project, and three in an organization.
+
+It needs:
+
+- code in one of the [languages of the code map](/latest/vibedefend/code-map). On another project, add your rules by hand;
+- **Analyze and prioritize vulnerabilities with Cybe** on, in the project's settings in the AppSec Platform (**Scanning** tab). A project created in the dashboard or with `vibedefend link` starts with it on. When it is off, the **Business Rules** tab links to the setting instead of offering the analysis. If the AppSec Platform is not activated for your organization, that page does not open: set `improvingResultsEnabled` to `true` with [`PATCH /project/{projectId}`](/latest/api-reference/endpoint/project/update-a-project).
+
+### After a push
+
+A push to the monitored branch analyzes the code again: the code map is refreshed, and new proposals can appear, some of them to change or retire a rule whose code changed. This needs **Scan on every commit**, on by default, in the project's settings in the AppSec Platform (**General** tab), or `scanOnCommitEnabled` in the same API call. On a project the AppSec Platform scans, it also needs the Cybe setting above and, on a paid plan, Cybe credits left. A project analyzed from a `.zip` file is not refreshed by itself.
+
+---
+
+## Reviewing business rules
+
+The **Business Rules** tab holds two lists: **Active rules**, the ones your agents receive, and **Proposals**, the ones waiting for your review. Proposals come from CybeDefend's analysis of your code and from your agents' end-of-session gap analysis; a card says where the rule was found (**From code**, **From history**, **From documentation**). **Accept**, **Reject**, or **Edit** a proposal before you accept it. **Add rule** writes a rule by hand: it is active at once, with no review step. On an active rule, **Edit** changes what your agents receive at once, and **Delete** retires the rule: they stop receiving it. On a SAST, IaC, CI/CD or secret vulnerability in the AppSec Platform, **Create a rule for the agents** opens the same form with a draft to edit. If it is not offered to you, ask an organization administrator.
+
+Narrow the proposals before you work through them. Each option shows how many proposals it holds.
+
+| Filter | Values |
+|---|---|
+| **Theme** | Access control, Billing & plans, Limits & quotas, Data integrity, Privacy & secrets, Lifecycle, Integrations, Notifications, AI, AppSec Platform, Code conventions, Other, Uncategorised |
+| **Kind** | Business, Security, Engineering, Operations, No kind |
+| **Severity** | Critical, High, Medium, Low, Info |
+| **Origin** | Code, History, Documentation, Unknown origin |
+| **Verification** | Verified, Not verified |
+
+**Order** offers **Most reliable first** (the default), **Most severe first** and **Newest first**. Tick proposals, or **Select all on this page**, then **Accept selected** or **Reject selected**; a line then says how many were accepted, rejected, skipped or failed. A proposal in a conflict cannot be ticked: settle it on its own card. **Accept selected** skips a proposal that changes or retires an active rule, which you review on its own card; **Reject selected** rejects it like the others.
+
+A proposal can carry a badge that changes what you do with it:
+
+| Badge | What it tells you |
+|---|---|
+| **Corrected** | The rule was corrected against your code. Hover the badge for the wording it replaced. |
+| **Violated in N places** | The rule holds, and N places in your code break it. **Show why & how** lists them under **Places that break it**. |
+| **Unverifiable** | It could not be settled from this project's code: it lives elsewhere (another service, runtime configuration) or comes from a document. Check it before accepting. |
+| **Obsolete** | The code the rule described was removed. Accepting it deprecates the rule. |
+
+Proposals that contradict each other, contradict an active rule, or disagree with your documentation arrive in one **Conflicting rules** card. **Accept this one** on the right version rejects the others; **Reject all** rejects them all.
+
+**Re-mine rules** analyses the whole project again. While it runs, the page shows its stage and how long it has been going, and the proposals it finds appear when it finishes; an incomplete run says what it could not do. A re-mining that explores your code can be asked once every 24 hours per project; sooner, the page says it is too soon. When the page says more rules are kept in reserve, **Re-mine rules** shows the next ones without exploring your code again, and you can ask again 10 minutes later.

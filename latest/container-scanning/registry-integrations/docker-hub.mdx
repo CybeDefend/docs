@@ -3,28 +3,35 @@ title: "Docker Hub"
 description: "Connect and scan container images from Docker Hub."
 ---
 
-**Docker Hub** is the default registry for Docker containers. CybeDefend allows you to scan both public and private images using Personal Access Token authentication.
+**Docker Hub** is the default registry for Docker containers. Public images need no credential: in your project's **Container** tab, click **Add Image** and choose **Docker Hub**. To scan your private images, store a Personal Access Token.
+
+<Note>
+Container image scanning and container registry integrations are available on the Pro plan and above.
+</Note>
 
 ## CybeDefend Configuration
 
+In **Organization Settings → Integrations → Container Registries**, open **Docker Hub** and click **Add credential**. Once it is saved, select its **Linked projects** and click **Save linked projects**: only those projects can browse its images and start scans with it.
+
 | Field | Description | Example |
 |-------|-------------|---------|
-| **DockerHub Username** | Your Docker Hub username | `username` |
+| **Credential Name** | Name shown in your list of credentials | `Production DockerHub` |
+| **DockerHub Username** | Your Docker Hub username. CybeDefend lists the repositories under this username, not those of a Docker organization it belongs to. | `username` |
 | **Personal Access Token** | Docker Hub Personal Access Token | `dckr_pat_xxxxxxxxxxxx` |
 
 ## How to Create a Personal Access Token in DockerHub
 
 <Steps>
   <Step title="Access Docker Hub Settings">
-    Go to Docker Hub → **Account Settings** → **Security** → **Access Tokens**
+    Sign in to Docker, select your avatar, then **Account settings** → **Personal access tokens**
   </Step>
   
   <Step title="Create New Token">
-    Create a new Access Token with a description (e.g., `cybedefend-scanner`)
+    Click **Generate new token** and enter a description (e.g., `cybedefend-scanner`)
   </Step>
   
   <Step title="Select Permissions">
-    Select **Read-only** permission (recommended for scanning)
+    Select **Repo Read-only**. The default, **Repo Public Read-only**, does not give access to your private images.
   </Step>
   
   <Step title="Copy Token">
@@ -48,9 +55,6 @@ The Personal Access Token is only displayed once when created. Make sure to copy
   <Card title="Never Commit Tokens" icon="lock">
     Store tokens in environment variables or secret managers, never in code.
   </Card>
-  <Card title="Use Dedicated Accounts" icon="user-shield">
-    Create a separate Docker Hub account for automated scanning.
-  </Card>
 </CardGroup>
 
 ## Troubleshooting
@@ -59,11 +63,13 @@ The Personal Access Token is only displayed once when created. Make sure to copy
   <Accordion title="Authentication Failed" icon="circle-exclamation">
     - Verify username and token are correct
     - Check if the token has expired
-    - Ensure the token has the required permissions
+    - Ensure the token has the **Repo Read-only** permission
   </Accordion>
   <Accordion title="Rate Limit Exceeded" icon="gauge-high">
-    - Docker Hub has pull rate limits for free accounts
-    - Consider upgrading to Docker Hub Pro for higher limits
-    - Use authenticated pulls to get higher rate limits
+    - Docker limits the pulls of accounts on its free plan. Wait for the limit to reset, or move the Docker account to a paid Docker plan.
+  </Accordion>
+  <Accordion title="Image not found when starting a scan" icon="image">
+    - From the CLI or the API, pass the image as `repository:tag` or `username/repository:tag`, **without** `docker.io/`
+    - Ensure the repository belongs to the username of the credential
   </Accordion>
 </AccordionGroup>

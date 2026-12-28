@@ -1,29 +1,32 @@
 ---
 title: "LLM Usage & Privacy"
-description: "How CybeDefend uses sovereign LLMs with strict privacy guarantees."
+description: "Who runs the models behind the AI features on each plan, what is sent to them, and how to turn them off."
 ---
 
-CybeDefend leverages advanced Large Language Models (LLMs) to power our AI agents while maintaining the highest standards of data privacy and security.
+The AI features of CybeDefend (Cybe Analysis, Cybe AutoFix, Cybe Security Champion) send requests to Large Language Models (LLMs). This page says who runs these models, what they receive and how to turn the features off.
 
 ---
 
 ## Our LLM Policy
 
-### Sovereign LLM Infrastructure
+### Who runs the models
 
-All LLMs used by CybeDefend are deployed on **sovereign cloud infrastructure** within your chosen region (EU or US). Your code and vulnerability data never leave your selected geographical boundary.
+| Plan | Who runs the models |
+|------|---------------------|
+| **Enterprise** | CybeDefend hosts the models |
+| **Other plans** | Our partner Mistral AI |
 
 ### No Training or Fine-Tuning
 
 <Warning>
-**CybeDefend has a strict zero-training policy**: Your code, vulnerabilities, and interactions with our AI agents are **never used** for training, fine-tuning, or improving our models.
+**CybeDefend has a strict zero-training policy**: Your code, vulnerabilities, and interactions with our AI agents are **never used** to train or fine-tune a model.
 </Warning>
 
 This policy ensures:
 
 - **Complete confidentiality**: Your proprietary code remains private
 - **No data leakage**: Your security findings never contribute to model training
-- **Compliance**: GDPR compliant today. SOC 2 Type II and ISO 27001 audits in progress, see the [Security page](https://cybedefend.com/en/legal/security)
+- **Compliance**: GDPR compliant and SOC 2 Type II compliant, see the [Security page](https://www.cybedefend.com/en/security). ISO 27001 audit in progress
 
 ---
 
@@ -32,31 +35,22 @@ This policy ensures:
 When you use CybeDefend AI features (Cybe Analysis, Cybe AutoFix, Cybe Security Champion):
 
 1. **Your code is parsed** into our proprietary knowledge graph
-2. **Queries are sent** to sovereign LLMs within your chosen region
+2. **Requests are sent** to the models of your plan, with the code excerpts they need
 3. **Responses are generated** using your specific codebase context
-4. **All data remains** within your regional boundary
-
-<Info>
-LLM inference happens in real-time and is not persisted beyond the immediate request/response cycle.
-</Info>
+4. **Results are stored** in the region you selected
 
 ### What the knowledge graph actually holds
 
-The graph is what lets the agent apply your own business rules on its next generation. It stores **file paths and a short description of what each file does**. **It does not contain your source code.** You can delete it at any time from the project settings, and disabling the AI features stops it being built. Source code itself is destroyed with its container at the end of the scan, see [Never Stores Your Code](/latest/plateform-overview/security-privacy/never-stores-your-code).
+The graph is what lets the agent apply your own business rules on its next generation. It stores **file paths and a short description of what each file does**. **It does not contain your source code.** Deleting the project deletes its graph, and disabling the AI features stops it being built. Source code itself is destroyed with its container at the end of the scan, see [Never Stores Your Code](/latest/plateform-overview/security-privacy/never-stores-your-code).
 
 ---
 
-## Regional LLM Deployment
+## Data Region
 
-Inference runs on open-weight models that CybeDefend hosts itself, inside the region you selected. Nothing crosses the regional boundary and no third-party AI API is involved.
-
-| Region | Where inference runs | Operated by |
-|--------|---------------------|-------------|
-| **Europe** | Scaleway, France | CybeDefend, self-hosted open-weight models |
-| **United States** | Google Cloud, United States | CybeDefend, self-hosted open-weight models |
+The region you select at signup decides where CybeDefend stores your data: Scaleway for Europe, Google Cloud for the United States.
 
 <Warning>
-Certifications you may see listed for Scaleway or Google Cloud belong to **those providers** and describe the infrastructure we run on. CybeDefend's own certification status is on our [Security page](https://cybedefend.com/en/legal/security): GDPR compliant today, SOC 2 Type II and ISO 27001 audits in progress.
+Certifications you may see listed for Scaleway or Google Cloud belong to **those providers** and describe the infrastructure we run on. CybeDefend itself is GDPR compliant and SOC 2 Type II compliant: see the [Security page](https://www.cybedefend.com/en/security). Our ISO 27001 audit is in progress.
 </Warning>
 
 ---

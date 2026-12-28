@@ -1,91 +1,91 @@
 ---
 title: "Cybe Chat, the in-dashboard AI assistant"
-description: "Open Cybe from any page in the CybeDefend dashboard, pick a scope (all projects, one project, one finding), approve or reject AI-driven actions on your findings, manage your chat memory. Streaming answers, audit trail, GDPR-compliant memory."
+description: "Open Cybe from any AppSec page of the CybeDefend dashboard, pick a scope (all projects, one project, the current page), and approve or reject the actions it proposes on your findings."
 ---
 
 <Note>
-**No setup needed.** Cybe Chat ships enabled on every CybeDefend tenant. Anyone who can sign in to the dashboard can use it — the chat reflects your Permify scope exactly the way the dashboard does. There is no API key to provision, no extra OAuth flow, no client to install.
+**No setup needed.** Cybe Chat comes with the AppSec Platform: every member who holds that product can use it, with nothing to install. The chat sees exactly what the dashboard shows you.
 </Note>
 
 ---
 
 ## Opening the chat
 
-Cybe Chat lives behind a **floating button** in the bottom-right corner of every dashboard page. The button shows a small Cybe avatar with a violet pulse. The first time you sign in, a welcome card appears above the button to introduce the assistant.
+Cybe Chat lives behind a **floating button** (the Cybe avatar) in the bottom-right corner of every AppSec page. On your first visit, a welcome card appears above the button to introduce the assistant.
 
 - Click the button to open the drawer.
 - The drawer slides in from the right and takes about a third of the screen on a desktop layout.
 - Press `Esc` or click the `×` button to close it.
-- If Cybe is still streaming an answer in the background when you close the drawer, the floating button pulses violet to let you know there is new content; reopening clears the indicator.
+- If you close the drawer while Cybe is answering, the answer continues. **Cybe has replied** appears next to the button when it is ready, until you reopen the drawer.
 
 ---
 
 ## Picking a scope
 
-The first control in the drawer is a **scope picker** at the top of the conversation. The scope tells Cybe what it can see and how broadly it can reason.
+The first control in the drawer is a **scope picker** at the top of the conversation. The scope tells Cybe what it can see and how broadly it can reason. Until you pick one, Cybe takes the finding you are on, else the project, else all your projects.
 
 <Tabs>
 <Tab title="Current page">
-The default when you open the chat from a project page, a finding detail page, or a project overview. Cybe locks the scope to the page you are on and prepends a small banner like *"Project Overview · acme-payments-api"* so you know what the assistant is analysing.
+Choose **Current page** for a scope that follows you from page to page. The **Context** banner under the chat header says which page and project Cybe sees.
 
 Pick this when you want a quick triage of what you are already looking at, without typing the project name.
 </Tab>
 <Tab title="A specific project">
-Switch the scope picker to **Project** to pick any project your account can read. Each project entry shows its current risk level (critical / high / medium / low) so you can jump to the most exposed repos first.
+Open the scope picker and choose a project by name. It lists the projects you can open in the organization, each with its risk level (Critical, High, Medium or Low), so you can start with the most exposed ones.
 
-Pick this when you want to drive a focused conversation around one repo — "walk me through SAST on `develop`", "list packages with a fix available", "what changed since last week".
+Pick this when you want to drive a focused conversation around one repo: "walk me through SAST on `develop`", "list packages with a fix available", "what changed since last week".
 </Tab>
 <Tab title="All accessible projects">
-Switch to **All accessible projects** to ask cross-project questions. Cybe will aggregate over every project your Permify scope grants you. If your tenant has 200 projects and you only have access to 12, Cybe only walks those 12.
+Choose **All accessible projects** to ask cross-project questions. Cybe aggregates over every project you can open in the organization. If the organization has 100 projects and you only have access to 12, Cybe only walks those 12.
 
 Pick this when you need posture answers: portfolio risk, outliers, team-level summaries, recurring patterns across repos.
 
 <Tip>
-There is a hard cap of **200 projects** considered per question. If your scope is larger, Cybe will flag the answer with a `truncated: true` notice so you know to narrow the scope.
+This scope covers up to **200 projects**. If you can open more than that in the organization, pick a single project instead.
 </Tip>
 </Tab>
 <Tab title="A specific vulnerability">
-When you open the chat on a finding detail page, the scope auto-locks to that finding. Cybe pre-loads the finding payload (file, line, snippet, sink, package, etc.) and answers immediately within that context.
+When you open the chat on a finding without having picked a scope, the scope is that finding. Cybe starts from its details (file, line, snippet, package) and answers in that context.
 
 Pick this for one-off triage decisions: "is this exploitable?", "what's the right status?", "are there similar ones elsewhere?".
 </Tab>
 </Tabs>
 
-You can change the scope at any time during a conversation — Cybe simply re-anchors the next answer.
+A conversation keeps the scope it was started with. To change it, pick another scope, then click the history icon and **New chat**.
 
 ---
 
 ## Asking Cybe a question
 
-The chat input accepts up to 4,000 characters. Markdown-aware shortcuts work:
+The chat input accepts messages of 5 to 4,000 characters:
 
 - `Enter` sends the message.
 - `Shift + Enter` adds a line break.
-- A red square button replaces the send arrow while Cybe is streaming, so you can stop a long answer at any time.
+- A red square button replaces the send arrow while Cybe is answering, so you can stop a long answer at any time.
 
-Cybe's responses arrive **token by token** over SSE. The drawer renders Markdown, syntax-highlighted code blocks, and **citations**: most answers include in-line links back to the dashboard view, the finding detail page, or the policy that triggered the recommendation. Click a citation to jump straight to that view.
+Cybe's answers appear as they are written, with formatted text, code blocks and links to the findings they name. When an answer draws on this documentation, its articles are listed under **Sources** at the foot of the answer.
 
 ---
 
 ## Human-in-the-loop actions
 
-When Cybe needs to **change** something — update a vulnerability status, raise its priority, attach a comment — it never executes silently. The assistant emits a **pending action card** in the conversation:
+When Cybe needs to **change** something (update a finding's status, raise its priority, attach a comment), it asks you first, with a **pending action card** in the conversation:
 
 ```text
 Cybe proposes:
   update_vulnerability
   project   · acme-payments-api
   finding   · vs_8a3b · SQL injection on /api/users
-  set status → not_exploitable
+  set status → resolved
   comment   → "fixed by parameterised query helper"
 
   [ Confirm ]   [ Reject ]
 ```
 
-- **Confirm** runs the tool. Cybe re-checks your Permify scope at execution time. If your access was revoked between the proposal and the confirmation, the card flips to red with a `PERMISSION_DENIED` label and nothing happens.
-- **Reject** opens a small free-text field for an optional reason. Cybe acknowledges the rejection in the thread and continues the conversation.
+- **Confirm** runs the action. Your access is checked again at that moment: if it was revoked after the proposal, a red **Something went wrong** banner appears and nothing changes.
+- **Reject** cancels the action. The card shows **Action rejected** and nothing changes.
 
-Confirmed actions are written to your **CybeDefend audit trail** under your user identity, exactly as if you had clicked the button from the regular vulnerability page. The audit entry distinguishes "manual UI change" from "chat-confirmed AI action", so you can later filter for AI-driven changes.
+A confirmed action appears in the finding's history under your name, exactly as if you had made the change from the finding's page.
 
 <Warning>
 **Read actions** (listing findings, fetching a snippet, summarising posture) run silently with no confirmation prompt. They are safe by design: Cybe can only ever see what your account is already permitted to see.
@@ -98,29 +98,32 @@ Confirmed actions are written to your **CybeDefend audit trail** under your user
 The drawer header carries a **history icon** on the top-left. Clicking it slides the conversation list in:
 
 - Conversations are sorted by recency.
-- A search field lets you find a thread by title or message content.
-- Click a conversation to load it; Cybe re-anchors to the scope it was created with.
+- A search field finds a conversation by its title.
+- Click a conversation to load it. It keeps the scope it was started with.
 
-Cybe also has a small **context-resume** behaviour: when you reopen the drawer on the same page you were on previously, Cybe offers to resume the matching conversation instead of starting a new one. Decline the offer and a fresh thread is created.
+When you open the drawer on a finding you already discussed, Cybe loads your most recent conversation about it. To start a fresh one, click the history icon, then **New chat**.
 
 ---
 
-## Memory and preferences (GDPR)
+## Conversations and memory
 
-Cybe stores two kinds of memory about you:
+Cybe keeps two kinds of data about you:
 
-- **Conversations** — every thread you start, retained until you delete it.
-- **Preferences** — the last conversation you opened, whether the drawer should auto-open on dashboard load, and small UI hints. *No content from your messages is ever stored as a "preference"*.
+- **Conversations**: every thread you start.
+- **Memory entries**: the corrections you send with your feedback, which Cybe takes into account in its later answers to you.
 
-A **settings panel** inside the drawer (gear icon) lets you:
+To delete them, use the API of your region with an access token, as described in the [API introduction](/latest/api-reference/introduction):
 
-- See a sanitised summary of every memory entry Cybe holds about you.
-- Toggle preferences (auto-open, default scope, etc.).
-- **Permanently delete** a single memory entry. The deletion is immediate; there is no soft-delete or background queue.
+| To | Request |
+|---|---|
+| List your conversations | `GET /organizations/{organizationId}/chat/conversations` |
+| Delete a conversation | `DELETE /organizations/{organizationId}/chat/conversations/{conversationId}` |
+| List your memory entries | `GET /me/chat/memory/summary` |
+| Delete a memory entry | `DELETE /me/chat/memory/entries/{entryId}` |
 
-If you want to wipe **everything**, contact your CybeDefend admin or use the account-deletion workflow in the dashboard — those flows clear all of Cybe Chat's memory in the same transaction.
+A correction also stays in the conversation it was sent in: delete both. To have everything erased at once, write to [support@cybedefend.com](mailto:support@cybedefend.com).
 
-See [LLM usage privacy](/latest/plateform-overview/security-privacy/llm-usage-privacy) for the full policy on what Cybe Chat does and does not send to a model.
+For how CybeDefend uses language models, see [LLM usage privacy](/latest/plateform-overview/security-privacy/llm-usage-privacy).
 
 ---
 
@@ -129,37 +132,38 @@ See [LLM usage privacy](/latest/plateform-overview/security-privacy/llm-usage-pr
 Below every Cybe response, a small **thumbs-up / thumbs-down** pair appears.
 
 - **Thumbs-up** marks the answer as helpful. No follow-up panel.
-- **Thumbs-down** opens a tag picker:
-  - `Wrong verdict` — Cybe drew the wrong conclusion (e.g., marked exploitable when it isn't).
-  - `Missing context` — Cybe should have looked at something it didn't.
-  - `Inaccurate` — factual error in the answer.
-  - `Ambiguous` — the answer was not clear enough.
-  - `Incomplete` — Cybe stopped short.
-  - `Off-topic` — Cybe answered a different question.
-  - Optional free-text correction field at the bottom.
+- **Thumbs-down** asks **What was wrong?** Pick one or more reasons, write a **Correction** if you have one (both are optional), then **Submit feedback**:
+  - **Wrong verdict**: Cybe drew the wrong conclusion (e.g., marked exploitable when it isn't).
+  - **Missing context**: Cybe should have looked at something it didn't.
+  - **Factually inaccurate**: there is a factual error in the answer.
+  - **Ambiguous**: the answer was not clear enough.
+  - **Incomplete**: Cybe stopped short.
+  - **Off-topic**: Cybe answered a different question.
 
-Submitted feedback is visible to your account admin and feeds into Cybe's evaluation harness.
+Cybe takes your correction into account in its later answers to you.
 
 ---
 
 ## Error banners and quota
 
-If something goes wrong — service unavailable, plan quota exceeded, downstream rate limit — a **red banner** appears below the chat header. The banner shows:
+If something goes wrong, a red **Something went wrong** banner appears below the chat header, with the reason. Click `×` to dismiss it.
 
-- A short error title (e.g., *"Quota exceeded"*, *"Service unavailable"*).
-- A dismissible `×` button.
-- When relevant, a link to the billing or support page.
-
-Cybe Chat is **rate-limited per user** to protect the platform: 15 requests per 60-second window on the streaming endpoint. Burst above that and you will see a `THROTTLED` banner; wait a few seconds and resume.
-
-Other common banners:
-
-| Banner | What it means | What to do |
+| Reason in the banner | What it means | What to do |
 |---|---|---|
-| `QUOTA_EXCEEDED` | Your plan's monthly AI budget is consumed. | Upgrade plan, or wait for the next billing cycle. |
-| `PERMISSION_DENIED` | Cybe tried to read or write a resource you no longer have access to. | Check with the project owner; if you regained access, retry. |
-| `SERVICE_UNAVAILABLE` | The MCP or LLM backend is degraded. | Retry in a few seconds. |
-| `BAD_REQUEST` | Your prompt was malformed or under 5 characters. | Rephrase and resend. |
+| **Chat usage quota exceeded** | Your organization's Cybe credits are used up. | Upgrade your plan, buy more credits, or wait for the next billing cycle. |
+| **Per-user chat quota exhausted** | You reached your own Cybe limit. | Ask an organization administrator to raise it. |
+| **Billing service unavailable** | Your credits could not be checked. | Send your message again in a few seconds. |
+
+You can send about **7 messages a minute**. Past that, the banner appears and your message gets no answer: wait a minute before you send it again. Each time you go past the limit, the wait gets longer.
+
+### Tool-call limits
+
+Cybe gathers the data behind an answer by calling tools. One message can make at most **20 tool calls**, and your account at most **60 tool calls per minute** across all your messages. A call over either limit does not run: its card in the answer shows why, and Cybe answers with the results it already has.
+
+| Message on the tool-call card | What to do |
+|---|---|
+| **Tool call limit reached for this message.** | Ask a narrower question, or split it across several messages. |
+| **Too many tool calls in the last minute. Please try again shortly.** | Wait a minute, then send your message again. |
 
 ---
 
@@ -169,9 +173,9 @@ It is easy to confuse the three Cybe assistants. They share toolsets and authori
 
 | Surface | What it does | Where it lives |
 |---|---|---|
-| **Cybe Chat** | Cross-project posture, in-dashboard actions with HITL approval, memory across sessions. | The CybeDefend dashboard, no setup needed. |
-| **Cybe MCP** | The same 18 typed tools, exposed to your AI coding assistant. The agent in your IDE reads findings and proposes status changes from there. | Your IDE: Claude Code, Cursor, VS Code Copilot Chat, Windsurf, JetBrains, etc. See the [setup guide](/latest/agent-ai-integration/cybe-mcp). |
-| **Cybe Security Champion** | Conversation about a project's **code**: how to fix a finding, what a pattern means, why a CVE matters in this repo's architecture. Backed by the project's knowledge graph. | Inside a finding detail page, and via the `get_business_logic_context` tool in MCP / Cybe Chat. |
+| **Cybe Chat** | Cross-project posture, changes to findings that you approve, a history of your conversations. | The CybeDefend dashboard, no setup needed. |
+| **Cybe MCP** | The 38 typed tools of the CybeDefend MCP server, exposed to your AI coding assistant. The agent in your IDE reads findings and proposes status changes from there. | Your IDE: Claude Code, Cursor, VS Code Copilot Chat, Windsurf, JetBrains, etc. See the [setup guide](/latest/agent-ai-integration/cybe-mcp). |
+| **Cybe Security Champion** | Conversation about a project's **code**: how to fix a finding, what a pattern means, why a CVE matters in this repo's architecture. Backed by the project's knowledge graph. | Inside a finding detail page. |
 
 Rough rule of thumb:
 - "**What is exposed across our portfolio?**" → Cybe Chat.
@@ -184,31 +188,31 @@ Rough rule of thumb:
 
 <Accordion title="The drawer won't open">
 
-The chat button is a floating element. If a corporate browser extension or content-security-policy overlay strips it, you may not see the button. Try a private window or a different browser, and report it to your CybeDefend admin.
+The button is on AppSec pages, not on VibeDefend pages, and only for members who hold the AppSec Platform. If it is missing on an AppSec page, ask an organization administrator. A browser extension can also hide it: try a private window or a different browser.
 
 </Accordion>
 
 <Accordion title="Cybe says it can't see a project I expect to have access to">
 
-Permify is the source of truth. Open the project page directly in another tab — if you can't reach it manually, you don't have the scope either. Ask the project owner to grant you access; Cybe will see the new project on the next prompt without needing a refresh.
+Cybe sees the projects you can open in the dashboard. Open the project page directly in another tab: if you can't reach it there, Cybe can't either. Ask an organization administrator for access, then reload the dashboard and start a new chat.
 
 </Accordion>
 
-<Accordion title="A pending action card flips to red with `PERMISSION_DENIED`">
+<Accordion title="A red banner appears when I click Confirm">
 
-Cybe re-checks your scope at confirmation time. If your access was revoked between the moment Cybe proposed the action and the moment you clicked Confirm, the write is refused. This is by design — there is no race condition where a stale scope can mutate data.
+Your access is checked again when you click **Confirm**. If it was revoked after Cybe proposed the action, the action is refused and nothing changes. Ask an organization administrator for access to the project, then ask Cybe again.
 
 </Accordion>
 
 <Accordion title="My answer stopped mid-sentence with a red banner">
 
-Cybe streams via SSE. A network hiccup, a quota event, or a corporate proxy that buffers SSE poorly will surface as a red banner. Reopen the thread, ask Cybe to continue from where it stopped, or retry the prompt.
+The connection was cut, or a corporate proxy holds back answers sent piece by piece. Reopen the conversation and ask Cybe to continue from where it stopped, or send your message again.
 
 </Accordion>
 
 <Accordion title="I want to wipe all my memory">
 
-The settings panel deletes entries one by one. To wipe everything in a single step, use the account-deletion workflow (Dashboard → Profile → Delete account) or contact your tenant admin. Both flows clear all Cybe Chat memory in the same transaction.
+Delete your conversations and memory entries over the API, or write to CybeDefend support to have everything erased at once: see [Conversations and memory](#conversations-and-memory).
 
 </Accordion>
 
@@ -218,7 +222,7 @@ The settings panel deletes entries one by one. To wipe everything in a single st
 
 <CardGroup cols={2}>
   <Card title="Cybe Chat, feature overview" icon="star" href="/latest/plateform-overview/key-features/cybe-chat">
-    The product pitch, where Cybe Chat sits in the platform.
+    What Cybe Chat gives you, and where it sits in the platform.
   </Card>
   <Card title="Cybe MCP, connect every AI agent" icon="plug" href="/latest/agent-ai-integration/cybe-mcp">
     Bring the same toolset into your IDE.
@@ -227,6 +231,6 @@ The settings panel deletes entries one by one. To wipe everything in a single st
     Project-specific code consultation, the third Cybe assistant.
   </Card>
   <Card title="LLM usage privacy" icon="shield-halved" href="/latest/plateform-overview/security-privacy/llm-usage-privacy">
-    What Cybe Chat sends to a model, what it stores, and how to delete it.
+    How CybeDefend uses language models, and the privacy guarantees that apply.
   </Card>
 </CardGroup>

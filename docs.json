@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Cybdefend Documentation",
+  "name": "CybeDefend Documentation",
   "openapi": [
     "latest/api-reference/openapi.json"
   ],
@@ -18,6 +18,12 @@
         "metatags": {
           "robots": "noindex"
         }
+      },
+      {
+        "path": "latest/appsec-oss/api-reference/endpoint",
+        "metatags": {
+          "robots": "noindex"
+        }
       }
     ]
   },
@@ -25,631 +31,1345 @@
     "versions": [
       {
         "version": "latest",
-        "tabs": [
+        "products": [
           {
-            "tab": "Documentation",
-            "groups": [
+            "product": "AppSec Cloud",
+            "icon": "cloud",
+            "description": "Scan your code, dependencies, containers and infrastructure on the hosted platform.",
+            "tabs": [
               {
-                "group": "CybeDefend",
-                "pages": [
-                  "/latest/introduction"
-                ]
-              },
-              {
-                "group": "Platform Overview",
-                "pages": [
+                "tab": "Documentation",
+                "groups": [
                   {
-                    "group": "Key Features",
+                    "group": "CybeDefend",
                     "pages": [
-                      "/latest/plateform-overview/key-features/mcp-server-integration",
-                      "/latest/plateform-overview/key-features/cybe-chat",
-                      "/latest/plateform-overview/key-features/cybe-analysis",
-                      "/latest/plateform-overview/key-features/cybe-autofix",
-                      "/latest/plateform-overview/key-features/cybe-security-champion",
-                      "/latest/plateform-overview/key-features/policy-management",
-                      "/latest/plateform-overview/key-features/rebac-management",
-                      "/latest/plateform-overview/key-features/blsa-business-logic-security-analysis",
-                      "/latest/plateform-overview/key-features/license-compliance",
-                      "/latest/plateform-overview/key-features/ai-bom",
-                      "/latest/plateform-overview/key-features/exploitable-path",
-                      "/latest/plateform-overview/key-features/cvss-4-scoring",
-                      "/latest/plateform-overview/key-features/priority-scoring",
-                      "/latest/plateform-overview/key-features/cyber-risk-score",
-                      "/latest/plateform-overview/key-features/sovereign-data-storage"
+                      "/latest/introduction"
                     ]
                   },
                   {
-                    "group": "Security & Privacy",
+                    "group": "Platform Overview",
                     "pages": [
-                      "/latest/plateform-overview/security-privacy/never-stores-your-code",
-                      "/latest/plateform-overview/security-privacy/llm-usage-privacy"
+                      {
+                        "group": "Key Features",
+                        "pages": [
+                          "/latest/plateform-overview/key-features/mcp-server-integration",
+                          "/latest/plateform-overview/key-features/cybe-chat",
+                          "/latest/plateform-overview/key-features/cybe-analysis",
+                          "/latest/plateform-overview/key-features/cybe-autofix",
+                          "/latest/plateform-overview/key-features/cybe-security-champion",
+                          "/latest/plateform-overview/key-features/policy-management",
+                          "/latest/plateform-overview/key-features/rebac-management",
+                          "/latest/plateform-overview/key-features/blsa-business-logic-security-analysis",
+                          "/latest/plateform-overview/key-features/license-compliance",
+                          "/latest/plateform-overview/key-features/ai-bom",
+                          "/latest/plateform-overview/key-features/exploitable-path",
+                          "/latest/plateform-overview/key-features/cvss-4-scoring",
+                          "/latest/plateform-overview/key-features/priority-scoring",
+                          "/latest/plateform-overview/key-features/cyber-risk-score",
+                          "/latest/plateform-overview/key-features/sovereign-data-storage"
+                        ]
+                      },
+                      {
+                        "group": "Security & Privacy",
+                        "pages": [
+                          "/latest/plateform-overview/security-privacy/never-stores-your-code",
+                          "/latest/plateform-overview/security-privacy/llm-usage-privacy"
+                        ]
+                      },
+                      {
+                        "group": "Plans & Pricing",
+                        "pages": [
+                          "/latest/plateform-overview/plan-&-pricing/free-plan",
+                          "/latest/plateform-overview/plan-&-pricing/manage-billing-subscription",
+                          "/latest/plateform-overview/plan-&-pricing/ai-usage-tracking"
+                        ]
+                      }
                     ]
                   },
                   {
-                    "group": "Plans & Pricing",
+                    "group": "Getting Started",
                     "pages": [
-                      "/latest/plateform-overview/plan-&-pricing/free-plan",
-                      "/latest/plateform-overview/plan-&-pricing/manage-billing-subscription",
-                      "/latest/plateform-overview/plan-&-pricing/ai-usage-tracking"
+                      {
+                        "group": "Account Setup",
+                        "pages": [
+                          "/latest/get-started/account-setup/create-account-organization",
+                          "/latest/get-started/account-setup/managing-access-org-teams",
+                          "/latest/get-started/account-setup/assigning-roles",
+                          "/latest/get-started/account-setup/secure-your-account"
+                        ]
+                      },
+                      {
+                        "group": "Project Management",
+                        "pages": [
+                          "/latest/get-started/project-management/global-project-management",
+                          "/latest/get-started/project-management/create-project",
+                          "/latest/get-started/project-management/project-overview-stats"
+                        ]
+                      },
+                      {
+                        "group": "Connect Your Source Code",
+                        "pages": [
+                          "/latest/get-started/connect-your-source-code/connect-github",
+                          "/latest/get-started/connect-your-source-code/connect-gitlab"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Agent & AI Integration",
+                    "pages": [
+                      "/latest/agent-ai-integration/cybe-mcp",
+                      "/latest/agent-ai-integration/cybe-chat-detail",
+                      "/latest/agent-ai-integration/cybe-analysis-detail",
+                      "/latest/agent-ai-integration/cybe-autofix-detail",
+                      "/latest/agent-ai-integration/cybe-security-champion-detail"
+                    ]
+                  },
+                  {
+                    "group": "IDE Integrations",
+                    "pages": [
+                      "/latest/ide-integrations/vscode",
+                      "/latest/ide-integrations/jetbrains",
+                      "/latest/ide-integrations/cursor",
+                      "/latest/ide-integrations/windsurf",
+                      "/latest/ide-integrations/antigravity",
+                      "/latest/ide-integrations/opencode"
+                    ]
+                  },
+                  {
+                    "group": "Code Scanning",
+                    "pages": [
+                      {
+                        "group": "Scanning Options",
+                        "pages": [
+                          "/latest/code-scanning/scanning-options/code-repository-scanning",
+                          "/latest/code-scanning/scanning-options/scan-parameters",
+                          "/latest/code-scanning/scanning-options/cybedefend-ignore-file",
+                          "/latest/code-scanning/scanning-options/inline-ignore-comments"
+                        ]
+                      },
+                      {
+                        "group": "Scanning by Project Type",
+                        "pages": [
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-java-scala-kotlin",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-maven",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-node",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-dotnet",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-composer",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-c-cpp",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-go",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-poetry",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-ruby",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-cargo",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-dart",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-elixir",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-erlang",
+                          "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-cocoapods"
+                        ]
+                      },
+                      {
+                        "group": "Local Code Scanning",
+                        "pages": [
+                          "/latest/code-scanning/local-code-scanning/introduction-api-key",
+                          "/latest/code-scanning/local-code-scanning/cli-options",
+                          "/latest/code-scanning/local-code-scanning/mac-setup",
+                          "/latest/code-scanning/local-code-scanning/windows-setup",
+                          "/latest/code-scanning/local-code-scanning/linux-setup"
+                        ]
+                      },
+                      {
+                        "group": "CI/CD Integrations",
+                        "pages": [
+                          "/latest/code-scanning/ci-cd-integrations/github-action-setup",
+                          "/latest/code-scanning/ci-cd-integrations/gitlab-self-managed-setup",
+                          "/latest/code-scanning/ci-cd-integrations/jenkins-setup",
+                          "/latest/code-scanning/ci-cd-integrations/azure-devops-server-setup",
+                          "/latest/code-scanning/ci-cd-integrations/bitbucket-pipeline-setup",
+                          "/latest/code-scanning/ci-cd-integrations/circleci-setup",
+                          "/latest/code-scanning/ci-cd-integrations/teamcity-setup",
+                          "/latest/code-scanning/ci-cd-integrations/bamboo-setup"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Container Scanning",
+                    "pages": [
+                      "/latest/container-scanning/container-image-scanning",
+                      "/latest/container-scanning/dockerfile-security-scanning",
+                      {
+                        "group": "Registry Integrations",
+                        "pages": [
+                          "/latest/container-scanning/registry-integrations/docker-hub",
+                          "/latest/container-scanning/registry-integrations/github-container-registry",
+                          "/latest/container-scanning/registry-integrations/gitlab-container-registry",
+                          "/latest/container-scanning/registry-integrations/amazon-ecr",
+                          "/latest/container-scanning/registry-integrations/azure-container-registry",
+                          "/latest/container-scanning/registry-integrations/google-container-registry",
+                          "/latest/container-scanning/registry-integrations/red-hat-quay",
+                          "/latest/container-scanning/registry-integrations/harbor",
+                          "/latest/container-scanning/registry-integrations/jfrog-artifactory",
+                          "/latest/container-scanning/registry-integrations/scaleway-container-registry"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Managing Vulnerabilities",
+                    "pages": [
+                      "/latest/managing-vulnerabilities/project-vulnerability-list",
+                      "/latest/managing-vulnerabilities/updating-vulnerabilities",
+                      "/latest/managing-vulnerabilities/top-vulnerabilities",
+                      "/latest/managing-vulnerabilities/security-reports",
+                      "/latest/managing-vulnerabilities/findings-export"
+                    ]
+                  },
+                  {
+                    "group": "Issue Tracker Integrations",
+                    "pages": [
+                      "/latest/issue-tracker-integrations/jira",
+                      "/latest/issue-tracker-integrations/linear",
+                      "/latest/issue-tracker-integrations/github-gitlab-issues"
+                    ]
+                  },
+                  {
+                    "group": "Notifications",
+                    "pages": [
+                      "/latest/notifications/slack",
+                      "/latest/notifications/email"
                     ]
                   }
                 ]
               },
               {
-                "group": "Getting Started",
-                "pages": [
+                "tab": "API Reference",
+                "groups": [
                   {
-                    "group": "Account Setup",
+                    "group": "Getting Started",
                     "pages": [
-                      "/latest/get-started/account-setup/create-account-organization",
-                      "/latest/get-started/account-setup/managing-access-org-teams",
-                      "/latest/get-started/account-setup/assigning-roles"
+                      "/latest/api-reference/introduction"
                     ]
                   },
                   {
-                    "group": "Project Management",
+                    "group": "Organization",
                     "pages": [
-                      "/latest/get-started/project-management/global-project-management",
-                      "/latest/get-started/project-management/create-project",
-                      "/latest/get-started/project-management/project-overview-stats"
+                      "latest/api-reference/endpoint/organization/create-organization",
+                      "latest/api-reference/endpoint/organization/get-organizations-of-user",
+                      "latest/api-reference/endpoint/organization/get-organization-by-id",
+                      "latest/api-reference/endpoint/organization/update-organization",
+                      "latest/api-reference/endpoint/organization/delete-organization",
+                      "latest/api-reference/endpoint/organization/list-organization-products",
+                      "latest/api-reference/endpoint/organization/get-the-key-figures-of-an-organization",
+                      "latest/api-reference/endpoint/organization/send-the-organization-deletion-code-to-its-creator",
+                      {
+                        "group": "Members",
+                        "pages": [
+                          "latest/api-reference/endpoint/organization/get-organization-members",
+                          "latest/api-reference/endpoint/organization/update-organization-member-role",
+                          "latest/api-reference/endpoint/organization/remove-member-from-organization",
+                          "latest/api-reference/endpoint/organization/set-the-products-of-a-member"
+                        ]
+                      },
+                      {
+                        "group": "Invitations",
+                        "pages": [
+                          "latest/api-reference/endpoint/organization/invite-user-to-organization",
+                          "latest/api-reference/endpoint/organization/get-organization-invitations",
+                          "latest/api-reference/endpoint/organization/cancel-organization-invitation",
+                          "latest/api-reference/endpoint/organization/accept-invitation-to-organization"
+                        ]
+                      }
                     ]
                   },
                   {
-                    "group": "Connect Your Source Code",
+                    "group": "Project",
                     "pages": [
-                      "/latest/get-started/connect-your-source-code/connect-github",
-                      "/latest/get-started/connect-your-source-code/connect-gitlab"
+                      "latest/api-reference/endpoint/project/create-a-project",
+                      "latest/api-reference/endpoint/project/delete-a-project",
+                      "latest/api-reference/endpoint/project/get-a-project",
+                      "latest/api-reference/endpoint/project/get-all-projects-of-a-team-with-pagination",
+                      "latest/api-reference/endpoint/project/get-all-projects-of-an-organization-with-pagination",
+                      "latest/api-reference/endpoint/project/update-a-project",
+                      {
+                        "group": "Branches",
+                        "pages": [
+                          "latest/api-reference/endpoint/project/list-the-branches-of-a-project",
+                          "latest/api-reference/endpoint/project/list-the-branches-of-several-projects",
+                          "latest/api-reference/endpoint/project/get-all-archived-branches-for-a-project",
+                          "latest/api-reference/endpoint/project/archive-a-branch-for-a-project",
+                          "latest/api-reference/endpoint/project/unarchive-a-branch-for-a-project"
+                        ]
+                      },
+                      {
+                        "group": "Security Context",
+                        "pages": [
+                          "latest/api-reference/endpoint/project/get-the-security-context-for-a-project",
+                          "latest/api-reference/endpoint/project/update-the-security-context-for-a-project"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Team",
+                    "pages": [
+                      "latest/api-reference/endpoint/team/create-a-new-team",
+                      "latest/api-reference/endpoint/team/get-all-teams-of-an-organization",
+                      "latest/api-reference/endpoint/team/get-team-by-id",
+                      "latest/api-reference/endpoint/team/update-a-team",
+                      "latest/api-reference/endpoint/team/delete-a-team",
+                      {
+                        "group": "Team Members",
+                        "pages": [
+                          "latest/api-reference/endpoint/team/get-all-members-of-a-team",
+                          "latest/api-reference/endpoint/team/get-a-member-of-a-team",
+                          "latest/api-reference/endpoint/team/add-a-member-to-a-team",
+                          "latest/api-reference/endpoint/team/update-a-member-role-in-a-team",
+                          "latest/api-reference/endpoint/team/remove-a-member-from-a-team"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "User",
+                    "pages": [
+                      "latest/api-reference/endpoint/user/get-user-profile",
+                      "latest/api-reference/endpoint/user/update-user-profile",
+                      {
+                        "group": "Personal Access Tokens",
+                        "pages": [
+                          "latest/api-reference/endpoint/user/list-personal-access-tokens",
+                          "latest/api-reference/endpoint/user/create-a-personal-access-token",
+                          "latest/api-reference/endpoint/user/delete-a-personal-access-token",
+                          "latest/api-reference/endpoint/user/rename-a-personal-access-token",
+                          "latest/api-reference/endpoint/version/get-app-ids-for-native-clients"
+                        ]
+                      },
+                      {
+                        "group": "Background Tasks",
+                        "pages": [
+                          "latest/api-reference/endpoint/user/list-your-background-tasks",
+                          "latest/api-reference/endpoint/user/dismiss-a-background-task"
+                        ]
+                      },
+                      {
+                        "group": "Chat Memory",
+                        "pages": [
+                          "latest/api-reference/endpoint/user/get-your-chat-memory",
+                          "latest/api-reference/endpoint/user/update-your-chat-memory",
+                          "latest/api-reference/endpoint/user/get-a-summary-of-your-chat-memory",
+                          "latest/api-reference/endpoint/user/delete-a-chat-memory-entry"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Scanning",
+                    "pages": [
+                      "latest/api-reference/endpoint/scan/get-a-scan-by-id",
+                      "latest/api-reference/endpoint/scan/start-a-public-container-scan",
+                      "latest/api-reference/endpoint/scan/start-a-scan",
+                      "latest/api-reference/endpoint/scan/get-the-status-of-a-scans-results",
+                      "latest/api-reference/endpoint/scan/cancel-a-scan",
+                      {
+                        "group": "Diff Scans",
+                        "pages": [
+                          "latest/api-reference/endpoint/scan/start-a-diff-scan",
+                          "latest/api-reference/endpoint/scan/get-the-findings-of-a-diff-scan",
+                          "latest/api-reference/endpoint/scan/list-the-diff-scans-of-a-project"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Vulnerabilities",
+                    "pages": [
+                      {
+                        "group": "SAST (Code)",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-vulnerabilities-of-a-project-for-sast",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-vulnerability-of-a-project-for-sast",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-sast-vulnerabilities-grouped-by-rule-id"
+                        ]
+                      },
+                      {
+                        "group": "SCA (Dependencies)",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-sca-vulnerabilities-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-vulnerability-of-a-project-for-sca",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-sca-packages-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-sca-vulnerabilities-grouped-by-cve-+-package-name",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/analyze-sca-vulnerabilities-for-autofix-candidates",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-sca-autofix-job-status",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-sca-autofix-job-results",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-the-sca-filter-options"
+                        ]
+                      },
+                      {
+                        "group": "Container",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-container-vulnerabilities-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-container-vulnerability-by-id",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-container-images-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-container-packages-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/delete-a-scanned-container-image-from-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-container-images-grouped-by-repository",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-container-vulnerabilities-grouped-by-package"
+                        ]
+                      },
+                      {
+                        "group": "IaC (Infrastructure as Code)",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-iac-vulnerabilities-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-vulnerability-of-a-project-for-iac",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-iac-vulnerabilities-grouped-by-rule-id"
+                        ]
+                      },
+                      {
+                        "group": "CI/CD",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-cicd-vulnerabilities-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-vulnerability-of-a-project-for-cicd",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-cicd-vulnerabilities-grouped-by-rule-id"
+                        ]
+                      },
+                      {
+                        "group": "Secrets",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-secret-vulnerabilities-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-vulnerability-of-a-project-for-secret",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-secret-vulnerabilities-grouped-by-rule-id",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/reveal-a-detected-secret",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/mark-a-detected-secret-as-rotated"
+                        ]
+                      },
+                      {
+                        "group": "Manage",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/update-a-vulnerability-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-vulnerability-by-id-with-similar-occurrences",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-branches-from-vulnerability-detections",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/batch-update-multiple-vulnerabilities"
+                        ]
+                      },
+                      {
+                        "group": "AI-BOM",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/list-the-ai-components-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/list-the-ai-compliance-reports-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/generate-an-eu-ai-act-report-annex-iv"
+                        ]
+                      },
+                      {
+                        "group": "Prioritize",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-the-top-vulnerabilities-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-the-priority-details-of-a-vulnerability",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/export-the-findings-of-an-organization"
+                        ]
+                      },
+                      {
+                        "group": "Cybe Analysis",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/reanalyze-a-vulnerability",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/count-the-outdated-analyses-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/reanalyze-every-outdated-vulnerability"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "SCA Licenses",
+                    "pages": [
+                      {
+                        "group": "Project Licenses",
+                        "pages": [
+                          "latest/api-reference/endpoint/sca-licenses/get-license-summary",
+                          "latest/api-reference/endpoint/sca-licenses/get-packages-by-license",
+                          "latest/api-reference/endpoint/sca-licenses/assign-package-license",
+                          "latest/api-reference/endpoint/sca-licenses/toggle-package-license-ignore"
+                        ]
+                      },
+                      {
+                        "group": "Organization Classifications",
+                        "pages": [
+                          "latest/api-reference/endpoint/sca-licenses/get-license-classifications",
+                          "latest/api-reference/endpoint/sca-licenses/update-license-classifications",
+                          "latest/api-reference/endpoint/sca-licenses/reset-license-classifications",
+                          "latest/api-reference/endpoint/sca-licenses/delete-a-custom-license-classification"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Reports & Statistics",
+                    "pages": [
+                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-overview-of-a-project",
+                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-aggregated-overview-statistics-for-an-organization",
+                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-the-severity-distribution-of-an-organization",
+                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-the-status-distribution-of-an-organization",
+                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-the-vulnerabilities-of-an-organization-over-time",
+                      {
+                        "group": "Security Reports",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/generate-a-security-report-for-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/generate-cwe-top-25-2024-report-for-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/generate-aggregated-security-report-for-an-organization",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/generate-aggregated-security-report-for-a-team",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/generate-report-for-a-manual-selection-of-projects",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/generate-a-report-per-scanner"
+                        ]
+                      },
+                      {
+                        "group": "SBOM",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-sbom-report-for-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-the-sbom-metadata-of-a-project"
+                        ]
+                      },
+                      {
+                        "group": "Generated Reports",
+                        "pages": [
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/list-the-generated-reports-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-generated-report-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/delete-a-generated-report-of-a-project",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/list-the-generated-reports-of-an-organization",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-generated-report-of-an-organization",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/delete-a-generated-report-of-an-organization",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/list-the-generated-reports-of-a-team",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-generated-report-of-a-team",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/delete-a-generated-report-of-a-team",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-the-report-storage-usage-of-an-organization"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "AI Agent",
+                    "pages": [
+                      {
+                        "group": "Autofix",
+                        "pages": [
+                          "latest/api-reference/endpoint/ai-agent/start-autofix-workflow",
+                          "latest/api-reference/endpoint/ai-agent/start-batch-autofix-workflow"
+                        ]
+                      },
+                      {
+                        "group": "Security Champion",
+                        "pages": [
+                          "latest/api-reference/endpoint/ai-agent/create-security-champion-conversation",
+                          "latest/api-reference/endpoint/ai-agent/stream-security-champion-messages",
+                          "latest/api-reference/endpoint/ai-agent/list-user-conversations",
+                          "latest/api-reference/endpoint/ai-agent/get-conversation-messages",
+                          "latest/api-reference/endpoint/ai-agent/delete-conversation",
+                          "latest/api-reference/endpoint/ai-agent/stop-conversation-generation"
+                        ]
+                      },
+                      {
+                        "group": "Cybe Chat",
+                        "pages": [
+                          "latest/api-reference/endpoint/ai-agent/create-a-conversation",
+                          "latest/api-reference/endpoint/ai-agent/list-your-conversations",
+                          "latest/api-reference/endpoint/ai-agent/get-a-conversation",
+                          "latest/api-reference/endpoint/ai-agent/delete-a-conversation",
+                          "latest/api-reference/endpoint/ai-agent/find-a-conversation-by-context",
+                          "latest/api-reference/endpoint/ai-agent/send-a-message",
+                          "latest/api-reference/endpoint/ai-agent/stream-the-answer",
+                          "latest/api-reference/endpoint/ai-agent/rate-an-answer",
+                          "latest/api-reference/endpoint/ai-agent/confirm-an-action",
+                          "latest/api-reference/endpoint/ai-agent/reject-an-action"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Policy Management",
+                    "pages": [
+                      {
+                        "group": "Policies",
+                        "pages": [
+                          "latest/api-reference/endpoint/policy/list-security-policies",
+                          "latest/api-reference/endpoint/policy/create-a-new-security-policy",
+                          "latest/api-reference/endpoint/policy/get-a-security-policy-by-id",
+                          "latest/api-reference/endpoint/policy/update-a-security-policy",
+                          "latest/api-reference/endpoint/policy/delete-a-security-policy",
+                          "latest/api-reference/endpoint/policy/enable-or-disable-a-security-policy",
+                          "latest/api-reference/endpoint/policy/get-effective-policies-for-a-project",
+                          "latest/api-reference/endpoint/policy/validate-a-policy-yaml-configuration-without-saving",
+                          "latest/api-reference/endpoint/policy/export-a-policy-as-yaml-file"
+                        ]
+                      },
+                      {
+                        "group": "Compliance & Evaluation",
+                        "pages": [
+                          "latest/api-reference/endpoint/policy/get-the-evaluation-status-for-a-scan",
+                          "latest/api-reference/endpoint/policy/get-compliance-result-for-a-scan",
+                          "latest/api-reference/endpoint/policy/get-compliance-history-for-a-project",
+                          "latest/api-reference/endpoint/policy/get-organization-wide-compliance-overview-for-ciso-dashboard"
+                        ]
+                      },
+                      {
+                        "group": "Violations",
+                        "pages": [
+                          "latest/api-reference/endpoint/policy/get-policy-violations-for-a-scan",
+                          "latest/api-reference/endpoint/policy/get-policy-violations-for-a-project",
+                          "latest/api-reference/endpoint/policy/get-violation-statistics-for-a-project"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Source Code Integrations",
+                    "pages": [
+                      "latest/api-reference/endpoint/integrations/get-integration-overview-for-organization",
+                      {
+                        "group": "GitHub",
+                        "pages": [
+                          "latest/api-reference/endpoint/github-integration/get-github-repositories",
+                          "latest/api-reference/endpoint/github-integration/get-github-repository-branches",
+                          "latest/api-reference/endpoint/github-integration/link-github-repository-to-project",
+                          "latest/api-reference/endpoint/github-integration/unlink-github-repository-from-project",
+                          "latest/api-reference/endpoint/github-integration/start-github-repository-scan"
+                        ]
+                      },
+                      {
+                        "group": "GitLab",
+                        "pages": [
+                          "latest/api-reference/endpoint/gitlab-integration/get-gitlab-repositories",
+                          "latest/api-reference/endpoint/gitlab-integration/get-gitlab-repository-branches",
+                          "latest/api-reference/endpoint/gitlab-integration/link-gitlab-repository-to-project",
+                          "latest/api-reference/endpoint/gitlab-integration/unlink-gitlab-repository-from-project",
+                          "latest/api-reference/endpoint/gitlab-integration/start-gitlab-repository-scan",
+                          "latest/api-reference/endpoint/gitlab-integration/disconnect-gitlab-from-an-organization"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Container Registries",
+                    "pages": [
+                      "latest/api-reference/endpoint/container-registry-credentials/get-all-container-registry-credentials-for-an-organization",
+                      "latest/api-reference/endpoint/container-registry-credentials/bulk-apply-a-container-registry-credential-to-projects",
+                      "latest/api-reference/endpoint/container-registry-credentials/list-projects-linked-to-a-container-registry-credential",
+                      "latest/api-reference/endpoint/container-registry-credentials/set-projects-linked-to-a-container-registry-credential",
+                      {
+                        "group": "Docker Hub",
+                        "pages": [
+                          "latest/api-reference/endpoint/dockerhub-container-registry/store-dockerhub-container-registry-credentials",
+                          "latest/api-reference/endpoint/dockerhub-container-registry/list-dockerhub-credentials",
+                          "latest/api-reference/endpoint/dockerhub-container-registry/get-dockerhub-credential-details",
+                          "latest/api-reference/endpoint/dockerhub-container-registry/delete-dockerhub-credentials",
+                          "latest/api-reference/endpoint/dockerhub-container-registry/list-dockerhub-images",
+                          "latest/api-reference/endpoint/dockerhub-container-registry/list-dockerhub-image-tags",
+                          "latest/api-reference/endpoint/dockerhub-container-registry/start-dockerhub-container-scan",
+                          "latest/api-reference/endpoint/results-&-vulnerabilities/get-dockerhubsearchimages"
+                        ]
+                      },
+                      {
+                        "group": "GitHub (GHCR)",
+                        "pages": [
+                          "latest/api-reference/endpoint/github-container-registry/store-a-personal-access-token-pat-for-ghcrio",
+                          "latest/api-reference/endpoint/github-container-registry/get-pat-status-for-ghcrio",
+                          "latest/api-reference/endpoint/github-container-registry/delete-stored-pat-for-ghcrio",
+                          "latest/api-reference/endpoint/github-container-registry/list-docker-images-from-github-container-registry",
+                          "latest/api-reference/endpoint/github-container-registry/list-image-tags-from-github-container-registry",
+                          "latest/api-reference/endpoint/github-container-registry/start-github-container-registry-scan"
+                        ]
+                      },
+                      {
+                        "group": "GitLab",
+                        "pages": [
+                          "latest/api-reference/endpoint/gitlab-container-registry/store-gitlab-container-registry-credentials",
+                          "latest/api-reference/endpoint/gitlab-container-registry/list-gitlab-container-registry-credentials",
+                          "latest/api-reference/endpoint/gitlab-container-registry/get-gitlab-container-registry-credential-details",
+                          "latest/api-reference/endpoint/gitlab-container-registry/delete-gitlab-container-registry-credentials",
+                          "latest/api-reference/endpoint/gitlab-container-registry/list-docker-images-from-gitlab-container-registry",
+                          "latest/api-reference/endpoint/gitlab-container-registry/list-docker-image-tags-from-gitlab-container-registry",
+                          "latest/api-reference/endpoint/gitlab-container-registry/start-gitlab-container-registry-scan"
+                        ]
+                      },
+                      {
+                        "group": "Google (GCR / Artifact Registry)",
+                        "pages": [
+                          "latest/api-reference/endpoint/gcr-container-registry/store-gcr-container-registry-credentials",
+                          "latest/api-reference/endpoint/gcr-container-registry/list-stored-gcr-container-registry-credentials",
+                          "latest/api-reference/endpoint/gcr-container-registry/get-gcr-container-registry-credential-details",
+                          "latest/api-reference/endpoint/gcr-container-registry/delete-gcr-container-registry-credentials",
+                          "latest/api-reference/endpoint/gcr-container-registry/list-container-images-from-gcrartifact-registry",
+                          "latest/api-reference/endpoint/gcr-container-registry/list-tags-for-a-container-image",
+                          "latest/api-reference/endpoint/gcr-container-registry/start-gcr-container-vulnerability-scan"
+                        ]
+                      },
+                      {
+                        "group": "AWS (ECR)",
+                        "pages": [
+                          "latest/api-reference/endpoint/ecr-container-registry/store-ecr-container-registry-credentials",
+                          "latest/api-reference/endpoint/ecr-container-registry/list-organization-ecr-credentials",
+                          "latest/api-reference/endpoint/ecr-container-registry/prepare-an-iam-role-based-ecr-integration",
+                          "latest/api-reference/endpoint/ecr-container-registry/list-ecr-credentials",
+                          "latest/api-reference/endpoint/ecr-container-registry/get-ecr-credential-details",
+                          "latest/api-reference/endpoint/ecr-container-registry/list-projects-linked-to-an-ecr-credential",
+                          "latest/api-reference/endpoint/ecr-container-registry/set-projects-linked-to-an-ecr-credential",
+                          "latest/api-reference/endpoint/ecr-container-registry/delete-ecr-credentials",
+                          "latest/api-reference/endpoint/ecr-container-registry/list-ecr-images",
+                          "latest/api-reference/endpoint/ecr-container-registry/list-ecr-image-tags",
+                          "latest/api-reference/endpoint/ecr-container-registry/start-ecr-container-scan"
+                        ]
+                      },
+                      {
+                        "group": "Azure (ACR)",
+                        "pages": [
+                          "latest/api-reference/endpoint/acr-container-registry/store-acr-container-registry-credentials",
+                          "latest/api-reference/endpoint/acr-container-registry/list-acr-credentials",
+                          "latest/api-reference/endpoint/acr-container-registry/get-acr-credential-details",
+                          "latest/api-reference/endpoint/acr-container-registry/delete-acr-credentials",
+                          "latest/api-reference/endpoint/acr-container-registry/list-acr-images",
+                          "latest/api-reference/endpoint/acr-container-registry/list-acr-image-tags",
+                          "latest/api-reference/endpoint/acr-container-registry/start-acr-container-scan"
+                        ]
+                      },
+                      {
+                        "group": "Quay",
+                        "pages": [
+                          "latest/api-reference/endpoint/quay-container-registry/store-quay-container-registry-credentials",
+                          "latest/api-reference/endpoint/quay-container-registry/list-quay-container-registry-credentials",
+                          "latest/api-reference/endpoint/quay-container-registry/get-quay-container-registry-credential-details",
+                          "latest/api-reference/endpoint/quay-container-registry/delete-quay-container-registry-credentials",
+                          "latest/api-reference/endpoint/quay-container-registry/list-container-images-from-quay-registry",
+                          "latest/api-reference/endpoint/quay-container-registry/list-container-image-tags-from-quay-registry",
+                          "latest/api-reference/endpoint/quay-container-registry/start-quay-container-registry-scan"
+                        ]
+                      },
+                      {
+                        "group": "Harbor",
+                        "pages": [
+                          "latest/api-reference/endpoint/harbor-container-registry/store-harbor-container-registry-credentials",
+                          "latest/api-reference/endpoint/harbor-container-registry/list-stored-harbor-credentials",
+                          "latest/api-reference/endpoint/harbor-container-registry/get-harbor-credential-details",
+                          "latest/api-reference/endpoint/harbor-container-registry/delete-harbor-credentials",
+                          "latest/api-reference/endpoint/harbor-container-registry/list-harbor-projects",
+                          "latest/api-reference/endpoint/harbor-container-registry/list-docker-images-from-harbor",
+                          "latest/api-reference/endpoint/harbor-container-registry/list-harbor-image-tags",
+                          "latest/api-reference/endpoint/harbor-container-registry/start-harbor-container-scan"
+                        ]
+                      },
+                      {
+                        "group": "JFrog Artifactory",
+                        "pages": [
+                          "latest/api-reference/endpoint/jfrog-container-registry/store-jfrog-container-registry-credentials",
+                          "latest/api-reference/endpoint/jfrog-container-registry/list-jfrog-container-registry-credentials",
+                          "latest/api-reference/endpoint/jfrog-container-registry/get-jfrog-credential-details",
+                          "latest/api-reference/endpoint/jfrog-container-registry/delete-jfrog-container-registry-credentials",
+                          "latest/api-reference/endpoint/jfrog-container-registry/list-jfrog-artifactory-docker-repositories",
+                          "latest/api-reference/endpoint/jfrog-container-registry/list-docker-images-in-jfrog-artifactory-repository",
+                          "latest/api-reference/endpoint/jfrog-container-registry/list-tags-for-a-docker-image-in-jfrog-artifactory",
+                          "latest/api-reference/endpoint/jfrog-container-registry/start-jfrog-artifactory-container-image-scan"
+                        ]
+                      },
+                      {
+                        "group": "Scaleway",
+                        "pages": [
+                          "latest/api-reference/endpoint/scaleway-container-registry/store-scaleway-credentials",
+                          "latest/api-reference/endpoint/scaleway-container-registry/list-scaleway-credentials",
+                          "latest/api-reference/endpoint/scaleway-container-registry/get-scaleway-credential-details",
+                          "latest/api-reference/endpoint/scaleway-container-registry/delete-scaleway-credentials",
+                          "latest/api-reference/endpoint/scaleway-container-registry/list-scaleway-namespaces",
+                          "latest/api-reference/endpoint/scaleway-container-registry/list-scaleway-images",
+                          "latest/api-reference/endpoint/scaleway-container-registry/list-scaleway-image-tags",
+                          "latest/api-reference/endpoint/scaleway-container-registry/start-scaleway-container-scan"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "SSO",
+                    "pages": [
+                      "latest/api-reference/endpoint/sso/resolve-enterprise-sso-connectors-by-email-domain"
+                    ]
+                  },
+                  {
+                    "group": "Issue Trackers & Notifications",
+                    "pages": [
+                      {
+                        "group": "Jira",
+                        "pages": [
+                          "latest/api-reference/endpoint/jira/get-the-jira-connection",
+                          "latest/api-reference/endpoint/jira/list-jira-projects",
+                          "latest/api-reference/endpoint/jira/get-the-jira-settings-of-a-project",
+                          "latest/api-reference/endpoint/jira/set-the-jira-settings-of-a-project",
+                          "latest/api-reference/endpoint/jira/remove-the-jira-settings-of-a-project",
+                          "latest/api-reference/endpoint/jira/list-the-jira-issues-of-a-project",
+                          "latest/api-reference/endpoint/jira/create-jira-issues",
+                          "latest/api-reference/endpoint/jira/link-vulnerabilities-to-a-jira-issue",
+                          "latest/api-reference/endpoint/jira/refresh-the-jira-issue-statuses",
+                          "latest/api-reference/endpoint/jira/disconnect-jira"
+                        ]
+                      },
+                      {
+                        "group": "Linear",
+                        "pages": [
+                          "latest/api-reference/endpoint/linear/get-the-linear-connection",
+                          "latest/api-reference/endpoint/linear/list-linear-teams",
+                          "latest/api-reference/endpoint/linear/list-the-options-of-a-linear-team",
+                          "latest/api-reference/endpoint/linear/get-the-linear-settings-of-a-project",
+                          "latest/api-reference/endpoint/linear/set-the-linear-settings-of-a-project",
+                          "latest/api-reference/endpoint/linear/remove-the-linear-settings-of-a-project",
+                          "latest/api-reference/endpoint/linear/list-the-linear-issues-of-a-project",
+                          "latest/api-reference/endpoint/linear/create-linear-issues",
+                          "latest/api-reference/endpoint/linear/link-vulnerabilities-to-a-linear-issue",
+                          "latest/api-reference/endpoint/linear/refresh-the-linear-issue-statuses",
+                          "latest/api-reference/endpoint/linear/disconnect-linear"
+                        ]
+                      },
+                      {
+                        "group": "Slack",
+                        "pages": [
+                          "latest/api-reference/endpoint/slack/get-the-slack-connection",
+                          "latest/api-reference/endpoint/slack/list-slack-workspace-channels",
+                          "latest/api-reference/endpoint/slack/get-the-slack-channel-of-a-project",
+                          "latest/api-reference/endpoint/slack/set-the-slack-channel-of-a-project",
+                          "latest/api-reference/endpoint/slack/remove-the-slack-channel-of-a-project",
+                          "latest/api-reference/endpoint/slack/disconnect-slack"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "VibeDefend",
+                    "pages": [
+                      {
+                        "group": "Activity",
+                        "pages": [
+                          "latest/api-reference/endpoint/vibedefend/activity/get-the-vibedefend-overview",
+                          "latest/api-reference/endpoint/vibedefend/activity/get-the-vibedefend-key-figures",
+                          "latest/api-reference/endpoint/vibedefend/activity/list-the-vibedefend-activity",
+                          "latest/api-reference/endpoint/vibedefend/activity/list-the-vibedefend-projects",
+                          "latest/api-reference/endpoint/vibedefend/activity/get-the-vibedefend-figures-of-a-project",
+                          "latest/api-reference/endpoint/vibedefend/activity/list-the-active-agent-sessions",
+                          "latest/api-reference/endpoint/vibedefend/activity/get-the-agent-access-maps",
+                          "latest/api-reference/endpoint/vibedefend/activity/list-the-projects-with-rules-to-review"
+                        ]
+                      },
+                      {
+                        "group": "Action Guards",
+                        "pages": [
+                          "latest/api-reference/endpoint/vibedefend/action-guards/list-the-guard-categories",
+                          "latest/api-reference/endpoint/vibedefend/action-guards/list-the-guards-of-a-project",
+                          "latest/api-reference/endpoint/vibedefend/action-guards/get-the-guard-settings-of-a-project",
+                          "latest/api-reference/endpoint/vibedefend/action-guards/set-the-action-of-a-guard-category",
+                          "latest/api-reference/endpoint/vibedefend/action-guards/reset-the-action-of-a-guard-category",
+                          "latest/api-reference/endpoint/vibedefend/action-guards/set-the-action-of-a-guard",
+                          "latest/api-reference/endpoint/vibedefend/action-guards/reset-the-action-of-a-guard",
+                          "latest/api-reference/endpoint/vibedefend/action-guards/list-the-guard-triggers-of-a-project",
+                          "latest/api-reference/endpoint/vibedefend/action-guards/get-a-guard-trigger"
+                        ]
+                      },
+                      {
+                        "group": "Business Rules",
+                        "pages": [
+                          "latest/api-reference/endpoint/vibedefend/business-rules/list-the-business-rules-of-a-project",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/create-a-business-rule",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/update-a-business-rule",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/delete-a-business-rule",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/start-a-rule-search",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/get-the-status-of-the-rule-search",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/list-the-proposed-rules",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/count-the-proposed-rules",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/accept-a-proposed-rule",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/edit-and-accept-a-proposed-rule",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/reject-a-proposed-rule",
+                          "latest/api-reference/endpoint/vibedefend/business-rules/accept-or-reject-several-proposed-rules"
+                        ]
+                      },
+                      {
+                        "group": "Security Rules",
+                        "pages": [
+                          "latest/api-reference/endpoint/vibedefend/security-rules/list-the-security-rule-categories",
+                          "latest/api-reference/endpoint/vibedefend/security-rules/list-the-security-rules",
+                          "latest/api-reference/endpoint/vibedefend/security-rules/get-the-security-rule-settings-of-a-project",
+                          "latest/api-reference/endpoint/vibedefend/security-rules/turn-a-security-rule-category-on-or-off",
+                          "latest/api-reference/endpoint/vibedefend/security-rules/turn-a-security-rule-on-or-off",
+                          "latest/api-reference/endpoint/vibedefend/security-rules/create-a-security-rule-category",
+                          "latest/api-reference/endpoint/vibedefend/security-rules/create-a-security-rule",
+                          "latest/api-reference/endpoint/vibedefend/security-rules/update-a-security-rule",
+                          "latest/api-reference/endpoint/vibedefend/security-rules/delete-a-security-rule"
+                        ]
+                      },
+                      {
+                        "group": "Package Check",
+                        "pages": [
+                          "latest/api-reference/endpoint/vibedefend/package-check/list-the-package-exceptions",
+                          "latest/api-reference/endpoint/vibedefend/package-check/add-package-exceptions",
+                          "latest/api-reference/endpoint/vibedefend/package-check/revoke-a-package-exception"
+                        ]
+                      },
+                      {
+                        "group": "MCP Servers",
+                        "pages": [
+                          "latest/api-reference/endpoint/vibedefend/mcp-servers/list-the-mcp-servers-of-an-organization",
+                          "latest/api-reference/endpoint/vibedefend/mcp-servers/get-an-mcp-server",
+                          "latest/api-reference/endpoint/vibedefend/mcp-servers/list-the-blocked-mcp-servers",
+                          "latest/api-reference/endpoint/vibedefend/mcp-servers/block-an-mcp-server",
+                          "latest/api-reference/endpoint/vibedefend/mcp-servers/unblock-an-mcp-server",
+                          "latest/api-reference/endpoint/vibedefend/mcp-servers/get-the-mcp-policy-of-an-organization",
+                          "latest/api-reference/endpoint/vibedefend/mcp-servers/set-the-mcp-policy-of-an-organization"
+                        ]
+                      },
+                      {
+                        "group": "Usage",
+                        "pages": [
+                          "latest/api-reference/endpoint/vibedefend/usage/get-the-vibedefend-usage-of-the-month",
+                          "latest/api-reference/endpoint/vibedefend/usage/get-the-vibedefend-usage-of-the-last-months",
+                          "latest/api-reference/endpoint/vibedefend/usage/get-the-vibedefend-usage-status",
+                          "latest/api-reference/endpoint/vibedefend/usage/get-the-vibedefend-price-list"
+                        ]
+                      }
                     ]
                   }
-                ]
-              },
-              {
-                "group": "Agent & AI Integration",
-                "pages": [
-                  "/latest/agent-ai-integration/vibedefend",
-                  "/latest/agent-ai-integration/cybe-mcp",
-                  "/latest/agent-ai-integration/cybe-chat-detail",
-                  "/latest/agent-ai-integration/cybe-analysis-detail",
-                  "/latest/agent-ai-integration/cybe-autofix-detail",
-                  "/latest/agent-ai-integration/cybe-security-champion-detail"
-                ]
-              },
-              {
-                "group": "IDE Integrations",
-                "pages": [
-                  "/latest/ide-integrations/vscode",
-                  "/latest/ide-integrations/jetbrains",
-                  "/latest/ide-integrations/cursor",
-                  "/latest/ide-integrations/windsurf",
-                  "/latest/ide-integrations/antigravity",
-                  "/latest/ide-integrations/opencode"
-                ]
-              },
-              {
-                "group": "Code Scanning",
-                "pages": [
-                  {
-                    "group": "Scanning Options",
-                    "pages": [
-                      "/latest/code-scanning/scanning-options/code-repository-scanning",
-                      "/latest/code-scanning/scanning-options/scan-parameters",
-                      "/latest/code-scanning/scanning-options/cybedefend-ignore-file",
-                      "/latest/code-scanning/scanning-options/inline-ignore-comments"
-                    ]
-                  },
-                  {
-                    "group": "Scanning by Project Type",
-                    "pages": [
-                      "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-java-scala-kotlin",
-                      "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-maven",
-                      "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-node",
-                      "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-dotnet",
-                      "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-composer",
-                      "/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-c-cpp"
-                    ]
-                  },
-                  {
-                    "group": "Local Code Scanning",
-                    "pages": [
-                      "/latest/code-scanning/local-code-scanning/introduction-api-key",
-                      "/latest/code-scanning/local-code-scanning/cli-options",
-                      "/latest/code-scanning/local-code-scanning/mac-setup",
-                      "/latest/code-scanning/local-code-scanning/windows-setup",
-                      "/latest/code-scanning/local-code-scanning/linux-setup"
-                    ]
-                  },
-                  {
-                    "group": "CI/CD Integrations",
-                    "pages": [
-                      "/latest/code-scanning/ci-cd-integrations/github-action-setup",
-                      "/latest/code-scanning/ci-cd-integrations/gitlab-self-managed-setup",
-                      "/latest/code-scanning/ci-cd-integrations/jenkins-setup",
-                      "/latest/code-scanning/ci-cd-integrations/azure-devops-server-setup",
-                      "/latest/code-scanning/ci-cd-integrations/bitbucket-pipeline-setup",
-                      "/latest/code-scanning/ci-cd-integrations/circleci-setup",
-                      "/latest/code-scanning/ci-cd-integrations/teamcity-setup",
-                      "/latest/code-scanning/ci-cd-integrations/bamboo-setup"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Container Scanning",
-                "pages": [
-                  "/latest/container-scanning/container-image-scanning",
-                  "/latest/container-scanning/dockerfile-security-scanning",
-                  {
-                    "group": "Registry Integrations",
-                    "pages": [
-                      "/latest/container-scanning/registry-integrations/docker-hub",
-                      "/latest/container-scanning/registry-integrations/github-container-registry",
-                      "/latest/container-scanning/registry-integrations/gitlab-container-registry",
-                      "/latest/container-scanning/registry-integrations/amazon-ecr",
-                      "/latest/container-scanning/registry-integrations/azure-container-registry",
-                      "/latest/container-scanning/registry-integrations/google-container-registry",
-                      "/latest/container-scanning/registry-integrations/red-hat-quay",
-                      "/latest/container-scanning/registry-integrations/harbor",
-                      "/latest/container-scanning/registry-integrations/jfrog-artifactory",
-                      "/latest/container-scanning/registry-integrations/scaleway-container-registry"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Managing Vulnerabilities",
-                "pages": [
-                  "/latest/managing-vulnerabilities/project-vulnerability-list",
-                  "/latest/managing-vulnerabilities/updating-vulnerabilities",
-                  "/latest/managing-vulnerabilities/top-vulnerabilities",
-                  "/latest/managing-vulnerabilities/findings-export"
-                ]
-              },
-              {
-                "group": "Issue Tracker Integrations",
-                "pages": [
-                  "/latest/issue-tracker-integrations/jira"
-                ]
-              },
-              {
-                "group": "Notifications",
-                "pages": [
-                  "/latest/notifications/slack"
                 ]
               }
             ]
           },
           {
-            "tab": "API Reference",
+            "product": "AppSec OSS",
+            "icon": "code-branch",
+            "description": "The open source edition, on your own machine or server.",
+            "tabs": [
+              {
+                "tab": "Documentation",
+                "groups": [
+                  {
+                    "group": "Get started",
+                    "pages": [
+                      "/latest/appsec-oss/overview",
+                      "/latest/appsec-oss/security-audit-skill",
+                      "/latest/appsec-oss/install"
+                    ]
+                  },
+                  {
+                    "group": "Run it",
+                    "pages": [
+                      "/latest/appsec-oss/server",
+                      "/latest/appsec-oss/integrations-and-ci",
+                      "/latest/appsec-oss/kubernetes-scans"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "API Reference",
+                "openapi": {
+                  "source": "latest/appsec-oss/api-reference/oss-openapi.json",
+                  "directory": "latest/appsec-oss/api-reference/endpoint"
+                },
+                "groups": [
+                  {
+                    "group": "Getting Started",
+                    "pages": [
+                      "/latest/appsec-oss/api-reference/introduction"
+                    ]
+                  },
+                  {
+                    "group": "Instance and Sign-in",
+                    "pages": [
+                      "GET /",
+                      "GET /auth/setup",
+                      "POST /auth/setup",
+                      "POST /auth/signup",
+                      "POST /auth/login",
+                      "POST /auth/refresh",
+                      "POST /auth/logout",
+                      "POST /auth/password-reset/request",
+                      "POST /auth/password-reset/confirm",
+                      "POST /auth/invitations/accept",
+                      "POST /auth/password/change",
+                      "GET /instance/capabilities"
+                    ]
+                  },
+                  {
+                    "group": "User",
+                    "pages": [
+                      "GET /user/profile",
+                      "PATCH /user/profile",
+                      {
+                        "group": "Personal Access Tokens",
+                        "pages": [
+                          "PATCH /user/personal-access-tokens/name",
+                          "GET /me/personal-access-tokens",
+                          "POST /me/personal-access-tokens",
+                          "DELETE /me/personal-access-tokens/{tokenId}"
+                        ]
+                      },
+                      {
+                        "group": "Background Tasks",
+                        "pages": [
+                          "GET /me/async-tasks",
+                          "DELETE /me/async-tasks/{taskId}"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Organization",
+                    "pages": [
+                      "GET /organizations",
+                      "GET /organization/{organizationId}",
+                      "PUT /organization/{organizationId}",
+                      "DELETE /organization/{organizationId}",
+                      "POST /organization",
+                      "POST /organization/{organizationId}/deletion-code",
+                      {
+                        "group": "Members",
+                        "pages": [
+                          "GET /organization/{organizationId}/members",
+                          "PUT /organization/{organizationId}/member/role",
+                          "DELETE /organization/{organizationId}/member"
+                        ]
+                      },
+                      {
+                        "group": "Invitations",
+                        "pages": [
+                          "POST /organization/{organizationId}/invite",
+                          "GET /organization/{organizationId}/invitations",
+                          "DELETE /organization/{organizationId}/invitation/{invitationId}",
+                          "POST /organization/invite/accept"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Team",
+                    "pages": [
+                      "GET /organization/{organizationId}/team/{teamId}",
+                      "GET /organization/{organizationId}/teams",
+                      "POST /organization/{organizationId}/team",
+                      "PUT /team/{teamId}",
+                      "DELETE /team/{teamId}",
+                      {
+                        "group": "Team Members",
+                        "pages": [
+                          "POST /team/{teamId}/member",
+                          "DELETE /team/{teamId}/member",
+                          "PUT /team/{teamId}/member/role",
+                          "GET /team/{teamId}/members",
+                          "GET /team/{teamId}/member/{userId}"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Project",
+                    "pages": [
+                      "GET /organization/{organizationId}/projects",
+                      "GET /team/{teamId}/projects",
+                      "GET /project/{projectId}",
+                      "PATCH /project/{projectId}",
+                      "DELETE /project/{projectId}",
+                      "POST /team/{teamId}/project",
+                      {
+                        "group": "Branches",
+                        "pages": [
+                          "POST /project/{projectId}/branches/{branchName}/archive",
+                          "DELETE /project/{projectId}/branches/{branchName}/archive",
+                          "GET /project/{projectId}/branches/archived",
+                          "GET /project/{projectId}/branches",
+                          "GET /project/{projectId}/branches/list",
+                          "POST /organization/{organizationId}/projects/branches"
+                        ]
+                      },
+                      {
+                        "group": "Security Context",
+                        "pages": [
+                          "GET /project/{projectId}/security-context",
+                          "PUT /project/{projectId}/security-context"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Scanning",
+                    "pages": [
+                      "GET /project/{projectId}/scan/{scanId}",
+                      "GET /project/{projectId}/scan/{scanId}/results-status",
+                      "POST /project/{projectId}/scan/start",
+                      "POST /project/{projectId}/scan/{scanId}/cancel",
+                      "POST /project/{projectId}/scan/import/start"
+                    ]
+                  },
+                  {
+                    "group": "Findings",
+                    "pages": [
+                      "GET /project/{projectId}/results/{vulnerabilityId}/similar",
+                      {
+                        "group": "SAST (Code)",
+                        "pages": [
+                          "GET /project/{projectId}/results/sast",
+                          "GET /project/{projectId}/results/sast/{vulnerabilityId}",
+                          "GET /project/{projectId}/results/sast/grouped"
+                        ]
+                      },
+                      {
+                        "group": "SCA (Dependencies)",
+                        "pages": [
+                          "GET /project/{projectId}/results/sca",
+                          "GET /project/{projectId}/results/sca/packages",
+                          "GET /project/{projectId}/results/sca/filters",
+                          "GET /project/{projectId}/results/sca/{vulnerabilityId}",
+                          "GET /project/{projectId}/results/sca/grouped"
+                        ]
+                      },
+                      {
+                        "group": "Container",
+                        "pages": [
+                          "GET /project/{projectId}/results/container/images",
+                          "GET /project/{projectId}/results/container/images/grouped",
+                          "GET /project/{projectId}/results/container/packages",
+                          "GET /project/{projectId}/results/container",
+                          "GET /project/{projectId}/results/container/{vulnerabilityId}",
+                          "DELETE /project/{projectId}/results/container/images/{imageId}",
+                          "GET /project/{projectId}/results/container/grouped"
+                        ]
+                      },
+                      {
+                        "group": "IaC (Infrastructure as Code)",
+                        "pages": [
+                          "GET /project/{projectId}/results/iac",
+                          "GET /project/{projectId}/results/iac/{vulnerabilityId}",
+                          "GET /project/{projectId}/results/iac/grouped"
+                        ]
+                      },
+                      {
+                        "group": "CI/CD",
+                        "pages": [
+                          "GET /project/{projectId}/results/cicd",
+                          "GET /project/{projectId}/results/cicd/{vulnerabilityId}",
+                          "GET /project/{projectId}/results/cicd/grouped"
+                        ]
+                      },
+                      {
+                        "group": "Secrets",
+                        "pages": [
+                          "GET /project/{projectId}/results/secret",
+                          "GET /project/{projectId}/results/secret/{vulnerabilityId}",
+                          "GET /project/{projectId}/results/secret/grouped",
+                          "POST /project/{projectId}/results/secret/{vulnerabilityId}/rotate"
+                        ]
+                      },
+                      {
+                        "group": "Manage",
+                        "pages": [
+                          "PATCH /project/{projectId}/results/{vulnerabilityId}",
+                          "PATCH /project/{projectId}/results/batch"
+                        ]
+                      },
+                      {
+                        "group": "Prioritize",
+                        "pages": [
+                          "GET /project/{projectId}/results/{type}/{vulnerabilityId}/priority-decomposition",
+                          "GET /project/{projectId}/results/top-vulnerabilities"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Reports & Statistics",
+                    "pages": [
+                      {
+                        "group": "Statistics",
+                        "pages": [
+                          "GET /organization/{organizationId}/main-statistics",
+                          "GET /project/{projectId}/results/overview",
+                          "GET /organization/{organizationId}/results/overview",
+                          "GET /organization/{organizationId}/results/overview/severity-distribution",
+                          "GET /organization/{organizationId}/results/overview/state-distribution",
+                          "GET /organization/{organizationId}/results/overview/vulnerabilities-over-time"
+                        ]
+                      },
+                      {
+                        "group": "Security Reports",
+                        "pages": [
+                          "GET /project/{projectId}/owasp-report/{format}",
+                          "GET /project/{projectId}/cwe-report/{format}",
+                          "GET /organization/{organizationId}/report/{reportType}/{format}",
+                          "GET /team/{teamId}/report/{reportType}/{format}",
+                          "POST /organization/{organizationId}/project/report/batch/{reportType}/{format}"
+                        ]
+                      },
+                      {
+                        "group": "Generated Reports",
+                        "pages": [
+                          "GET /project/{projectId}/reports/{reportId}",
+                          "DELETE /project/{projectId}/reports/{reportId}",
+                          "GET /organization/{organizationId}/reports/{reportId}",
+                          "DELETE /organization/{organizationId}/reports/{reportId}",
+                          "GET /team/{teamId}/reports/{reportId}",
+                          "DELETE /team/{teamId}/reports/{reportId}",
+                          "GET /project/{projectId}/reports",
+                          "GET /organization/{organizationId}/reports",
+                          "GET /team/{teamId}/reports",
+                          "GET /organization/{organizationId}/reports/usage"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Policy Management",
+                    "pages": [
+                      {
+                        "group": "Policies",
+                        "pages": [
+                          "POST /organization/{organizationId}/policies",
+                          "GET /organization/{organizationId}/policies",
+                          "GET /organization/{organizationId}/policies/{policyId}",
+                          "PUT /organization/{organizationId}/policies/{policyId}",
+                          "DELETE /organization/{organizationId}/policies/{policyId}",
+                          "PUT /organization/{organizationId}/policies/{policyId}/toggle",
+                          "GET /projects/{projectId}/effective-policies",
+                          "POST /organization/{organizationId}/policies/validate",
+                          "GET /organization/{organizationId}/policies/{policyId}/yaml"
+                        ]
+                      },
+                      {
+                        "group": "Compliance & Evaluation",
+                        "pages": [
+                          "GET /projects/{projectId}/scans/{scanId}/evaluation-status",
+                          "GET /projects/{projectId}/scans/{scanId}/compliance",
+                          "GET /projects/{projectId}/compliance-history",
+                          "GET /organization/{organizationId}/compliance-overview"
+                        ]
+                      },
+                      {
+                        "group": "Violations",
+                        "pages": [
+                          "GET /projects/{projectId}/scans/{scanId}/violations",
+                          "GET /projects/{projectId}/violations",
+                          "GET /projects/{projectId}/violation-stats"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Integrations",
+                    "pages": [
+                      "GET /organization/{organizationId}/integrations/overview",
+                      {
+                        "group": "GitHub",
+                        "pages": [
+                          "POST /organization/{organizationId}/project/{projectId}/github/link",
+                          "DELETE /organization/{organizationId}/project/{projectId}/github/unlink",
+                          "GET /organization/{organizationId}/github/repositories",
+                          "GET /organization/{organizationId}/github/repositories/{repositoryId}/branches",
+                          "POST /project/{projectId}/github/start-scan"
+                        ]
+                      },
+                      {
+                        "group": "GitLab",
+                        "pages": [
+                          "GET /integrations/gitlab/organization/{organizationId}/repositories",
+                          "POST /integrations/gitlab/organization/{organizationId}/project/{projectId}/link",
+                          "DELETE /integrations/gitlab/organization/{organizationId}/project/{projectId}/unlink",
+                          "POST /integrations/gitlab/project/{projectId}/start-scan",
+                          "GET /integrations/gitlab/organization/{organizationId}/repositories/{repositoryId}/branches",
+                          "DELETE /integrations/gitlab/organization/{organizationId}/disconnect"
+                        ]
+                      },
+                      {
+                        "group": "Jira",
+                        "pages": [
+                          "GET /organization/{organizationId}/jira/installation",
+                          "DELETE /organization/{organizationId}/jira/disconnect",
+                          "GET /organization/{organizationId}/jira/projects",
+                          "POST /organization/{organizationId}/project/{projectId}/jira/config",
+                          "GET /organization/{organizationId}/project/{projectId}/jira/config",
+                          "DELETE /organization/{organizationId}/project/{projectId}/jira/config",
+                          "POST /organization/{organizationId}/project/{projectId}/jira/issues",
+                          "GET /organization/{organizationId}/project/{projectId}/jira/issues",
+                          "POST /organization/{organizationId}/project/{projectId}/jira/issues/link",
+                          "POST /organization/{organizationId}/project/{projectId}/jira/issues/sync-status"
+                        ]
+                      },
+                      {
+                        "group": "Linear",
+                        "pages": [
+                          "GET /organization/{organizationId}/linear/installation",
+                          "DELETE /organization/{organizationId}/linear/disconnect",
+                          "GET /organization/{organizationId}/linear/teams",
+                          "GET /organization/{organizationId}/linear/teams/{teamId}/options",
+                          "POST /organization/{organizationId}/project/{projectId}/linear/config",
+                          "GET /organization/{organizationId}/project/{projectId}/linear/config",
+                          "DELETE /organization/{organizationId}/project/{projectId}/linear/config",
+                          "POST /organization/{organizationId}/project/{projectId}/linear/issues",
+                          "GET /organization/{organizationId}/project/{projectId}/linear/issues",
+                          "POST /organization/{organizationId}/project/{projectId}/linear/issues/link",
+                          "POST /organization/{organizationId}/project/{projectId}/linear/issues/sync-status"
+                        ]
+                      },
+                      {
+                        "group": "Slack",
+                        "pages": [
+                          "GET /organization/{organizationId}/slack/installation",
+                          "DELETE /organization/{organizationId}/slack/disconnect",
+                          "GET /organization/{organizationId}/slack/channels",
+                          "POST /organization/{organizationId}/project/{projectId}/slack/channel",
+                          "DELETE /organization/{organizationId}/project/{projectId}/slack/channel",
+                          "GET /project/{projectId}/slack/channel"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "product": "VibeDefend",
+            "icon": "shield-halved",
+            "description": "Secure the AI coding agents your developers run.",
             "groups": [
               {
-                "group": "Getting Started",
+                "group": "Get started",
                 "pages": [
-                  "/latest/api-reference/introduction"
+                  "/latest/vibedefend/overview",
+                  "/latest/agent-ai-integration/vibedefend",
+                  "/latest/vibedefend/dashboard"
                 ]
               },
               {
-                "group": "Organization",
+                "group": "See",
                 "pages": [
-                  "latest/api-reference/endpoint/organization/create-organization",
-                  "latest/api-reference/endpoint/organization/get-organizations-of-user",
-                  "latest/api-reference/endpoint/organization/get-organization-by-id",
-                  "latest/api-reference/endpoint/organization/update-organization",
-                  "latest/api-reference/endpoint/organization/delete-organization",
-                  {
-                    "group": "Members",
-                    "pages": [
-                      "latest/api-reference/endpoint/organization/get-organization-members",
-                      "latest/api-reference/endpoint/organization/update-organization-member-role",
-                      "latest/api-reference/endpoint/organization/remove-member-from-organization"
-                    ]
-                  },
-                  {
-                    "group": "Invitations",
-                    "pages": [
-                      "latest/api-reference/endpoint/organization/invite-user-to-organization",
-                      "latest/api-reference/endpoint/organization/get-organization-invitations",
-                      "latest/api-reference/endpoint/organization/cancel-organization-invitation",
-                      "latest/api-reference/endpoint/organization/accept-invitation-to-organization"
-                    ]
-                  }
+                  "/latest/vibedefend/ai-security-posture",
+                  "/latest/vibedefend/shadow-ai-discovery",
+                  "/latest/vibedefend/agent-access-map",
+                  "/latest/vibedefend/endpoint-security",
+                  "/latest/vibedefend/code-map"
                 ]
               },
               {
-                "group": "Project",
+                "group": "Control",
                 "pages": [
-                  "latest/api-reference/endpoint/project/create-a-project",
-                  "latest/api-reference/endpoint/project/delete-a-project",
-                  "latest/api-reference/endpoint/project/get-a-project",
-                  "latest/api-reference/endpoint/project/get-all-projects-of-a-team-with-pagination",
-                  "latest/api-reference/endpoint/project/get-all-projects-of-an-organization-with-pagination",
-                  "latest/api-reference/endpoint/project/update-a-project"
+                  "/latest/vibedefend/ai-detection-and-response",
+                  "/latest/vibedefend/governance",
+                  "/latest/agent-ai-integration/vibedefend-mcp-proxy",
+                  "/latest/vibedefend/package-check",
+                  "/latest/vibedefend/business-rules",
+                  "/latest/vibedefend/agentic-appsec",
+                  "/latest/vibedefend/unattended-agents"
                 ]
               },
               {
-                "group": "Team",
+                "group": "Prove",
                 "pages": [
-                  "latest/api-reference/endpoint/team/create-a-new-team",
-                  "latest/api-reference/endpoint/team/get-all-teams-of-an-organization",
-                  "latest/api-reference/endpoint/team/get-team-by-id",
-                  "latest/api-reference/endpoint/team/update-a-team",
-                  "latest/api-reference/endpoint/team/delete-a-team",
-                  {
-                    "group": "Team Members",
-                    "pages": [
-                      "latest/api-reference/endpoint/team/get-all-members-of-a-team",
-                      "latest/api-reference/endpoint/team/get-a-member-of-a-team",
-                      "latest/api-reference/endpoint/team/add-a-member-to-a-team",
-                      "latest/api-reference/endpoint/team/update-a-member-role-in-a-team",
-                      "latest/api-reference/endpoint/team/remove-a-member-from-a-team"
-                    ]
-                  }
+                  "/latest/vibedefend/audit-trail",
+                  "/latest/vibedefend/siem-export",
+                  "/latest/vibedefend/ai-bom",
+                  "/latest/vibedefend/security-reports",
+                  "/latest/vibedefend/compliance-evidence",
+                  "/latest/vibedefend/blsa"
                 ]
               },
               {
-                "group": "User",
+                "group": "Plans & usage",
                 "pages": [
-                  "latest/api-reference/endpoint/user/get-user-profile",
-                  "latest/api-reference/endpoint/user/update-user-profile",
-                  {
-                    "group": "Personal Access Tokens",
-                    "pages": [
-                      "latest/api-reference/endpoint/user/list-personal-access-tokens",
-                      "latest/api-reference/endpoint/user/create-a-personal-access-token",
-                      "latest/api-reference/endpoint/user/delete-a-personal-access-token",
-                      "latest/api-reference/endpoint/user/rename-a-personal-access-token",
-                      "latest/api-reference/endpoint/version/get-app-ids-for-native-clients"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Scanning",
-                "pages": [
-                  "latest/api-reference/endpoint/scan/get-a-scan-by-id",
-                  "latest/api-reference/endpoint/scan/start-a-public-container-scan",
-                  "latest/api-reference/endpoint/scan/start-a-scan"
-                ]
-              },
-              {
-                "group": "Vulnerabilities",
-                "pages": [
-                  {
-                    "group": "SAST (Code)",
-                    "pages": [
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-vulnerabilities-of-a-project-for-sast",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-vulnerability-of-a-project-for-sast",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-sast-vulnerabilities-grouped-by-rule-id"
-                    ]
-                  },
-                  {
-                    "group": "SCA (Dependencies)",
-                    "pages": [
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-sca-vulnerabilities-of-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-vulnerability-of-a-project-for-sca",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-sca-packages-of-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-sca-vulnerabilities-grouped-by-cve-+-package-name",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/analyze-sca-vulnerabilities-for-autofix-candidates",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-sca-autofix-job-status",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-sca-autofix-job-results"
-                    ]
-                  },
-                  {
-                    "group": "Container",
-                    "pages": [
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-container-vulnerabilities-of-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-container-vulnerability-by-id",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-container-images-of-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-container-packages-of-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/delete-a-scanned-container-image-from-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-container-images-grouped-by-repository"
-                    ]
-                  },
-                  {
-                    "group": "IaC (Infrastructure as Code)",
-                    "pages": [
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-iac-vulnerabilities-of-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-vulnerability-of-a-project-for-iac",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-iac-vulnerabilities-grouped-by-rule-id"
-                    ]
-                  },
-                  {
-                    "group": "CI/CD",
-                    "pages": [
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-cicd-vulnerabilities-of-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-vulnerability-of-a-project-for-cicd",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-cicd-vulnerabilities-grouped-by-rule-id"
-                    ]
-                  },
-                  {
-                    "group": "Secrets",
-                    "pages": [
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-all-secret-vulnerabilities-of-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-a-vulnerability-of-a-project-for-secret",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-secret-vulnerabilities-grouped-by-rule-id"
-                    ]
-                  },
-                  {
-                    "group": "Manage",
-                    "pages": [
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/update-a-vulnerability-of-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-vulnerability-by-id-with-similar-occurrences",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-branches-from-vulnerability-detections",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/batch-update-multiple-vulnerabilities"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "SCA Licenses",
-                "pages": [
-                  {
-                    "group": "Project Licenses",
-                    "pages": [
-                      "latest/api-reference/endpoint/sca-licenses/get-license-summary",
-                      "latest/api-reference/endpoint/sca-licenses/get-packages-by-license",
-                      "latest/api-reference/endpoint/sca-licenses/assign-package-license",
-                      "latest/api-reference/endpoint/sca-licenses/toggle-package-license-ignore"
-                    ]
-                  },
-                  {
-                    "group": "Organization Classifications",
-                    "pages": [
-                      "latest/api-reference/endpoint/sca-licenses/get-license-classifications",
-                      "latest/api-reference/endpoint/sca-licenses/update-license-classifications",
-                      "latest/api-reference/endpoint/sca-licenses/reset-license-classifications"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Reports & Statistics",
-                "pages": [
-                  "latest/api-reference/endpoint/results-&-vulnerabilities/get-overview-of-a-project",
-                  "latest/api-reference/endpoint/results-&-vulnerabilities/get-aggregated-overview-statistics-for-an-organization",
-                  {
-                    "group": "Security Reports",
-                    "pages": [
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/generate-a-security-report-for-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/generate-cwe-top-25-2024-report-for-a-project",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/generate-aggregated-security-report-for-an-organization",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/generate-aggregated-security-report-for-a-team",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/generate-report-for-a-manual-selection-of-projects"
-                    ]
-                  },
-                  {
-                    "group": "SBOM",
-                    "pages": [
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-sbom-report-for-a-project"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "AI Agent",
-                "pages": [
-                  {
-                    "group": "Autofix",
-                    "pages": [
-                      "latest/api-reference/endpoint/ai-agent/start-autofix-workflow",
-                      "latest/api-reference/endpoint/ai-agent/start-batch-autofix-workflow"
-                    ]
-                  },
-                  {
-                    "group": "Security Champion",
-                    "pages": [
-                      "latest/api-reference/endpoint/ai-agent/create-security-champion-conversation",
-                      "latest/api-reference/endpoint/ai-agent/stream-security-champion-messages",
-                      "latest/api-reference/endpoint/ai-agent/list-user-conversations",
-                      "latest/api-reference/endpoint/ai-agent/get-conversation-messages",
-                      "latest/api-reference/endpoint/ai-agent/delete-conversation",
-                      "latest/api-reference/endpoint/ai-agent/stop-conversation-generation"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Policy Management",
-                "pages": [
-                  {
-                    "group": "Policies",
-                    "pages": [
-                      "latest/api-reference/endpoint/policy/list-security-policies",
-                      "latest/api-reference/endpoint/policy/create-a-new-security-policy",
-                      "latest/api-reference/endpoint/policy/get-a-security-policy-by-id",
-                      "latest/api-reference/endpoint/policy/update-a-security-policy",
-                      "latest/api-reference/endpoint/policy/delete-a-security-policy",
-                      "latest/api-reference/endpoint/policy/enable-or-disable-a-security-policy",
-                      "latest/api-reference/endpoint/policy/get-effective-policies-for-a-project",
-                      "latest/api-reference/endpoint/policy/validate-a-policy-yaml-configuration-without-saving",
-                      "latest/api-reference/endpoint/policy/export-a-policy-as-yaml-file"
-                    ]
-                  },
-                  {
-                    "group": "Compliance & Evaluation",
-                    "pages": [
-                      "latest/api-reference/endpoint/policy/get-the-evaluation-status-for-a-scan",
-                      "latest/api-reference/endpoint/policy/get-compliance-result-for-a-scan",
-                      "latest/api-reference/endpoint/policy/get-compliance-history-for-a-project",
-                      "latest/api-reference/endpoint/policy/get-organization-wide-compliance-overview-for-ciso-dashboard"
-                    ]
-                  },
-                  {
-                    "group": "Violations",
-                    "pages": [
-                      "latest/api-reference/endpoint/policy/get-policy-violations-for-a-scan",
-                      "latest/api-reference/endpoint/policy/get-policy-violations-for-a-project",
-                      "latest/api-reference/endpoint/policy/get-violation-statistics-for-a-project"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Source Code Integrations",
-                "pages": [
-                  "latest/api-reference/endpoint/integrations/get-integration-overview-for-organization",
-                  {
-                    "group": "GitHub",
-                    "pages": [
-                      "latest/api-reference/endpoint/github-integration/get-github-repositories",
-                      "latest/api-reference/endpoint/github-integration/get-github-repository-branches",
-                      "latest/api-reference/endpoint/github-integration/link-github-repository-to-project",
-                      "latest/api-reference/endpoint/github-integration/unlink-github-repository-from-project",
-                      "latest/api-reference/endpoint/github-integration/start-github-repository-scan"
-                    ]
-                  },
-                  {
-                    "group": "GitLab",
-                    "pages": [
-                      "latest/api-reference/endpoint/gitlab-integration/get-gitlab-repositories",
-                      "latest/api-reference/endpoint/gitlab-integration/get-gitlab-repository-branches",
-                      "latest/api-reference/endpoint/gitlab-integration/link-gitlab-repository-to-project",
-                      "latest/api-reference/endpoint/gitlab-integration/unlink-gitlab-repository-from-project",
-                      "latest/api-reference/endpoint/gitlab-integration/start-gitlab-repository-scan"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Container Registries",
-                "pages": [
-                  "latest/api-reference/endpoint/container-registry-credentials/get-all-container-registry-credentials-for-an-organization",
-                  "latest/api-reference/endpoint/container-registry-credentials/bulk-apply-a-container-registry-credential-to-projects",
-                  "latest/api-reference/endpoint/container-registry-credentials/list-projects-linked-to-a-container-registry-credential",
-                  "latest/api-reference/endpoint/container-registry-credentials/set-projects-linked-to-a-container-registry-credential",
-                  {
-                    "group": "Docker Hub",
-                    "pages": [
-                      "latest/api-reference/endpoint/dockerhub-container-registry/store-dockerhub-container-registry-credentials",
-                      "latest/api-reference/endpoint/dockerhub-container-registry/list-dockerhub-credentials",
-                      "latest/api-reference/endpoint/dockerhub-container-registry/get-dockerhub-credential-details",
-                      "latest/api-reference/endpoint/dockerhub-container-registry/delete-dockerhub-credentials",
-                      "latest/api-reference/endpoint/dockerhub-container-registry/list-dockerhub-images",
-                      "latest/api-reference/endpoint/dockerhub-container-registry/list-dockerhub-image-tags",
-                      "latest/api-reference/endpoint/dockerhub-container-registry/start-dockerhub-container-scan",
-                      "latest/api-reference/endpoint/results-&-vulnerabilities/get-dockerhubsearchimages"
-                    ]
-                  },
-                  {
-                    "group": "GitHub (GHCR)",
-                    "pages": [
-                      "latest/api-reference/endpoint/github-container-registry/store-a-personal-access-token-pat-for-ghcrio",
-                      "latest/api-reference/endpoint/github-container-registry/get-pat-status-for-ghcrio",
-                      "latest/api-reference/endpoint/github-container-registry/delete-stored-pat-for-ghcrio",
-                      "latest/api-reference/endpoint/github-container-registry/get-github-container-registry-token",
-                      "latest/api-reference/endpoint/github-container-registry/list-docker-images-from-github-container-registry",
-                      "latest/api-reference/endpoint/github-container-registry/list-image-tags-from-github-container-registry",
-                      "latest/api-reference/endpoint/github-container-registry/start-github-container-registry-scan"
-                    ]
-                  },
-                  {
-                    "group": "GitLab",
-                    "pages": [
-                      "latest/api-reference/endpoint/gitlab-container-registry/store-gitlab-container-registry-credentials",
-                      "latest/api-reference/endpoint/gitlab-container-registry/list-gitlab-container-registry-credentials",
-                      "latest/api-reference/endpoint/gitlab-container-registry/get-gitlab-container-registry-credential-details",
-                      "latest/api-reference/endpoint/gitlab-container-registry/delete-gitlab-container-registry-credentials",
-                      "latest/api-reference/endpoint/gitlab-container-registry/list-docker-images-from-gitlab-container-registry",
-                      "latest/api-reference/endpoint/gitlab-container-registry/list-docker-image-tags-from-gitlab-container-registry",
-                      "latest/api-reference/endpoint/gitlab-container-registry/start-gitlab-container-registry-scan"
-                    ]
-                  },
-                  {
-                    "group": "Google (GCR / Artifact Registry)",
-                    "pages": [
-                      "latest/api-reference/endpoint/gcr-container-registry/store-gcr-container-registry-credentials",
-                      "latest/api-reference/endpoint/gcr-container-registry/list-stored-gcr-container-registry-credentials",
-                      "latest/api-reference/endpoint/gcr-container-registry/get-gcr-container-registry-credential-details",
-                      "latest/api-reference/endpoint/gcr-container-registry/delete-gcr-container-registry-credentials",
-                      "latest/api-reference/endpoint/gcr-container-registry/list-container-images-from-gcrartifact-registry",
-                      "latest/api-reference/endpoint/gcr-container-registry/list-tags-for-a-container-image",
-                      "latest/api-reference/endpoint/gcr-container-registry/start-gcr-container-vulnerability-scan"
-                    ]
-                  },
-                  {
-                    "group": "AWS (ECR)",
-                    "pages": [
-                      "latest/api-reference/endpoint/ecr-container-registry/store-ecr-container-registry-credentials",
-                      "latest/api-reference/endpoint/ecr-container-registry/list-organization-ecr-credentials",
-                      "latest/api-reference/endpoint/ecr-container-registry/prepare-an-iam-role-based-ecr-integration",
-                      "latest/api-reference/endpoint/ecr-container-registry/list-ecr-credentials",
-                      "latest/api-reference/endpoint/ecr-container-registry/get-ecr-credential-details",
-                      "latest/api-reference/endpoint/ecr-container-registry/list-projects-linked-to-an-ecr-credential",
-                      "latest/api-reference/endpoint/ecr-container-registry/set-projects-linked-to-an-ecr-credential",
-                      "latest/api-reference/endpoint/ecr-container-registry/delete-ecr-credentials",
-                      "latest/api-reference/endpoint/ecr-container-registry/list-ecr-images",
-                      "latest/api-reference/endpoint/ecr-container-registry/list-ecr-image-tags",
-                      "latest/api-reference/endpoint/ecr-container-registry/start-ecr-container-scan"
-                    ]
-                  },
-                  {
-                    "group": "Azure (ACR)",
-                    "pages": [
-                      "latest/api-reference/endpoint/acr-container-registry/store-acr-container-registry-credentials",
-                      "latest/api-reference/endpoint/acr-container-registry/list-acr-credentials",
-                      "latest/api-reference/endpoint/acr-container-registry/get-acr-credential-details",
-                      "latest/api-reference/endpoint/acr-container-registry/delete-acr-credentials",
-                      "latest/api-reference/endpoint/acr-container-registry/list-acr-images",
-                      "latest/api-reference/endpoint/acr-container-registry/list-acr-image-tags",
-                      "latest/api-reference/endpoint/acr-container-registry/start-acr-container-scan"
-                    ]
-                  },
-                  {
-                    "group": "Quay",
-                    "pages": [
-                      "latest/api-reference/endpoint/quay-container-registry/store-quay-container-registry-credentials",
-                      "latest/api-reference/endpoint/quay-container-registry/list-quay-container-registry-credentials",
-                      "latest/api-reference/endpoint/quay-container-registry/get-quay-container-registry-credential-details",
-                      "latest/api-reference/endpoint/quay-container-registry/delete-quay-container-registry-credentials",
-                      "latest/api-reference/endpoint/quay-container-registry/list-container-images-from-quay-registry",
-                      "latest/api-reference/endpoint/quay-container-registry/list-container-image-tags-from-quay-registry",
-                      "latest/api-reference/endpoint/quay-container-registry/start-quay-container-registry-scan"
-                    ]
-                  },
-                  {
-                    "group": "Harbor",
-                    "pages": [
-                      "latest/api-reference/endpoint/harbor-container-registry/store-harbor-container-registry-credentials",
-                      "latest/api-reference/endpoint/harbor-container-registry/list-stored-harbor-credentials",
-                      "latest/api-reference/endpoint/harbor-container-registry/get-harbor-credential-details",
-                      "latest/api-reference/endpoint/harbor-container-registry/delete-harbor-credentials",
-                      "latest/api-reference/endpoint/harbor-container-registry/list-harbor-projects",
-                      "latest/api-reference/endpoint/harbor-container-registry/list-docker-images-from-harbor",
-                      "latest/api-reference/endpoint/harbor-container-registry/list-harbor-image-tags",
-                      "latest/api-reference/endpoint/harbor-container-registry/start-harbor-container-scan"
-                    ]
-                  },
-                  {
-                    "group": "JFrog Artifactory",
-                    "pages": [
-                      "latest/api-reference/endpoint/jfrog-container-registry/store-jfrog-container-registry-credentials",
-                      "latest/api-reference/endpoint/jfrog-container-registry/list-jfrog-container-registry-credentials",
-                      "latest/api-reference/endpoint/jfrog-container-registry/get-jfrog-credential-details",
-                      "latest/api-reference/endpoint/jfrog-container-registry/delete-jfrog-container-registry-credentials",
-                      "latest/api-reference/endpoint/jfrog-container-registry/list-jfrog-artifactory-docker-repositories",
-                      "latest/api-reference/endpoint/jfrog-container-registry/list-docker-images-in-jfrog-artifactory-repository",
-                      "latest/api-reference/endpoint/jfrog-container-registry/list-tags-for-a-docker-image-in-jfrog-artifactory",
-                      "latest/api-reference/endpoint/jfrog-container-registry/start-jfrog-artifactory-container-image-scan"
-                    ]
-                  },
-                  {
-                    "group": "Scaleway",
-                    "pages": [
-                      "latest/api-reference/endpoint/scaleway-container-registry/store-scaleway-credentials",
-                      "latest/api-reference/endpoint/scaleway-container-registry/list-scaleway-credentials",
-                      "latest/api-reference/endpoint/scaleway-container-registry/get-scaleway-credential-details",
-                      "latest/api-reference/endpoint/scaleway-container-registry/delete-scaleway-credentials",
-                      "latest/api-reference/endpoint/scaleway-container-registry/list-scaleway-namespaces",
-                      "latest/api-reference/endpoint/scaleway-container-registry/list-scaleway-images",
-                      "latest/api-reference/endpoint/scaleway-container-registry/list-scaleway-image-tags",
-                      "latest/api-reference/endpoint/scaleway-container-registry/start-scaleway-container-scan"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "SSO",
-                "pages": [
-                  "latest/api-reference/endpoint/sso/resolve-enterprise-sso-connectors-by-email-domain"
+                  "/latest/vibedefend/usage-and-limits"
                 ]
               }
             ]
@@ -685,7 +1405,7 @@
     "links": [
       {
         "label": "Support",
-        "href": "mailto:contact@cybdefend.com"
+        "href": "mailto:support@cybedefend.com"
       }
     ],
     "primary": {

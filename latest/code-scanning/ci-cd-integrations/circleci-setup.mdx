@@ -4,20 +4,22 @@ description: "Implement CybeDefend local scanning in your CircleCI pipeline with
 icon: "circle-check"
 ---
 
-**CircleCI** pipelines can run **CybeDefend** local scans by either installing the CLI or using Docker. This approach ensures your code is scanned **within** your pipeline, and only relevant data is uploaded to CybeDefend.
+**CircleCI** pipelines can run **CybeDefend** scans without giving CybeDefend access to your repository: the CLI uploads the checked-out code, and CybeDefend scans it.
 
 ## Prerequisites
 
-1. **Personal Access Token (PAT)**  
-   Create one via [Personal Access Tokens (PAT)](/latest/code-scanning/local-code-scanning/introduction-api-key). Store it in **Project Settings → Environment Variables** (e.g. `CYBEDEFEND_PAT`).
-2. **Branch Filters**  
-   We recommend scanning only the main (or production) branch to avoid mixing partial results.
+- **Personal Access Token (PAT)**: Create one via [Personal Access Tokens (PAT)](/latest/code-scanning/local-code-scanning/introduction-api-key). Store it in **Project Settings → Environment Variables** as `CYBEDEFEND_PAT`.
+- **Project ID**: [create the project](/latest/get-started/project-management/create-project) in CybeDefend first, then click **Copy Project ID** next to its name. A scan does not create it for you. Store it as the environment variable `CYBEDEFEND_PROJECT_ID`.
+
+<Note>
+Two flags depend on your organization:
+- Add `--region eu` to every command if your account is in the EU region. The CLI uses `us` by default.
+- Add `--policy-check=false` to the scan if your plan does not include [policies](/latest/plateform-overview/key-features/policy-management) (Team plan and above). Without it, the command exits with code `1` once the scan has ended.
+</Note>
 
 ---
 
-## Docker Example
-
-**.circleci/config.yml**:
+## Example .circleci/config.yml
 
 ```yaml
 version: 2.1
@@ -25,15 +27,21 @@ version: 2.1
 jobs:
   cybedefend-scan:
     docker:
-      - image: cybedefend/local-scanner:latest
+      - image: cimg/base:current
     steps:
-      - checkout:
-          path: my-app
+      - checkout
       - run:
-          name: "Run CybeDefend scan"
+          name: Install CybeDefend CLI
           command: |
-            cybedefend scan my-app \
+            curl -fL https://github.com/CybeDefend/cybedefend-cli/releases/latest/download/cybedefend-linux-amd64 -o /tmp/cybedefend
+            chmod +x /tmp/cybedefend
+            sudo mv /tmp/cybedefend /usr/local/bin/
+      - run:
+          name: Run CybeDefend scan
+          command: |
+            cybedefend scan --dir . \
               --project-id $CYBEDEFEND_PROJECT_ID \
+              --branch $CIRCLE_BRANCH \
               --ci
 
 workflows:
@@ -48,47 +56,18 @@ workflows:
 
 ### Explanation
 
-- **docker**: We use the prebuilt `cybedefend/local-scanner:latest` image.  
-- **checkout**: CircleCI’s built-in step to fetch code into `my-app`.  
-- **cybedefend scan**: Zips and uploads your code, referencing environment variables for the key and project ID.
+- **checkout**: CircleCI’s built-in step to fetch your code.  
+- **Install CybeDefend CLI**: Downloads the latest release of the CLI.
+- **cybedefend scan**: Zips and uploads your code. The CLI reads `CYBEDEFEND_PAT` from the environment variables. `--branch` is the branch the results are stored on in CybeDefend (`main` by default).
 
 <Note>
-You can also run <strong>cybedefend results</strong> in a follow-up step to retrieve a SARIF or HTML report.
+To save the findings to a file, run <strong>cybedefend results</strong> in a follow-up step, with `--output sarif` or `--output html`.
 </Note>
 
----
-
-## Alternative: CLI Binary
-
-If you prefer your own Docker or machine executor:
-
-```yaml
-version: 2.1
-
-jobs:
-  cybedefend-scan:
-    docker:
-      - image: ubuntu:latest
-    steps:
-      - checkout
-      - run:
-          name: Install CybeDefend CLI
-          command: |
-            curl -L https://github.com/CybeDefend/cybedefend-cli/releases/download/v1.0.0/cybedefend-linux-amd64 -o cybedefend
-            chmod +x cybedefend
-            mv cybedefend /usr/local/bin/
-      - run:
-          name: Run Local Scan
-          command: |
-            cybedefend scan --dir . \
-              --project-id $CYBEDEFEND_PROJECT_ID \
-              --ci
-```
-
 <Warning>
-Large codebases can require extra CPU/RAM. If you hit resource limits, upgrade your CircleCI plan or use a larger resource class.
+The job waits until the scan ends: give it a long enough timeout. To start the scan without waiting for its results, add `--wait=false`.
 </Warning>
 
 <Tip>
-For advanced gating, parse the CLI exit code or scan summary to fail the job on critical issues. 
+To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
 </Tip>

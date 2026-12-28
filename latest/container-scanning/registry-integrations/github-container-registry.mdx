@@ -3,32 +3,23 @@ title: "GitHub Container Registry"
 description: "Scan container images stored in GitHub Container Registry (GHCR)."
 ---
 
-**GitHub Container Registry (GHCR)** is GitHub's container registry for Docker images. CybeDefend integrates with GHCR to scan public and internal container images.
+**GitHub Container Registry (GHCR)** is GitHub's container registry for Docker images. CybeDefend lists the images of the GitHub account connected to your organization. Public images need no token. Internal and private images need a Personal Access Token: without one, they are marked **Not Scannable**.
 
 <Note>
-**Supported Image Visibility:**
-- ✅ **Public** images - Accessible to everyone
-- ✅ **Internal** images - Accessible within your organization
-- ❌ **Private** images - Not supported by CybeDefend
+Container registry integrations are available on the Pro plan and above.
 </Note>
 
 ## CybeDefend Configuration
 
-<Warning>
-**Personal Access Token Required:** A Personal Access Token with `read:packages` scope is required to scan internal container images. Public images can be scanned without authentication.
-</Warning>
+1. [Connect GitHub](/latest/get-started/connect-your-source-code/connect-github) to your organization, if it is not connected yet.
+2. In **Organization Settings → Integrations → Container Registries**, open **GitHub Container Registry**.
+3. To scan internal or private images, paste a token in the field below and click **Save Token**. One token serves the whole organization.
 
 | Field | Description | Example |
 |-------|-------------|---------|
-| **GitHub Username** | Your GitHub username or organization | `myorg` |
-| **Personal Access Token** | GitHub PAT with `read:packages` scope (required for internal images) | `ghp_xxxxxxxxxxxx` |
-| **Description** | Optional description for the registry | `Production GitHub Registry` |
+| **Personal Access Token** | GitHub PAT (classic) with the `read:packages` scope | `ghp_xxxxxxxxxxxx` |
 
 ## How to Create a Personal Access Token (PAT) in GitHub
-
-<Info>
-A Personal Access Token with the `read:packages` scope is **required** to scan internal container images. Public images can be accessed without authentication.
-</Info>
 
 <Steps>
   <Step title="Access GitHub Settings">
@@ -40,13 +31,11 @@ A Personal Access Token with the `read:packages` scope is **required** to scan i
   </Step>
   
   <Step title="Select Scopes">
-    Select the required scopes for internal container images:
-    - ✅ `read:packages` (required for internal images)
-    - Optional: `write:packages` (if you need write access)
+    Select `read:packages`. No other scope is needed.
   </Step>
   
   <Step title="Copy Token">
-    Copy the generated token and paste it in CybeDefend
+    Copy the generated token and paste it in CybeDefend. If your GitHub organization uses SSO, authorize the token for it first.
   </Step>
 </Steps>
 
@@ -57,9 +46,6 @@ The Personal Access Token is only displayed once when created. Make sure to copy
 ## Security Best Practices
 
 <CardGroup cols={2}>
-  <Card title="Use Fine-Grained Tokens" icon="fingerprint">
-    Prefer fine-grained PATs over classic tokens when possible for better security.
-  </Card>
   <Card title="Minimal Scopes" icon="shield-halved">
     Only grant `read:packages` scope for scanning operations.
   </Card>
@@ -75,18 +61,15 @@ The Personal Access Token is only displayed once when created. Make sure to copy
 
 <AccordionGroup>
   <Accordion title="Authentication Failed" icon="circle-exclamation">
-    - Verify the PAT has `read:packages` scope
-    - Check if the token has expired
-    - Ensure the username matches the token owner
+    - Verify the PAT is a classic token with the `read:packages` scope: GitHub's registry does not accept fine-grained tokens
+    - Check if the token has expired. To replace a stored token, [send the new one through the API](/latest/api-reference/endpoint/github-container-registry/store-a-personal-access-token-pat-for-ghcrio)
   </Accordion>
   <Accordion title="Permission Denied" icon="ban">
-    - Verify you have access to the repository
-    - Check package visibility settings
-    - Ensure organization membership for internal packages
+    - Verify the owner of the token can read the package on GitHub
+    - Ensure the owner of the token is a member of the GitHub organization, for internal packages
   </Accordion>
-  <Accordion title="Private Images Not Accessible" icon="eye-slash">
-    - Private container images are not supported by CybeDefend
-    - Change image visibility to **Internal** or **Public** to enable scanning
-    - Contact your GitHub admin to modify package visibility settings
+  <Accordion title="Image not found when starting a scan" icon="image">
+    - From the CLI or the API, pass the image as `package:tag` or `owner/package:tag`, where `owner` is the GitHub account connected to CybeDefend
+    - Ensure the CybeDefend GitHub App can access the repository of the package, and that the package is named after it: a package with another name may not be found
   </Accordion>
 </AccordionGroup>

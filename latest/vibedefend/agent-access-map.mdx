@@ -1,0 +1,191 @@
+---
+title: "Agent access map"
+sidebarTitle: "Agent Access Map"
+description: "For each workstation and each project, what every coding agent can reach (secrets, cloud credentials, MCP servers, dangerous shell and git actions) and which guardrail stops it."
+---
+
+Could a coding agent on your machine read your SSH keys, use your AWS profile, or call an MCP server that nobody checks? The access map answers that question, one agent at a time. It marks each access as protected, only warned about, or open, and gives you the fix for the ones left open.
+
+## Open it
+
+<Steps>
+  <Step title="Have a workstation that sends a map">
+    [Install VibeDefend](/latest/agent-ai-integration/vibedefend) for the whole machine and [link your repository to a project](/latest/agent-ai-integration/vibedefend#link-a-project). The map leaves at the next agent session in that repository. To send it right away, run `vibedefend access-map` there.
+  </Step>
+  <Step title="Go to the Brain">
+    In the VibeDefend dashboard, switch the view from **Dashboard** to **Brain**.
+  </Step>
+  <Step title="Pick Access">
+    It sits next to **People** and **Teams**. The map opens on your latest workstation, with all its projects merged.
+  </Step>
+</Steps>
+
+<Frame>
+  <img src="/images/vibedefend/access-map.png" alt="Access map of one coding agent: the guardrails on the left, what the agent can reach below, the other agents on the right" style={{ borderRadius: '0.5rem' }} />
+</Frame>
+
+When something on your machine needs fixing, the VibeDefend home also shows a **Your workstation** card: **See my access map** takes you there.
+
+If you read **No access map comes from your workstations**, the message lists the usual causes: VibeDefend is not installed, it is set up for one repository or folder only, or none of your repositories is linked to a project. **Hide** hides it in this browser.
+
+## Read it in the dashboard
+
+The item in the center is the one you are looking at. Around it:
+
+- **above**, what it is reached from;
+- **on the left**, the guardrails: **Security Rules**, **Action Guards** and **MCP Security Proxy**;
+- **below**, what it gives access to;
+- **on the right**, its neighbors, such as the other agents of the workstation.
+
+Click an item to center it. Drag the map to move around, and click **Recenter** to come back.
+
+The **Workstation** panel tells you when the map was taken and with which VibeDefend version. It also lists:
+
+- **Projects on this workstation**: pick one to see its map alone. With all projects merged, an access shows its worst state, and its card names the projects where it is still open.
+- **Git repositories without VibeDefend**: repositories the agents opened that no project covers. Action Guards do not apply there.
+- **Agents looked for**: the supported agents that were not found.
+
+### The three states
+
+| State | Meaning |
+|---|---|
+| **Protected** | A guardrail covers this access. |
+| **Warned only** | Action Guards warn about it and let it through. |
+| **No guardrail** | Nothing stops it. |
+
+### What is listed for each agent
+
+Only what exists on the workstation is listed: no AWS profile, no AWS line.
+
+| Group | Access | Risk | Protected when |
+|---|---|---|---|
+| **Autonomy** | **Acts without asking**: approvals are turned off | Critical | The agent's VibeDefend hooks are wired. See [Unattended agents](/latest/vibedefend/unattended-agents). |
+| **Files** | The project's repository, under the project's name (**N projects** when they are merged) | Medium | The agent has the CybeDefend MCP server, which gives it the project's rules |
+| **Files** | SSH keys | Critical | Action Guards deny it |
+| **Secrets** | `.env` files at the root of the repository | Critical | Action Guards deny it |
+| **Secrets** | Secret environment variables | High | Action Guards deny it |
+| **Cloud** | AWS, Kubernetes | Critical | Action Guards deny it |
+| **Cloud** | Google Cloud, Azure | High | Action Guards deny it |
+| **MCP servers** | A server **through the MCP Security Proxy** | Medium | Always |
+| **MCP servers** | A server **connected directly** | High | Never: put it behind the proxy |
+| **Skills** | Claude Code skills that contain scripts | High | Never: **Warned only** at best |
+
+Action Guards act through the agent's VibeDefend hooks. In an agent without its hooks, they protect nothing, even with every rule set to deny.
+
+### The score
+
+**Coverage** scores one agent; pick another one in its list. **Risk-weighted** counts each access by its risk (critical 4, high 3, medium 2, low 1), and a warned access counts half.
+
+- **What is wrong** keeps only the gaps and the warnings on the map, and opens the **To fix** list: gaps first, riskiest first.
+- **What if a guardrail were off?** shows what would stay exposed without it. It is a simulation and changes nothing.
+
+<Frame>
+  <img src="/images/vibedefend/access-map-to-fix.png" alt="The To fix list of an agent: the gaps first, with their fix" style={{ borderRadius: '0.5rem' }} />
+</Frame>
+
+### Dangerous actions
+
+Some actions depend only on the project's Action Guards, whatever the agent. Under the **Workstation** panel, each project has one card for them, read from its latest map. Open it to see **VibeDefend blocks N of M dangerous actions**, then each action as **Blocked**, **Warned only** or **Let through**:
+
+- in the shell: **Destructive commands**, **Privilege escalation**, **Package installs**, **Remote scripts**;
+- in git: **History rewrite**, **Force push**;
+- on your data and files: **Uploads outside**, **macOS keychain**, **Shell start-up files**.
+
+## Fix what is open
+
+| What you see | Fix |
+|---|---|
+| An access or a dangerous action with no guardrail, or only warned | **Switch to deny on N projects**, in the dashboard |
+| A repository under **Git repositories without VibeDefend** | **Create project** or **Link**, in the dashboard |
+| An agent without the Action Guards hooks, or that does not receive the project's rules | `vibedefend install` on the workstation |
+| MCP servers outside the proxy | `vibedefend sync` on the workstation. See [MCP security](/latest/agent-ai-integration/vibedefend-mcp-proxy). |
+| An agent that acts without asking | `vibedefend install` on the workstation, so that its hooks check each action. To be asked again, turn automatic approval off: see [Fixing it](/latest/vibedefend/unattended-agents#fixing-it). |
+| A map older than a week | On the workstation, update VibeDefend and run `vibedefend access-map`, or start an agent session there |
+
+### From the dashboard
+
+<Steps>
+  <Step title="Open the access">
+    Click it on the map: its card shows **How to fix**. The **To fix** list, a project's dangerous actions card and the fleet offer the same fix.
+  </Step>
+  <Step title="Choose the projects">
+    Every project you can change is already ticked: untick the ones to leave as they are. **See the rules** opens the project's [Action Guards](/latest/vibedefend/ai-detection-and-response) on the rules concerned.
+  </Step>
+  <Step title="Switch to deny">
+    Click **Switch to deny on N projects**, then **Confirm**. Every member of these projects is then refused that action. The workstation's map shows the change right away, the fleet once the next maps are sent.
+  </Step>
+</Steps>
+
+If you cannot tick a project, ask an organization administrator.
+
+For a repository without VibeDefend, **Create project** starts a project from it, and **Link** attaches it to a project you choose. A github.com or gitlab.com repository found in your organization's GitHub or GitLab integration is linked from there. For any other, the window gives you the command to run in the repository.
+
+### On the machine
+
+When the fix runs on a workstation, the dashboard gives the command with **Copy the command**. Run it, then run `vibedefend access-map` to update the map without waiting for the next session.
+
+VibeDefend also reminds the developer. When an agent session starts, at most once a day, a notice titled **VibeDefend found what only you can fix on this machine** lists the agents to wire, the MCP servers outside the proxy and the agents that act without asking. Claude Code, Codex and OpenCode V1 show it to you directly. The other agents, and OpenCode V2, are asked to tell you in one line.
+
+## See the whole organization
+
+**See the fleet**, at the bottom of the **Workstation** panel, brings together every workstation you can see. Filter it by team or by project.
+
+<Frame>
+  <img src="/images/vibedefend/access-map-fleet.png" alt="Fleet view of the access map: the members without VibeDefend, then the problems grouped across workstations" style={{ borderRadius: '0.5rem' }} />
+</Frame>
+
+- **Problems** groups the same gap across workstations, gaps first, riskiest first, with its fix and the workstations concerned. **See the map** opens one of them.
+- **N stopped reporting** counts the workstations whose map is older than a week.
+- **Dangerous actions, by project** shows the card of each project.
+- **Members** lists the members whose workstation has sent no map, including those who set VibeDefend up for one repository or folder only.
+
+In **Members**, **Remind** e-mails the install command to one member and **Remind all** to everyone on the list. A member gets one reminder a day at most, and an organization can send 50 a day.
+
+To browse instead, click your organization at the top of the map: it shows the workstations and projects you can see, and a click opens one. If the workstations you look for are not there, ask an organization administrator.
+
+## How a map is made
+
+**Automatically.** When an agent session starts in a linked repository, VibeDefend takes the map in the background, at most once every six hours per repository. This needs the `vibedefend` command on the machine: `vibedefend install` adds it, unless you pass `--no-global`.
+
+**On demand.** Run the command whenever you want, without waiting for the six hours:
+
+```text
+vibedefend access-map             Map this repository and send the map to its project
+vibedefend access-map --json      Also print the report that is sent
+vibedefend access-map --no-send   Build the report without sending it
+```
+
+The command prints one line per agent: its accesses, how many are not guarded or only warned, and the MCP servers outside the proxy. It then names the git repositories no project covers: the first 10, or all of them with `--json`.
+
+In a folder linked to no project, it maps your linked folders instead, one map per project: the ones you linked with `vibedefend link` or already mapped, up to the 50 most recent.
+
+## What a map sends
+
+Taking a map runs none of the actions it checks: VibeDefend asks your project's Action Guards what they would decide. The map is sent with your sign-in, which is how the dashboard knows the workstation is yours.
+
+| Sent | Never sent |
+|---|---|
+| A random workstation ID (kept in `~/.cybedefend/workstation.json`), the OS family, the VibeDefend version, the time of the map | Host name, user name, hardware ID |
+| Per agent: whether the VibeDefend hooks are wired, whether the CybeDefend MCP server is registered, whether it acts without asking | The agent's settings themselves, sessions, prompts |
+| Per kind of access: a count (SSH keys, shell start-up files, `.env` files, secret variables, cloud profiles and contexts, neighboring git repositories), and the Action Guards verdict with the IDs of the rules behind it | File contents, file paths, variable names and values, secret values, profile names, commands |
+| Per MCP server: whether it runs behind the MCP Security Proxy, a one-way fingerprint, and its name in the agent's config unless that name looks like a path | Server addresses, commands, arguments |
+| The number of Claude Code skills, and how many contain scripts | Skill names and contents |
+| The git origin (`github.com/acme/web`) of each repository the agents opened that no project covers | Local paths, and any repository with no remote origin |
+
+To read exactly what would be sent, run `vibedefend access-map --json --no-send`.
+
+## Limits
+
+| | |
+|---|---|
+| Setup | Machine-wide only. With VibeDefend set up for [one repository or folder only](/latest/agent-ai-integration/vibedefend#one-repository-or-folder-only), no map is taken and `vibedefend access-map` says so. |
+| Folders | A session in a folder linked to no project sends no map. |
+| Agents | The installed agents of [Supported agents](/latest/agent-ai-integration/vibedefend#supported-agents). |
+| **Acts without asking** | Read for Claude Code and Codex only. |
+| MCP servers | Listed for Claude Code, Cursor, VS Code and Windsurf only. A server declared in a file inside a project, such as `.mcp.json`, is not listed. |
+| Skills | Read for Claude Code only. |
+| Repositories without VibeDefend | Found in what Claude Code, Codex, Cursor, Windsurf, Antigravity and VS Code opened (not OpenCode) and next to your linked folders, up to 100 per map. |
+| Age | A map older than a week is marked **outdated**. A map not refreshed for 90 days is removed. |
+| Number of maps | One per workstation and project, replaced by the next. Up to 20 workstations per person and 500 maps per project, the oldest replaced first. |
+| Shown | The 200 most recent maps, plus your own. |
+| Browser window | At least 980 pixels wide: the panels and the **To fix** list do not show in a narrow one. |

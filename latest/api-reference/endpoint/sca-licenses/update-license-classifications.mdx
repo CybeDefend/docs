@@ -2,6 +2,7 @@
 title: 'Update License Classifications'
 description: 'Update license classification overrides for an organization'
 api: 'PUT /organization/{organizationId}/licenses/classifications'
+authMethod: 'bearer'
 ---
 
 ## Path Parameters
@@ -9,10 +10,6 @@ api: 'PUT /organization/{organizationId}/licenses/classifications'
 <ParamField path="organizationId" type="string" required>
   The UUID of the organization
 </ParamField>
-
-## Authorization
-
-Requires `manage` permission on the organization.
 
 ## Request Body
 

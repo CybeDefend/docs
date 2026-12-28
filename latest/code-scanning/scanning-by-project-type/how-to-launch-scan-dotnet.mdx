@@ -5,7 +5,7 @@ description: "Use lockfiles like packages.lock.json in your .NET build for bette
 
 import UseLockfiles from '/snippets/lockfiles.mdx';
 
-**.NET** projects often rely on NuGet packages. By generating a `packages.lock.json` file, you create a stable snapshot of all dependencies—critical for accurate CybeDefend SCA scanning.
+**.NET** projects often rely on NuGet packages. By generating a `packages.lock.json` file, you create a stable snapshot of all dependencies, which CybeDefend reads for accurate SCA scanning.
 
 ## Recommended Steps
 
@@ -41,13 +41,21 @@ import UseLockfiles from '/snippets/lockfiles.mdx';
 3. **Commit packages.lock.json**  
    Never edit this file manually. Let `dotnet restore` handle updates.
 
+4. **Start the Scan**  
+   In the project, click **Start Scan**. For a repository linked through GitHub or GitLab, pick the branch to scan. Otherwise, enter a **Branch name** and upload a `.zip` of the code, lockfiles included.
+
+   From a terminal, run the [CLI](/latest/code-scanning/local-code-scanning/cli-options) at the root of the project:
+   ```bash
+   cybedefend scan --dir . --project-id YOUR_PROJECT_ID --branch main
+   ```
+
 <UseLockfiles />
 
 ## Lockfile Commands
 
 - **Generate**: `dotnet restore --use-lock-file`  
 - **Locked Restore**: `dotnet restore --locked-mode`  
-- **Update**: Change versions in `.csproj` or `Directory.Packages.props`, then run `dotnet restore --force` to update the lockfile.
+- **Update**: Change versions in `.csproj` or `Directory.Packages.props`, then run `dotnet restore --force-evaluate` to update the lockfile.
 
 ## Using Central Package Management
 
@@ -73,16 +81,14 @@ For larger solutions with many projects, use NuGet's Central Package Management:
    </ItemGroup>
    ```
 
+3. Keep lockfiles enabled and commit each `packages.lock.json`: CybeDefend reads the versions from them.
+
 ## Supported Files for .NET
 
 | File Examples          |
 |------------------------|
-| `.deps.json`, `packages.lock.json`, `Directory.Packages.props`, `.csproj` |
+| `packages.lock.json` |
 
 <Note>
-If your lockfile is missing, SCA scanning might only detect partial or incorrect versions of NuGet packages. Lockfiles ensure precise dependency resolution.
+Without a <code>packages.lock.json</code> file, the NuGet packages of a project can be missing from your results.
 </Note>
-
-<Tip>
-Use <strong>Directory.Packages.props</strong> (NuGet central package management) for an even cleaner approach to pinned versions across multiple projects.
-</Tip>

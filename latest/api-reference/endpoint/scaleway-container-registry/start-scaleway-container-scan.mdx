@@ -2,6 +2,7 @@
 title: 'Start Scaleway Container Scan'
 description: 'Start a container vulnerability scan for an image in Scaleway Container Registry'
 api: 'POST /integrations/scaleway/container-registry/project/{projectId}/scan'
+authMethod: 'bearer'
 ---
 
 ## Path Parameters
@@ -9,10 +10,6 @@ api: 'POST /integrations/scaleway/container-registry/project/{projectId}/scan'
 <ParamField path="projectId" type="string" required>
   The UUID of the project
 </ParamField>
-
-## Authorization
-
-Requires `start_scan` permission on the project. The `container_scanning` feature must be enabled for your plan.
 
 ## Request Body
 

@@ -2,6 +2,7 @@
 title: 'Get License Classifications'
 description: 'Get all license classifications for an organization, including defaults and overrides'
 api: 'GET /organization/{organizationId}/licenses/classifications'
+authMethod: 'bearer'
 ---
 
 ## Path Parameters
@@ -9,10 +10,6 @@ api: 'GET /organization/{organizationId}/licenses/classifications'
 <ParamField path="organizationId" type="string" required>
   The UUID of the organization
 </ParamField>
-
-## Authorization
-
-Requires `read` permission on the organization.
 
 ## Response
 

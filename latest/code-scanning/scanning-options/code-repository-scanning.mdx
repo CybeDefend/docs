@@ -3,13 +3,7 @@ title: "Code Repository Scanning"
 description: "Discover how the CybeDefend Engine unifies results from multiple scanners."
 ---
 
-CybeDefend offers a **multi-layered security** solution across your codebase, infrastructure, and third-party dependencies. We combine:
-
-1. **CybeDefend Engine** – Aggregates and cross-references results from multiple open-source and proprietary scanners, minimizing duplicates and noise.  
-
-<Frame>
-  <img src="/images/get-started/general-information/multi-layer.png" alt="CybeDefend Multi-Layer Security" style={{ borderRadius: '0.5rem' }} />
-</Frame>
+CybeDefend offers a **multi-layered security** solution across your codebase, infrastructure, and third-party dependencies. The **CybeDefend Engine** aggregates and cross-references results from multiple open-source and proprietary scanners, minimizing duplicates and noise.
 
 ---
 
@@ -22,7 +16,7 @@ CybeDefend offers a **multi-layered security** solution across your codebase, in
 
 ## 1. Static Application Security Testing (SAST)
 
-**SAST** inspects your **source code** to catch vulnerabilities early in the development process. CybeDefend unifies open-source scanners (e.g., **Semgrep**) under the **CybeDefend Engine**.
+**SAST** inspects your **source code** to catch vulnerabilities early in the development process. CybeDefend runs its own security rules on **Opengrep**, under the **CybeDefend Engine**.
 
 ### Supported Languages
 
@@ -31,40 +25,37 @@ CybeDefend offers a **multi-layered security** solution across your codebase, in
 | **Go**         | CybeDefend Engine & Rules + Opengrep |
 | **Python**     | CybeDefend Engine & Rules + Opengrep | 
 | **Java**       | CybeDefend Engine & Rules + Opengrep | 
-| **JavaScript** | CybeDefend Engine & Rules + Opengrep | 
+| **JavaScript, TypeScript** | CybeDefend Engine & Rules + Opengrep | 
 | **C**          | CybeDefend Engine & Rules + Opengrep |
 | **C++**        | CybeDefend Engine & Rules + Opengrep |
 | **C#**         | CybeDefend Engine & Rules + Opengrep | 
 | **PHP**        | CybeDefend Engine & Rules + Opengrep | 
 | **Ruby**       | CybeDefend Engine & Rules + Opengrep | 
-| **Rust**       | CybeDefend Engine & Rules |
+| **Rust**       | CybeDefend Engine & Rules + Opengrep |
+| **Kotlin**     | CybeDefend Engine & Rules + Opengrep |
+| **Scala**      | CybeDefend Engine & Rules + Opengrep |
+| **Swift**      | CybeDefend Engine & Rules + Opengrep |
+| **Elixir**     | CybeDefend Engine & Rules + Opengrep |
 
-<Note>
-**Rust** is not supported by Opengrep — CybeDefend covers it with its own dedicated security rules, run by the CybeDefend Engine.
-</Note>
-
-<Frame>
-  <img src="/images/get-started/general-information/sast.png" alt="IAC Security Analysis" style={{ borderRadius: '0.5rem' }} />
-</Frame>
+CI/CD pipeline files are analyzed with SAST: their findings have their own **CI/CD** tab.
 
 ---
 
 ## 2. Infrastructure as Code (IAC) Security
 
-IAC scanning ensures that **cloud** and **container** configurations adhere to best practices. The **CybeDefend Engine** works with scanners like **Checkov**, **Trivy**, and **KICS** to identify misconfigurations. Unlike SAST, enabling AI Mode for IAC does **not** provide line-level dataflow (which is primarily for code), but the Engine still handles **intelligent vulnerability matching** and deduplication.
+IAC scanning ensures that **cloud** and **container** configurations adhere to best practices. The **CybeDefend Engine** works with **KICS** to identify misconfigurations.
 
 ### Supported Technologies
 
 | Category                 | IAC Types                                                     | Scanning Tools                               |
 |--------------------------|---------------------------------------------------------------|----------------------------------------------|
-| **Cloud Configurations** | Terraform, CloudFormation, AWS CDK, Azure RM, Helm, Kubernetes | CybeDefend Engine + Checkov, KICS, Trivy      |
-| **Serverless Security**  | AWS Lambda, Azure Functions                                  | CybeDefend Engine + Checkov, KICS            |
-| **Container Security**   | Dockerfiles, Docker Compose                                  | CybeDefend Engine + Trivy, KICS              |
-| **OpenAPI / gRPC**       | .json, .yaml, .proto                                         | CybeDefend Engine + KICS                     |
+| **Cloud Configurations** | Terraform, CloudFormation, AWS CDK (synthesized templates), Azure RM, Helm, Kubernetes, Ansible | CybeDefend Engine + KICS |
+| **Serverless Security**  | AWS Lambda, Azure Functions                                  | CybeDefend Engine + KICS |
+| **Container Security**   | Dockerfiles, Docker Compose                                  | CybeDefend Engine + KICS |
 
-<Frame>
-  <img src="/images/get-started/general-information/iac.png" alt="IAC Security Analysis" style={{ borderRadius: '0.5rem' }} />
-</Frame>
+<Note>
+CybeDefend runs every scanner with its own configuration. A scanner configuration file in your repository has no effect on the scan: KICS (`kics.config`, `kics.config.<ext>`) or Gitleaks (`.gitleaks.toml`, `gitleaks.toml`). To keep findings out of your results, exclude paths with a [`.cybeignore` file](/latest/code-scanning/scanning-options/cybedefend-ignore-file) or silence a single finding with an [inline `cybedefend-ignore` comment](/latest/code-scanning/scanning-options/inline-ignore-comments).
+</Note>
 
 <Warning>
 IAC misconfigurations can lead to severe breaches. The CybeDefend Engine identifies issues in your code, saving you from manually piecing together results from multiple scanners.
@@ -74,66 +65,29 @@ IAC misconfigurations can lead to severe breaches. The CybeDefend Engine identif
 
 ## 3. Software Composition Analysis (SCA)
 
-SCA detects vulnerabilities in **third-party libraries** and **open-source dependencies**. CybeDefend uses the **CybeDefend Engine** combined with **[Google OSV](https://osv.dev)** — the open-source vulnerability database maintained by Google — to identify known flaws in your dependencies. Rather than relying on a single feed, OSV **continuously aggregates and normalizes** advisories from **35+ language ecosystems and OS/distribution security trackers** into one source of truth. GitHub Advisories (GHSA) is one of the many databases OSV consolidates, so earlier coverage is fully retained — and considerably expanded.
-
-### SCA Scanning Tools
-
-| Engine                       | External Advisory Source |
-|-----------------------------|--------------------------|
-| **CybeDefend Engine**       | **Google OSV** ([osv.dev](https://osv.dev)) |
-
-### Vulnerability Data Sources (Google OSV)
-
-CybeDefend draws its SCA intelligence from **[Google OSV](https://osv.dev)** (Open Source Vulnerabilities), an open, distributed database that **aggregates and normalizes** advisories from across the open-source world into a single schema. This spans **language package registries** (npm, PyPI, Maven, NuGet, Go, crates.io, RubyGems, Packagist, Hex, and more) and **OS / distribution and container-image feeds** (Debian, Ubuntu, Alpine, Red Hat, SUSE, Rocky Linux, Chainguard, Wolfi, and many others) — with GitHub Advisories (GHSA) folded in as just one of the contributing sources.
-
-<Note>
-**These sources are aggregated continuously and grow every day.** New advisories — and entirely new ecosystems — are added to OSV constantly, and CybeDefend ingests them on an ongoing basis, so your scans always reflect the latest known vulnerabilities with no action on your side. The counts below are a **snapshot from [osv.dev](https://osv.dev), July 2026** — over **767,000** advisories across **38 sources** — and only trend upward. Check [osv.dev](https://osv.dev) for live figures.
-</Note>
-
-| Ecosystem                    | Advisories | Ecosystem      | Advisories |
-|------------------------------|-----------:|----------------|-----------:|
-| AlmaLinux                    |      5,242 | Alpaquita      |     11,478 |
-| Alpine                       |      4,350 | Android        |      3,403 |
-| Azure Linux                  |     12,016 | BellSoft Hardened Containers | 572 |
-| Bitnami                      |      8,264 | Chainguard     |      9,229 |
-| CleanStart                   |      1,652 | crates.io      |      2,561 |
-| Debian                       |     59,722 | Echo           |      6,669 |
-| GIT                          |     93,379 | GitHub Actions |         54 |
-| Go                           |      8,148 | Hackage        |         32 |
-| Hex                          |        182 | Julia          |        989 |
-| Linux                        |     25,415 | Mageia         |      6,011 |
-| Maven                        |      6,690 | MinimOS        |     86,925 |
-| npm                          |    222,154 | NuGet          |      1,770 |
-| openEuler                    |      7,186 | openSUSE       |     13,449 |
-| OSS-Fuzz                     |      3,958 | Packagist      |      6,664 |
-| PyPI                         |     22,362 | Red Hat        |     21,177 |
-| Rocky Linux                  |      3,619 | Root           |     17,380 |
-| RubyGems                     |      4,550 | SUSE           |     21,326 |
-| SwiftURL                     |         58 | TuxCare        |      5,651 |
-| Ubuntu                       |     57,187 | Wolfi          |      6,451 |
-
-_The counts above reflect the **advisory data** OSV provides. Which ecosystems CybeDefend **parses from your project** — for dependency detection, license lookup, and exploitable paths — is listed under [Feature Support by Ecosystem](#feature-support-by-ecosystem) below._
+SCA detects vulnerabilities in **third-party libraries** and **open-source dependencies**.
 
 ### Files & Package Managers
 
 Below is a non-exhaustive list of **key files** we inspect:
 
-| Language/Framework  | File Examples                                                                                                      |
-|---------------------|--------------------------------------------------------------------------------------------------------------------|
-| **Node**            | `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `pnpm-lock.yml`, `bun.lock`, `deno.lock`, `libman.json`, `package.json`, `package-lock.json` |
-| **Java**            | `gradle.lockfile`, `build.gradle`, `pom.xml`                                                                       |
-| **Swift**           | `Package.resolved`, `Podfile.lock`                                                                                 |
-| **.NET (NuGet)**    | `packages.lock.json`, `Packages.props`, `.csproj`, `.vbproj`, `.fsproj`, `.nuspec`                                 |
-| **Kotlin**          | `gradle.lockfile`                                                                                                   |
-| **Elixir**          | `mix.lock`                                                                                                          |
-| **C/C++**           | `conan.lock`                                                                                                        |
-| **Scala**           | `build.sbt`, `plugins.sbt`, `dependencies.scala`, `libraries.scala`, `.sbt.lock`                                    |
-| **Clojure**         | `deps.edn`                                                                                                          |
-| **Generic**         | `composer.json`, `requirements.txt`, `Pipfile`, `Pipfile.lock`, `poetry.lock`, `pyproject.toml`, `Gemfile`, `Gemfile.lock`, `Cargo.toml`, `Cargo.lock`, `go.mod`, `pubspec.yaml`, `pubspec.lock`, `packages.config`, `Package.swift`, `rebar.config`, `rebar3.config`, `rebar.lock`, `rebar3.lock`, `.gemspec`, `.yml`, `.yaml` |
+| Language/Framework | File Examples |
+|--------------------|---------------|
+| **Node**           | `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `pnpm-lock.yml`, `bun.lock`, `libman.json`, `package.json`, `package-lock.json` |
+| **Java**           | `pom.xml`, `build.gradle.kts` |
+| **Swift**          | `Package.swift`, `Podfile.lock` |
+| **.NET (NuGet)**   | `packages.lock.json` |
+| **Kotlin**         | `build.gradle.kts` |
+| **Elixir**         | `mix.exs`, `mix.lock` |
+| **C/C++**          | `conan.lock` |
+| **Scala**          | `build.sbt`, `plugins.sbt`, `dependencies.scala`, `libraries.scala`, `.sbt.lock` |
+| **Generic**        | `composer.json`, `requirements.txt`, `Pipfile`, `Pipfile.lock`, `poetry.lock`, `uv.lock`, `pdm.lock`, `pyproject.toml`, `Gemfile`, `Gemfile.lock`, `Cargo.toml`, `Cargo.lock`, `go.mod`, `pubspec.yaml`, `pubspec.lock`, `rebar.config`, `rebar.lock`, `.gemspec`, `.yml`, `.yaml` |
 
 <Note>
-Files like `bun.lockb` (binary Bun lockfile), `.jar` / `.war` / `.ear` (Java archives), and `.deps.json` (.NET build output) are **not supported** for SCA parsing. Use their text-based equivalents instead (`bun.lock`, `pom.xml` / `build.gradle`, `packages.lock.json`).
+Files like `bun.lockb` (binary Bun lockfile), `.jar` / `.war` / `.ear` (Java archives), and `.deps.json` (.NET build output) are **not supported** for SCA parsing. Use their text-based equivalents instead (`bun.lock`, `pom.xml` / `build.gradle.kts`, `packages.lock.json`).
 </Note>
+
+A dependency finding, in your code or in a container image, can appear between two scans, when a vulnerability is published for a package you already use.
 
 ### Feature Support by Ecosystem
 
@@ -141,7 +95,7 @@ Not all ecosystems support every SCA feature. The table below shows which featur
 
 | Ecosystem | Dependency Detection | License Lookup | Exploitable Path |
 |-----------|:-------------------:|:--------------:|:----------------:|
-| **npm / Yarn / pnpm / Bun / Deno** | ✅ | ✅ | ✅ |
+| **npm / Yarn / pnpm / Bun** | ✅ | ✅ | ✅ |
 | **pip / Poetry / Pipenv** | ✅ | ✅ | ✅ |
 | **Maven / Gradle** (Java, Kotlin) | ✅ | ✅ | ✅ |
 | **Scala** | ✅ | ✅ | ✅ |
@@ -153,26 +107,131 @@ Not all ecosystems support every SCA feature. The table below shows which featur
 | **Pub** (Dart/Flutter) | ✅ | ✅ | ✅ |
 | **Hex** (Elixir/Erlang) | ✅ | ✅ | ✅ |
 | **RubyGems** (Ruby) | ✅ | ✅ | ✅ |
-| **Clojure** (Clojars) | ✅ | ✅ | ✅ |
 | **Conan** (C/C++) | ✅ | ✅ | ✅ |
 | **GitHub Actions** | ✅ | ✅ | ✅ |
 | **Rebar** (Erlang) | ✅ | ✅ | ✅ |
-
-<Note>
-If you use special file names or custom project layouts, you can configure <strong>file-patterns</strong> in the <strong>CybeDefend dashboard</strong> to ensure they are recognized and scanned.
-</Note>
 
 ---
 
 ## 4. Secret Scanning
 
-**Secret scanning** detects hardcoded secrets — API keys, tokens, passwords, private keys, and other credentials — exposed in your source code. CybeDefend runs **Gitleaks** under the **CybeDefend Engine** to surface these findings alongside your SAST, SCA, and IaC results in a single view.
+**Secret scanning** detects hardcoded secrets (API keys, tokens, passwords, private keys, and other credentials) exposed in your source code. CybeDefend runs **Gitleaks** under the **CybeDefend Engine** to surface these findings alongside your SAST, SCA, and IaC results in a single view.
 
 ### Secret Scanning Tools
 
 | Engine                | Scanning Tool |
 |-----------------------|---------------|
 | **CybeDefend Engine** | Gitleaks      |
+
+### Git History Coverage
+
+On a repository connected through **GitHub** or **GitLab**, secret scanning also reads the git history of the branch it scans: a credential committed earlier and deleted since is still reported. Every new commit is analysed at each scan.
+
+A notice on the **Secrets** tab tells you what the scans have covered of that history. Nothing is shown when the whole history of the branch is covered.
+
+| Notice | What it means |
+|--------|---------------|
+| *Large git history: commits analysed since `<date>`* | Commits older than that date have not been analysed. |
+| *Git history not analysed (too large or unavailable): only the current code was scanned* | The findings come from the files on the branch, not from its history. |
+| *Some commits were not analysed, between `<date>` and `<date>`* | The commits of that range have not been analysed. |
+| *The last analysis of the git history failed. It is retried at the next scan.* | Nothing to do: the next scan analyses that range again. |
+
+[Get a Scan by ID](/latest/api-reference/endpoint/scan/get-a-scan-by-id) returns the same coverage in `historyCoverage` (`complete`, `coveredSince`, `gaps`, `lastPassOutcome`), so a pipeline can read it without opening the dashboard.
+
+<Note>
+A path excluded by a [`.cybeignore` file](/latest/code-scanning/scanning-options/cybedefend-ignore-file) is excluded from the history too. See [what an exclusion does to secrets already reported](/latest/code-scanning/scanning-options/cybedefend-ignore-file#scope).
+</Note>
+
+---
+
+## Size Limits
+
+### Repositories Scanned From GitHub or GitLab
+
+A repository scanned through a **GitHub** or **GitLab** integration must hold at most **5 GiB** of files once uncompressed: the files of the branch you scan, not the size of the download. Above that, the scan stops before any scanner runs and shows *We could not process the repository archive. It may be too large or not a valid archive.*
+
+### Archives You Upload
+
+An archive you upload yourself (**Upload a .zip file** in the dashboard, or `cybedefend scan` with `--dir` or `--file`) must stay under these limits:
+
+| Limit | Value |
+|-------|-------|
+| Size of the uploaded ZIP | 5 GiB |
+| Uncompressed size of all its entries together | 5 GiB |
+| Uncompressed size of a single entry | 1 GiB |
+| Number of entries | 200,000 |
+
+Past any of them, the scan fails before anything is scanned, and the dashboard names the limit reached. Leaving build outputs, dependency directories and binaries out of the archive is usually enough to stay under them.
+
+---
+
+## Uploading Through the API
+
+To scan a local copy of the code, prefer the CLI: `cybedefend scan --file code.zip` does all of this for you. To do it with the API alone:
+
+1. Prepare the ZIP first: the upload URL you get at the next step is valid for **10 seconds**.
+2. [Start a scan](/latest/api-reference/endpoint/scan/start-a-scan). The response holds the `scanId` and the upload `url`:
+
+   ```bash
+   curl -X POST "https://api-eu.cybedefend.com/project/$PROJECT_ID/scan/start" \
+     -H "Authorization: Bearer $ACCESS_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"branch": "main"}'
+   ```
+3. Upload the ZIP to that `url`, without your `Authorization` header. The last two headers are required when the host of the `url` is `storage.googleapis.com`:
+
+   ```bash
+   curl -X PUT "$UPLOAD_URL" \
+     -H "Content-Type: application/zip" \
+     -H "x-goog-if-generation-match: 0" \
+     -H "x-goog-content-length-range: 0,5368709120" \
+     --data-binary @code.zip
+   ```
+4. Wait until `resultsStatus` is `ready`: see **When a Scan's Results Are Final** below.
+
+Use `https://api-us.cybedefend.com` for a US organization. For a repository linked to the project, there is nothing to upload: call [Start GitHub repository scan](/latest/api-reference/endpoint/github-integration/start-github-repository-scan) or [Start GitLab repository scan](/latest/api-reference/endpoint/gitlab-integration/start-gitlab-repository-scan).
+
+---
+
+## Files Left Out of a Scan
+
+When some files were not scanned, a notice on the project's findings tabs gives their number, the reasons and the **Excluded folders**.
+
+Source code kept in a folder with one of these names, at any depth, **is not scanned**: `vendor`, `dist`, `build`, `out`, `bin`, `obj`, `target`, `env`, `coverage`, `tmp` or `temp`. No setting brings such a folder back: move or rename it, then run a new scan.
+
+---
+
+## Following a Scan
+
+The **Scan progress** panel shows where a scan stands.
+
+| You see | What it means |
+|---------|---------------|
+| **Queued** | The scan waits for its turn: the panel gives its position in your organization's queue and the reason. An organization runs one scan at a time by default, so a CI job takes longer when several projects are scanned at once. |
+| **Completed (Degraded)** | Some scanners could not complete, so findings may be missing. Run a new scan before you rely on the list. |
+| *We could not download the repository from your Git provider* | Check that the GitHub or GitLab integration is still connected and that the branch exists, then start the scan again. |
+
+**Cancel Scan** works while the scan waits for its source code or in the queue. A scan that is running cannot be canceled.
+
+A branch has one scan at a time: starting another one before the first has ended is refused with *A scan is already in progress* (`409` on the API). On a repository linked to GitHub or GitLab, a push received during a scan is scanned afterwards.
+
+---
+
+## When a Scan's Results Are Final
+
+A scan reaches the `completed` state once its results are final. It can also end as `completed_degraded` (its results may be partial), `failed` or `cancelled`, so a pipeline should not wait for `completed` alone. Wait until `resultsStatus` is `ready` instead:
+
+```
+GET /project/{projectId}/scan/{scanId}/results-status
+```
+
+The response holds `scanId`, `state` (as [Get a Scan by ID](/latest/api-reference/endpoint/scan/get-a-scan-by-id) reports it), `resultsStatus`, and `resultsFinalizedAt`, the ISO-8601 time the results became final (absent until then).
+
+| `resultsStatus` | Meaning |
+|-----------------|---------|
+| `pending` | The results are not being processed yet |
+| `processing` | The results are still being processed and may change |
+| `ready` | The scan has ended and its results will not change |
 
 ---
 

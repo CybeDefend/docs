@@ -3,13 +3,13 @@ title: "JetBrains Plugin"
 description: "Integrate CybeDefend security scanning and AI-powered remediation into IntelliJ IDEA, PyCharm, WebStorm, and other JetBrains IDEs."
 ---
 
-Scan. Detect. Fix. — Security meets AI, right in your editor.
+Scan. Detect. Fix. Security meets AI, right in your editor.
 
 ---
 
 ## Overview
 
-The CybeDefend plugin for JetBrains IDEs brings comprehensive security analysis and AI-powered remediation directly into your development workflow. Identify vulnerabilities, get AI-generated fixes, and manage your security posture — all without leaving your IDE.
+The CybeDefend plugin for JetBrains IDEs brings comprehensive security analysis and AI-powered remediation directly into your development workflow. Identify vulnerabilities, get AI-generated fixes, and manage your security posture, all without leaving your IDE.
 
 <Card title="Install from JetBrains Marketplace" icon="download" href="https://plugins.jetbrains.com/plugin/27580-cybedefend">
   Get the CybeDefend plugin for JetBrains IDEs
@@ -47,7 +47,7 @@ And all other JetBrains IDEs based on the IntelliJ Platform (DataGrip, AppCode, 
     AI-powered assistant that analyzes and fixes vulnerabilities with full code context
   </Card>
   <Card title="DeepFix" icon="wrench">
-    Automated dependency upgrades for SCA vulnerabilities across 10 ecosystems
+    Automated dependency upgrades for SCA vulnerabilities across 9 ecosystems
   </Card>
   <Card title="Native Integration" icon="code">
     Gutter icons, diagnostics, context menus, and tool windows built for JetBrains
@@ -58,7 +58,7 @@ And all other JetBrains IDEs based on the IntelliJ Platform (DataGrip, AppCode, 
 
 | Scan Type | What It Detects |
 |-----------|-----------------|
-| **SAST** | SQL injection, XSS, path traversal, command injection — with taint analysis and data flow tracking |
+| **SAST** | SQL injection, XSS, path traversal, command injection, with taint analysis and data flow tracking |
 | **SCA** | Known CVEs in dependencies (npm, Maven, pip, Go, NuGet, RubyGems, Cargo, Swift, Packagist) |
 | **IaC** | Misconfigurations in Terraform, CloudFormation, Kubernetes, Docker |
 | **Secrets** | Leaked API keys, tokens, passwords, certificates |
@@ -66,19 +66,21 @@ And all other JetBrains IDEs based on the IntelliJ Platform (DataGrip, AppCode, 
 
 ### Editor Integration
 
-- **Gutter icons** — Severity-colored markers on every vulnerable line (Critical, High, Medium, Low, Info)
-- **Diagnostics** — Native underlines visible in the inspections/problems panel
-- **Context menu** — Right-click on vulnerable code to view details or trigger AI fix
-- **Tool windows** — Dedicated "CybeDefend" and "CybeDefend Security" panels
-- **Code navigation** — Click any vulnerability to jump to the exact line of code
+- **Gutter icons**: Severity-colored markers on every vulnerable line (Critical, High, Medium, Low, Info)
+- **Diagnostics**: Native underlines visible in the inspections/problems panel
+- **Context menu**: Right-click on vulnerable code to view details or trigger AI fix
+- **Tool windows**: Dedicated "CybeDefend" and "CybeDefend Security" panels
+- **Code navigation**: Click any vulnerability to jump to the exact line of code
 
-### CybeAgent — AI-Powered Fix
+### CybeAgent: AI-Powered Fix
 
-Click **"Fix with CybeAgent"** on any vulnerability. The AI agent receives the full vulnerability context — severity, CWE, OWASP classification, data flow, code snippet, and remediation guidance — then proposes a precise code fix that you review and apply.
+Click **"Fix with CybeAgent"** on any vulnerability. The AI agent receives the full vulnerability context (severity, CWE, OWASP classification, data flow, code snippet, and remediation guidance), then proposes a precise code fix that you review and apply.
 
-### DeepFix — Automated Dependency Upgrades
+CybeAgent runs some actions without asking you and uses your organization's Cybe credits, with the same defaults as in VS Code: see [what it does by default](/latest/ide-integrations/vscode#cybeagent-ai-powered-fix).
 
-Automatically resolves safe version upgrades for SCA vulnerabilities. Supports **10 package ecosystems**: npm, Maven, pip/PyPI, Go, NuGet, Packagist, RubyGems, Cargo, SwiftPM, and CocoaPods.
+### DeepFix: Automated Dependency Upgrades
+
+Automatically resolves safe version upgrades for SCA vulnerabilities. Supports **9 package ecosystems**: npm, Maven, pip/PyPI, Go, NuGet, Packagist, RubyGems, Cargo, and SwiftPM.
 
 ### Git Integration
 
@@ -93,13 +95,13 @@ The plugin adds a **"Generate Commit Message"** action in the VCS commit dialog,
     Open **Settings/Preferences** → **Plugins** → **Marketplace**, search for "**CybeDefend**", and click **Install**. Restart the IDE when prompted.
   </Step>
   <Step title="Select Your Region">
-    In the CybeDefend tool window settings, select **EU** (Europe — default) or **US** (United States) depending on your CybeDefend instance.
+    In the CybeDefend tool window settings, select **EU** (Europe, the default) or **US** (United States) depending on your CybeDefend instance.
   </Step>
   <Step title="Authenticate">
     Open the CybeDefend tool window and click **Login**. Your browser opens for a secure OAuth 2.0 authentication flow. After completing login, you are redirected back to the IDE automatically.
 
     <Tip>
-    No API key or Personal Access Token is needed — the plugin uses secure browser-based OAuth 2.0 with PKCE.
+    No API key or Personal Access Token is needed: the plugin uses secure browser-based OAuth 2.0 with PKCE.
     </Tip>
   </Step>
   <Step title="Configure Project">
@@ -150,8 +152,11 @@ You can update vulnerability status directly from the IDE:
 ## Requirements
 
 - **JetBrains IDE** 2024.3 or later (build 243.0+)
+- **Node.js** 20.6.0 or later, installed on your machine
 - A **CybeDefend account** ([create one here](/latest/get-started/account-setup/create-account-organization))
 - Internet connection to the CybeDefend API
+
+If the initialization screen stays on `Node.js Version: not found`, install Node.js. If it is already installed, open **Settings** → **Tools** → **CybeDefend** and give its path in **Node.js executable:**. Then restart the IDE.
 
 ---
 

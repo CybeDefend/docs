@@ -1,0 +1,44 @@
+---
+title: "Secure Your Account"
+description: "Turn on multi-factor authentication for your CybeDefend account, keep backup codes, and sign in with your company's identity provider."
+---
+
+## Multi-Factor Authentication
+
+Multi-factor authentication is optional: each person turns it on for their own account. Click your avatar, then **My Account** → **Security**. The **Multi-Factor Authentication** card reads **Enabled** once an authenticator app or a passkey is set up, and signing in then asks for it. Signing in with [Enterprise SSO](#sign-in-with-enterprise-sso) does not: your company's identity provider does that check.
+
+Each change on this page asks for a 6-digit code first, e-mailed to your account's address: enter it under **Verify your identity**. **Resend code** sends another one.
+
+| Method | How to set it up |
+|---|---|
+| **Authenticator App** | Click **Set up authenticator**, scan the QR code with your app or type the secret key in it, enter the 6-digit code the app shows, then click **Verify & enable**. |
+| **Passkeys** | Click **Add passkey** and confirm with your device's biometrics or a security key. You can add several. |
+
+To take a method off, click **Remove** next to it.
+
+### Backup Codes
+
+Generate backup codes as soon as a method is set up: they are your way in if you lose your phone or your security key.
+
+1. Under **Backup Codes**, click **Generate backup codes**. The button works once an authenticator app or a passkey is set up.
+2. **Copy all** the codes or **Download** them, and keep them somewhere other than the device you sign in with.
+3. Click **I've saved my codes**.
+
+Each code works once, and the page shows how many remain. **Regenerate** gives a fresh set.
+
+<Warning>
+Backup codes are shown only once, when you generate them. **Regenerate** cancels the previous set: those codes stop working.
+</Warning>
+
+---
+
+## Sign In with Enterprise SSO
+
+If your company has single sign-on with CybeDefend:
+
+1. On the sign-in page, choose your **Data region**.
+2. Under **Enterprise SSO**, enter your work email and click **Continue with SSO**.
+3. If your email domain has several providers, choose yours with **Continue with** and its name.
+4. Sign in on your identity provider's page.
+
+**No enterprise SSO is configured for this email domain.** means that single sign-on is not set up for the domain of the address you typed. To set it up, contact us on the [support portal](https://cybedefend.atlassian.net/servicedesk/customer/portal/1).

@@ -1,27 +1,27 @@
 ---
 title: 'CVSS 4.0 Scoring'
-description: 'Modern severity scoring with environmental adjustments based on your project security context'
+description: 'How findings are scored, and how your project security context adjusts the score'
 ---
 
 ## Overview
 
-CybeDefend computes a **CVSS 4.0** score for every vulnerability — across SAST, SCA, IAC, Container, CICD and Secrets. The platform stores two distinct values:
+CybeDefend computes a **CVSS 4.0** score for every vulnerability, across SAST, SCA, IAC, Container, CICD and Secrets. Each finding has two values:
 
 - a **Base Score**, derived from the vulnerability's intrinsic properties (attack vector, complexity, impact on confidentiality / integrity / availability),
-- an **Environmental Score**, recomputed for each project from the **Security Context** you configure, so the same CVE can legitimately score differently across projects.
+- an **Environmental Score**, which adjusts the base score to the **Security Context** of the project, so the same CVE can score differently in two projects.
 
 <CardGroup cols={2}>
   <Card title="CVSS 4.0 Native" icon="shield-halved">
-    Latest FIRST.org standard with Vulnerable / Subsequent system impact metrics
+    Scores the impact on the vulnerable system and on the systems that depend on it
   </Card>
   <Card title="CVSS 3.x Compatible" icon="arrows-rotate">
-    Legacy CVSS 3.1 vectors are automatically converted to a CVSS 4.0 base vector
+    CVSS 3.1 vectors are converted to a CVSS 4.0 base vector
   </Card>
   <Card title="Environmental Adjustments" icon="sliders">
     Project context (exposure, environment, data class) reshapes the score
   </Card>
   <Card title="Severity Fallback" icon="circle-info">
-    If no vector is available, severity (Critical / High / Medium / Low) drives a sensible default
+    If no vector is available, the score comes from the severity (Critical / High / Medium / Low)
   </Card>
 </CardGroup>
 
@@ -29,78 +29,68 @@ CybeDefend computes a **CVSS 4.0** score for every vulnerability — across SAST
 
 ## How the score is built
 
-For each detection, CybeDefend resolves a CVSS 4.0 base vector with the following priority:
+The base score of a finding comes from the first of these that exists:
 
-1. **Direct CVSS 4.0 vector** if provided by the scanner or advisory.
-2. **CVSS 3.1 vector** — converted into an equivalent CVSS 4.0 base vector (AV/AC/PR/UI/VC/VI/VA mapping, AT defaulted to None, scope handled).
-3. **Severity-only fallback** — uses a curated default vector per severity tier.
-
-The resulting **base score** is stored once. The **environmental score** is then recomputed every time the project's Security Context changes.
+1. **CVSS 4.0 vector** provided by the scanner or the advisory.
+2. **CVSS 3.1 vector**, converted into an equivalent CVSS 4.0 base vector (Attack Requirements is set to None, since CVSS 3.1 does not have it).
+3. **Severity only**: a default score for that severity.
 
 <Info>
-Both the base vector and the full environmental vector (including `MAV`, `MAT`, `MPR`, `CR`, `IR`, `AR`, `MSC`, `MSI`, `MSA` modifiers) are persisted so the scoring is fully auditable.
+A finding scored from its severity only gets no environmental adjustment: its two scores are equal, whatever the Security Context.
 </Info>
 
 ---
 
 ## Environmental modifiers
 
-The Security Context of the project drives the environmental adjustments applied to the base vector:
+Set these fields in **Project Settings** → **Security Context**. They adjust the base vector as follows:
 
 | Context field | CVSS 4.0 metric(s) | Effect |
 |---------------|--------------------|--------|
-| **Internet Exposure** (`public` / `internal` / `airgapped`) | `MAV` (Modified Attack Vector) | Network → Adjacent → Local as exposure shrinks |
-| **Network Segmentation** (`flat` / `segmented` / `microsegmented`) | `MAT` (Modified Attack Requirements) | Segmented networks raise attack requirements |
-| **Environment** (`development` / `staging` / `production`) | `MPR`, `CR`, `IR`, `AR` defaults | Dev raises required privileges; prod sets high CIA requirements |
-| **Data Classification** (`public` / `internal` / `confidential` / `regulated`) | `CR`, `MSC` | Regulated data boosts confidentiality requirement and subsequent confidentiality |
-| **Business Criticality** (`low` / `medium` / `high` / `mission_critical`) | `AR`, `MSA` | Mission-critical workloads boost availability requirement |
+| **Internet Exposure** (Public / Internal / Air-gapped) | `MAV` (Modified Attack Vector) | Network → Adjacent → Local as exposure shrinks |
+| **Network Segmentation** (Flat Network / Segmented / Microsegmented) | `MAT` (Modified Attack Requirements) | Segmented networks raise attack requirements |
+| **Environment** (Development / Staging / Production) | `MPR`, `CR`, `IR`, `AR` defaults | Development raises required privileges; Staging sets medium confidentiality, integrity and availability requirements, Production high ones |
+| **Data Classification** (Public / Internal / Confidential / Regulated) | `CR`, `MSC` | Regulated data boosts confidentiality requirement and subsequent confidentiality |
+| **Business Criticality** (Low / Medium / High / Mission Critical) | `AR`, `MSA` | Mission-critical workloads boost availability requirement |
 | **Handles PII** | `CR:H`, `MSC:H` | PII processing raises confidentiality weight |
 | **Handles Payment Data** | `CR:H`, `IR:H`, `MSC:H`, `MSI:H` | Payment processing raises confidentiality and integrity |
-| **Safety-Critical** | `IR:H`, `AR:H`, `MSI:H`, `MSA:H` | Safety workloads raise integrity and availability |
+| **Safety-Critical System** | `IR:H`, `AR:H`, `MSI:H`, `MSA:H` | Safety workloads raise integrity and availability |
 
 <Tip>
-Explicit `dataClassification` / `businessCriticality` values override the `environment`-derived defaults. PII / Payment / Safety boosts are applied last and can only **upgrade** previous values, never downgrade them.
+**Data Classification** and **Business Criticality** take precedence over the requirements set by **Environment**. The PII, Payment and Safety toggles are applied last and can only **raise** a value, never lower it.
 </Tip>
+
+<Warning>
+Until you set the Security Context, the project is scored as a production application exposed to the internet: **Environment** Production, **Internet Exposure** Public, **Network Segmentation** Flat Network, **Data Classification** Confidential, **Business Criticality** Medium, all toggles off. If that is not your case, set the real values, otherwise your environmental scores are wrong.
+</Warning>
 
 ---
 
 ## Where to see the scores
 
-- **Vulnerability list** — sortable by CVSS Score (SCA) and severity.
-- **Vulnerability detail** — displays both Base Score and Environmental Score, the full CVSS 4.0 vector, and a human-readable explanation of each component.
-- **Top Vulnerabilities** widget — surfaces the highest-priority items, including the environmental CVSS score per detection.
-- **API** — every detection returned by the REST API exposes `cvss4BaseScore`, `cvss4EnvironmentalScore`, `cvss4Vector` and `cvss4EnvironmentalVector`.
+- **Vulnerability list**: in the **Software Dependencies** tab, turn off **Triage** and select the **Detailed** view to sort by **CVSS Score**.
+- **Vulnerability detail**: the **Scoring & Exploitability** tab shows the **Base** and **Env.** scores and a sentence that explains them. The vectors are under **Technical details**.
+- **API**: each vulnerability exposes `cvss4BaseScore`, `cvss4EnvironmentalScore`, `cvss4Vector` and `cvss4EnvironmentalVector`.
 
 ---
 
 ## Recalculation triggers
 
-Environmental scores are automatically recomputed when:
+You do not need to run a scan again: scores are recalculated when:
 
-<Steps>
-  <Step title="Security Context changes">
-    Any update to the project's Security Context (exposure, environment, data class, criticality, PII / Payment / Safety toggles) re-enqueues a CVSS recalculation for all active detections.
-  </Step>
-  <Step title="A new scan ingests detections">
-    Newly ingested vulnerabilities are scored with the current Security Context as part of the ingestion pipeline.
-  </Step>
-  <Step title="A scoring source changes">
-    When a more authoritative CVSS source becomes available (e.g. NVD publishes a CVSS 4.0 vector for a CVE previously scored from CVSS 3.1), the score is upgraded.
-  </Step>
-</Steps>
+- **The Security Context changes**: all the findings of the project are scored again.
+- **An advisory changes its CVSS** (Software Dependencies and Container findings): for example, a CVSS 4.0 vector is published for a CVE scored from CVSS 3.1.
 
-<Warning>
-If the Security Context contains `unspecified` fields, the corresponding modifier is **skipped** rather than guessed — the base vector is preserved for that axis. Fill the context in **Project Settings** to get the most accurate environmental score.
-</Warning>
+Findings of a new scan are scored with the current Security Context.
 
 ---
 
 ## Severity vs. Score
 
-Severity buckets (`Critical`, `High`, `Medium`, `Low`) remain available for filtering and reporting, but the **environmental CVSS score** is what the platform uses internally as the CVSS dimension of the [Priority Score](/latest/plateform-overview/key-features/priority-scoring).
+Use severity (`Critical`, `High`, `Medium`, `Low`) to filter and report. The **environmental CVSS score** is the CVSS part of the [Priority Score](/latest/plateform-overview/key-features/priority-scoring).
 
 <Info>
-Severity displayed in the UI follows the standard CVSS 4.0 mapping: ≥ 9.0 Critical · ≥ 7.0 High · ≥ 4.0 Medium · > 0 Low · 0 None.
+The severity shown follows the environmental score, with the standard CVSS 4.0 ranges: ≥ 9.0 Critical · ≥ 7.0 High · ≥ 4.0 Medium · > 0 Low · 0 None.
 </Info>
 
 ---

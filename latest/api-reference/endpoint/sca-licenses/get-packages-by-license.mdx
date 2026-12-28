@@ -2,6 +2,7 @@
 title: 'Get Packages by License'
 description: 'Get all packages in a project that use a specific SPDX license'
 api: 'GET /project/{projectId}/results/sca/licenses/{spdxId}/packages'
+authMethod: 'bearer'
 ---
 
 ## Path Parameters
@@ -21,16 +22,12 @@ api: 'GET /project/{projectId}/results/sca/licenses/{spdxId}/packages'
 </ParamField>
 
 <ParamField query="organizationId" type="string">
-  The UUID of the organization (required for permission resolution)
+  The UUID of the organization
 </ParamField>
 
 <ParamField query="packageType" type="string[]">
   Filter by package ecosystem (e.g., `npm`, `pip`, `maven`, `go`). Can be specified multiple times.
 </ParamField>
-
-## Authorization
-
-Requires `read_scan_result` permission on the project.
 
 ## Response
 

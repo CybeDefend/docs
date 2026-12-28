@@ -3,7 +3,7 @@ title: "Updating Vulnerabilities"
 description: "Easily change vulnerability status, priority, and add comments to coordinate fixes."
 ---
 
-CybeDefend streamlines remediation by letting you **update each vulnerability** (found by SAST, IAC, or SCA) directly from the dashboard. Whether you’re marking it as “In Progress” or adding a priority label, you can keep the entire team aligned.
+You can **update each vulnerability** from the dashboard, whichever scanner found it: its status, its priority, its exploitability, and a comment for the rest of the team.
 
 <Frame>
   <img src="/images/get-started/relevant-functionalities/update-vuln-popup.png" alt="Vulnerability Update Popup" style={{ borderRadius: '0.5rem' }} />
@@ -12,40 +12,65 @@ CybeDefend streamlines remediation by letting you **update each vulnerability** 
 ## Steps to Update
 
 1. **Open the Vulnerability**  
-   In the project’s vulnerability list, click a specific item to reveal the **Update Popup**.
+   Open the finding from the project’s vulnerability list, then click **Update Issue**. To update several findings at once, up to 100, switch the list to **Detailed**, select them and click **Update**. On the **Container** tab, open an image first.  
+   When a SAST finding follows a value through several steps of your code, its **Data flow** tab shows the path from the source to the vulnerable line: select a step to read its code.  
+   A SAST finding also has a **Code map** tab, which shows [the routes that reach the vulnerable line](/latest/vibedefend/code-map#from-a-finding-to-the-map).
 2. **Edit Fields**  
-   - **Status**: Switch from To Verify → Confirmed.  
-   - **Priority**: Assign internal priority tags (e.g., critical, low). 
+   - **Status**: To Verify, Confirmed, Resolved or Ignored.  
+   - **Priority**: Critical Urgent, Urgent, Normal, Low or Very Low.  
+   - **Exploitability**: your own verdict, in place of the computed one. Set it finding by finding: a bulk update does not offer it.  
    - **Comment**: Record progress, decisions made, or references to external tickets.
 3. **Confirm & Save**  
    Changes are immediately visible to all team members, helping them see updated statuses without additional overhead.
 
+## Handling a leaked secret
+
+A secret finding has a **Secret value** card, masked until you click **Reveal**. Each reveal is recorded in the finding's history, with your name and the date.
+
+1. **Revoke the credential** with the provider that issued it, and issue a new one. CybeDefend does not do it for you.
+2. **Remove it from your code.** If a later scan still finds it there, the finding [returns to **To Verify**](/latest/managing-vulnerabilities/updating-vulnerabilities#how-a-later-scan-treats-your-decision).
+3. Click **Mark as rotated**, then **Confirm rotation**. The finding is set to **Resolved** and the value stored by CybeDefend is erased.
+
+**Mark as rotated** is the only action that erases the stored value: setting the finding to **Resolved** or **Ignored** with **Update Issue** keeps it.
+
 ## Dismissing a finding requires a justification
 
-Setting a finding to **Ignored** — in the dashboard, through the API, or through the Cybe MCP tool — now requires a written reason. A dismissal without one is refused.
+Setting a finding to **Ignored**, in the dashboard, through the API or through the Cybe MCP tool, requires a written reason. A dismissal without one is refused.
 
 <Warning>
-**Breaking change.** Any integration that sets `status: "ignored"` must now send `dismissalReason` alongside it. Requests that omit it fail validation with `dismissalReason is required when status is "ignored"`.
+An integration that sets `status: "ignored"` must send `dismissalReason` with it. A request that omits it is refused with `dismissalReason is required when status is "ignored"`.
 </Warning>
 
 | Rule | Value |
 |---|---|
 | Required when | `status` is `ignored` |
-| Blank values | Rejected — whitespace only is not a reason |
+| Blank values | Refused: whitespace only is not a reason |
 | Maximum length | 512 characters |
 
 ```json
 {
   "vulnerabilityId": "11111111-1111-4111-8111-111111111111",
   "status": "ignored",
-  "dismissalReason": "Accepted risk — signed off by the CISO on 2026-07-01"
+  "dismissalReason": "Accepted risk, signed off by the CISO on 2026-07-01"
 }
 ```
 
-The same rule applies to **bulk dismissal**: each item in a batch update carries its own `dismissalReason`, so a bulk action stays audited rather than becoming a way around the requirement.
+The same rule applies to **bulk dismissal**: through the API, each item of a batch update carries its own `dismissalReason`. A batch holds up to 100 findings.
 
 <Note>
-The justification is recorded against the finding and surfaces as `dismissal_reason` in the [Findings Export](/latest/managing-vulnerabilities/findings-export). Automated triage is held to the same standard — when Cybe Agent dismisses a finding, it records its own reason and is attributed as `agent`.
+The justification is recorded against the finding and surfaces as `dismissal_reason` in the [Findings Export](/latest/managing-vulnerabilities/findings-export). When Cybe Analysis dismisses a finding, it records its own reason, and the finding is attributed to `agent`.
+</Note>
+
+## How a later scan treats your decision
+
+When a later scan detects a finding again, the status you or Cybe Analysis gave it is kept: **Confirmed** stays confirmed, **Ignored** stays ignored.
+
+**Resolved** is the exception: a finding marked **Resolved** returns to **To Verify** as soon as a scan detects it again.
+
+An **Ignored** SAST, IaC or CI/CD finding also returns to **To Verify** in one case: a later scan finds the same flagged code a second time in the same file. The scan cannot tell which of the two you reviewed, so it asks you to look again. Your dismissal stays in the finding's history.
+
+<Note>
+Mark a finding **Resolved** once you have fixed it: if a later scan still detects it, the fix did not land. For a false positive or an accepted risk, use **Ignored** with a dismissal reason.
 </Note>
 
 <Frame>

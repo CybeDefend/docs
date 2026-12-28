@@ -3,16 +3,22 @@ title: "Azure Container Registry"
 description: "Scan container images stored in Azure Container Registry."
 ---
 
-**Azure Container Registry (ACR)** is Microsoft Azure's managed Docker registry service. CybeDefend integrates with ACR to scan your container images using Service Principal authentication.
+**Azure Container Registry (ACR)** is Microsoft Azure's managed Docker registry service. CybeDefend integrates with ACR to scan your container images using a Service Principal or the registry's admin user.
+
+<Note>
+Container registry integrations are available on the Pro plan and above.
+</Note>
 
 ## CybeDefend Configuration
 
+In **Organization Settings → Integrations → Container Registries**, open **ACR** and click **Add credential**. Once it is saved, select its **Linked projects** and click **Save linked projects**: only those projects can browse its images and start scans with it.
+
 | Field | Description | Example |
 |-------|-------------|---------|
-| **Login Server** | Your ACR login server URL | `myregistry.azurecr.io` |
+| **Credential Name** | Name shown in your list of credentials | `Production ACR` |
+| **Login Server** | Your ACR login server | `myregistry.azurecr.io` |
 | **Service Principal App ID** | Application (client) ID of the service principal | `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` |
 | **Service Principal Password** | Service principal password/secret | `*****` |
-| **Description** | Optional description for the registry | `Production ACR registry` |
 
 ## How to Get Azure Container Registry Credentials
 
@@ -28,7 +34,7 @@ description: "Scan container images stored in Azure Container Registry."
   </Step>
   
   <Step title="Copy Credentials">
-    Copy the **username** and **password** provided
+    Copy the **username** and **password** provided, and enter them in **Service Principal App ID** and **Service Principal Password**
   </Step>
 </Steps>
 
@@ -36,11 +42,11 @@ description: "Scan container images stored in Azure Container Registry."
 
 <Steps>
   <Step title="Create Service Principal">
-    Create a Service Principal with the **AcrPull** or **AcrPush** role
+    Create a Service Principal in Microsoft Entra ID, with a client secret
   </Step>
   
   <Step title="Assign Role">
-    Assign the Service Principal to your ACR with appropriate permissions
+    On your registry, assign it the **AcrPull** role. If the registry uses ABAC repository permissions, assign **Container Registry Repository Reader** and **Container Registry Repository Catalog Lister** instead.
   </Step>
   
   <Step title="Enter Credentials">
@@ -59,13 +65,10 @@ Using Admin User is convenient for testing but Service Principal is recommended 
     Prefer Service Principals over Admin User for production environments.
   </Card>
   <Card title="AcrPull Role" icon="shield-halved">
-    Use the minimal `AcrPull` role for scanning operations only.
+    Scanning only needs read access: do not assign `AcrPush`.
   </Card>
   <Card title="Rotate Secrets" icon="rotate">
     Rotate Service Principal secrets regularly to minimize exposure.
-  </Card>
-  <Card title="Use Managed Identities" icon="fingerprint">
-    When running in Azure, prefer Managed Identities for authentication.
   </Card>
 </CardGroup>
 
@@ -75,10 +78,13 @@ Using Admin User is convenient for testing but Service Principal is recommended 
   <Accordion title="Authentication Failed" icon="circle-exclamation">
     - Verify Service Principal App ID and password are correct
     - Check if the client secret has expired
-    - Ensure the login server URL is correct
+    - Ensure the login server is correct
   </Accordion>
   <Accordion title="Permission Denied" icon="ban">
-    - Verify the Service Principal has `AcrPull` role
-    - Check RBAC assignments on the registry
+    - Verify the Service Principal has the `AcrPull` role on this registry
+    - If the registry uses ABAC repository permissions, `AcrPull` has no effect: assign the two roles of Option B
+  </Accordion>
+  <Accordion title="Image not found when starting a scan" icon="image">
+    - From the CLI or the API, pass the image as `repository:tag`: the login server is prepended automatically
   </Accordion>
 </AccordionGroup>

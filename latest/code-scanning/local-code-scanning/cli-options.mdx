@@ -1,9 +1,9 @@
 ---
 title: "CLI Options for Local Scanner"
-description: "Quickly install and use the CybeDefend CLI to scan your code locally, fetch results, and integrate secure checks into CI/CD."
+description: "Install the CybeDefend CLI, scan a local directory, fetch the results, and add security checks to your CI/CD pipelines."
 ---
 
-The **CybeDefend CLI** provides an efficient way to run local code scans and view results on our platform. It supports **Linux, macOS, and Windows** and is easily integrated into **CI/CD pipelines** or used in **offline** environments.
+The **CybeDefend CLI** uploads a local directory to CybeDefend, scans it, and brings the results back to your terminal or your **CI/CD pipeline**. It runs on **Linux, macOS, and Windows**.
 
 ## Usage
 
@@ -19,20 +19,28 @@ Usage:
 
 Available Commands:
   completion  Generate the autocompletion script for the specified shell
+  compliance  View compliance and policy violation data
+  container   Container image scanning
   help        Help about any command
-  login       Authenticate with CybeDefend (OAuth browser flow or PAT)
-  logout      Clear stored credentials
+  login       Authenticate with CybeDefend
+  logout      Remove stored CybeDefend credentials
+  overview    Get security overviews
+  project     Manage projects
+  report      Generate security reports
   results     Get scan results
   scan        Start a new scan
+  team        Manage teams
   version     Show the version of cybedefend
 
 Flags:
-      --api-url string    API URL (default "https://api-us.cybedefend.com")
-      --region string     Platform region: us or eu (default "us")
-      --ci                CI mode
-      --config string     Config file (default is $HOME/.cybedefend/config.yaml) (optional)
-      --debug             Debug mode
-  -h, --help              help for cybedefend
+      --api-url string         API URL (default "https://api-us.cybedefend.com")
+      --auth-endpoint string   Auth endpoint URL (optional, derived from --region by default)
+      --ci                     CI mode
+      --config string          Config file (default is $HOME/.cybedefend/config.yaml) (optional)
+      --debug                  Debug mode
+  -h, --help                   help for cybedefend
+      --pat string             Personal Access Token (PAT) — create one in Account Settings → Personal Access Tokens
+      --region string          Platform region to use: us or eu (ignored if --api-url is provided) (default "us")
 
 Use "cybedefend [command] --help" for more information about a command.
 ```
@@ -83,7 +91,7 @@ A pre-built Docker image is available on GitHub Container Registry:
 docker pull ghcr.io/cybedefend/cybedefend-cli:latest
 
 # Example usage:
-docker run --rm -v $(pwd):/app -w /app \
+docker run --rm -v $(pwd):/src -w /src \
        -e CYBEDEFEND_PAT=$CYBEDEFEND_PAT \
        -e CYBEDEFEND_PROJECT_ID=$CYBEDEFEND_PROJECT_ID \
        ghcr.io/cybedefend/cybedefend-cli:latest scan --dir . --ci
@@ -109,13 +117,13 @@ Opens the CybeDefend login page in your default browser. After completing authen
 cybedefend login --pat YOUR_PAT --region eu
 ```
 
-Validates your Personal Access Token and saves it locally. All subsequent commands use it automatically.
+Validates your [Personal Access Token](/latest/code-scanning/local-code-scanning/introduction-api-key) and saves it locally. All subsequent commands use it automatically.
 
 ```bash
 # One-time login
 cybedefend login --pat YOUR_PAT --region eu
 
-# From now on, no credentials needed per-command
+# The next commands need no credentials
 cybedefend scan --dir .
 cybedefend results --project-id YOUR_PROJECT_ID
 ```
@@ -131,9 +139,11 @@ export CYBEDEFEND_PAT=your_pat_here
 ### Credential Priority Order
 
 1. `--pat` flag (highest priority)
-2. `CYBEDEFEND_PAT` environment variable
-3. `pat` field in config file
-4. Stored credentials from `cybedefend login`
+2. Stored credentials from `cybedefend login`
+3. `CYBEDEFEND_PAT` environment variable
+4. `pat` key of the config file (deprecated)
+
+Stored credentials keep the region you logged in to: `--region` and `--api-url` are ignored unless you also pass `--pat`. To switch region, run `cybedefend logout`, then log in again.
 
 ### Logout
 
@@ -144,7 +154,7 @@ cybedefend logout
 Deletes `~/.cybedefend/credentials.json` and clears the stored session.
 
 <Warning>
-**Deprecated**: The `--api-key` flag has been removed. API Keys are no longer supported.
+The CLI does not accept API keys: with the `--api-key` flag or the `CYBEDEFEND_API_KEY` environment variable, every command stops with an error. Use a Personal Access Token.
 </Warning>
 
 ---
@@ -154,25 +164,24 @@ Deletes `~/.cybedefend/credentials.json` and clears the stored session.
 **Config File** (`config.yaml` in `./`, `$HOME/.cybedefend`, or `/etc/cybedefend`):
 
 ```yaml
-api_url: "https://api-us.cybedefend.com"  # Default if not overridden
-pat: "your-personal-access-token"  # PAT from Profile → Personal Access Tokens
 project_id: "your-project-id"
-# Optional: choose region (us/eu)
-# region: "eu"
+region: "us"    # us (default) or eu
+branch: "main"  # Branch your scans are stored on
 ```
 
+The CLI reads the first `config.yaml` it finds in these three locations. A file with another name or in another folder is not read, even when you pass it with `--config`.
+
 **Environment Variables:**
-- `CYBEDEFEND_API_URL` - API base URL
-- `CYBEDEFEND_REGION` - Platform region (`us` or `eu`). Ignored if `CYBEDEFEND_API_URL` is set
+- `CYBEDEFEND_REGION` - Platform region (`us` or `eu`)
 - `CYBEDEFEND_PAT` - Personal Access Token (PAT) for authentication
 - `CYBEDEFEND_PROJECT_ID` - Default project ID
+- `CYBEDEFEND_BRANCH` - Branch your scans are stored on
+- `CYBEDEFEND_API_URL` - API base URL. To choose a region, set `CYBEDEFEND_REGION` instead
 
 **Command-Line Flags** (override config and env vars):
 - `--region` - Platform region (`us` or `eu`). Selects `https://api-us.cybedefend.com` or `https://api-eu.cybedefend.com`
-- `--api-url` - API base URL (manual override; takes precedence over `--region`)
+- `--api-url` - API base URL. To choose a region, use `--region` instead: it also selects where the CLI signs in
 - `--project-id` - Project ID
-
-> **Deprecated**: The `--api-key` flag and `CYBEDEFEND_API_KEY` environment variable have been removed. Use `CYBEDEFEND_PAT` with a Personal Access Token instead.
 
 ---
 
@@ -185,16 +194,37 @@ cybedefend scan [flags]
 Starts a new scan by uploading a directory or a pre-zipped file to the CybeDefend platform. By default, the command waits for the scan to complete and displays a summary of findings.
 
 **Flags:**
-- `--dir, -d` - Directory to scan (will be zipped before uploading). Cannot be used with `--file`
+- `--dir, -d` - Directory to scan (will be zipped before uploading). [Every file it holds is uploaded](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine). Cannot be used with `--file`
 - `--file, -f` - Pre-zipped file to scan. Cannot be used with `--dir`
 - `--project-id` - Project ID for the scan (required if not set in config/env)
+- `--branch, -b` - Branch the results are stored on (default: `main`). Pass it whenever you scan another branch
 - `--region` - Platform region: `us` (default) or `eu`
-- `--api-url` - Manual API URL override (takes precedence over `--region`)
 - `--wait, -w` - Wait for scan completion before exiting (default: `true`)
 - `--interval` - Polling interval in seconds when waiting (default: `5`)
-- `--break-on-fail` - Exit with error code if scan fails (default: `false`)
-- `--break-on-severity` - Exit with error code if vulnerabilities of specified severity or higher are found. Values: `critical`, `high`, `medium`, `low`
+- `--break-on-fail` - Exit with error code if scan fails (default: `false`, a failed scan exits with code `0`)
+- `--break-on-severity` - Exit with error code if the branch has [open findings](/latest/code-scanning/local-code-scanning/cli-options#what-fails-the-build) of the specified severity or higher. Values: `critical`, `high`, `medium`, `low`, or `none` to print the counts without failing
+- `--policy-check` - Check the results against your [policies](/latest/plateform-overview/key-features/policy-management) once the scan has ended, and exit with code `1` on a blocking violation (default: `true`)
+- `--policy-timeout` - Seconds to wait for the policy results before exiting with an error (default: `300`)
+- `--show-policy-vulns` - List the vulnerabilities behind each violation, five at most (default: `true`)
+- `--show-all-policy-vulns` - List all of them (default: `false`)
 - `--ci` - CI/CD-friendly output (no colors, ASCII art, or extra formatting)
+
+<Note>
+Policies are available on the Team plan and above. On another plan, pass `--policy-check=false`: otherwise the command exits with code `1` once the scan has ended.
+</Note>
+
+#### Choosing What Leaves Your Machine
+
+`--dir` uploads every file of the folder, hidden files included: `.env` files, the `.git` history, installed dependencies. It reads neither `.gitignore` nor `.cybeignore`: a [`.cybeignore` file](/latest/code-scanning/scanning-options/cybedefend-ignore-file) hides findings, it does not keep a file on your machine.
+
+To upload only the files tracked by Git, build the archive yourself:
+
+```bash
+git archive --format=zip -o code.zip HEAD
+cybedefend scan --file code.zip --project-id your-project-id
+```
+
+Such an archive has no `.git` folder: secrets are searched in the current files, not in the history.
 
 #### Examples
 ```bash
@@ -217,11 +247,11 @@ cybedefend scan --dir ./my-app --project-id your-project-id --break-on-severity 
 # Scan, wait, and fail the CI job if any MEDIUM or higher vulnerabilities are found
 cybedefend scan --dir ./my-app --project-id your-project-id --break-on-severity medium
 
+# Store the results on the branch you are scanning
+cybedefend scan --dir ./my-app --branch feature/login
+
 # Select the EU region
 cybedefend scan --dir ./my-app --region eu
-
-# Manually override the API URL
-cybedefend scan --dir ./my-app --api-url https://api-eu.cybedefend.com
 
 # Change polling interval to 10 seconds
 cybedefend scan --dir ./my-app --interval 10
@@ -247,13 +277,13 @@ Retrieves scan results for a project and writes them to a file. By default it fe
 | `--all, -a` | `true` | Fetch every page. Pass `--all=false` to fetch a single page |
 | `--page, -p` | `1` | Page to fetch. Ignored unless you pass `--all=false` |
 | `--grouped, -g` | `false` | Group findings by rule / CVE instead of listing every occurrence. JSON output only |
-| `--scores` | `false` | Add the CVE identifier and the risk scores (priority, CVSS 4.0, EPSS, exploitability) to the output. Applies to the per-occurrence output; grouped output always carries the scores the platform computed |
+| `--scores` | `false` | Add the CVE identifier and the risk scores (priority, CVSS 4.0, EPSS, exploitability) to the output. No effect with `--grouped`, which always gives the highest severity and CVSS of each group, and the CVSS and priority of each occurrence |
 | `--output, -o` | `json` | Output format: `json`, `html`, `sarif`, or `markdown` |
-| `--filename, -f` | `results.json` | Output file name |
+| `--filename, -f` | `results.json` | Output file name. Its extension must match the format (`.json`, `.html`, `.sarif` or `.md`), otherwise the file is named `results` with the right extension |
 | `--filepath` | `.` | Directory to write the file to |
 | `--ci` | `false` | CI/CD-friendly output (no colors or extra formatting) |
 
-With `--type all` the JSON output keeps one array per scan type (`sast`, `sca`, `iac`, `secret`, `cicd`, `container`); the `html`, `sarif` and `markdown` reports flatten them into a single list. `--grouped` needs a single scan type — it has no effect while `--type` is `all`.
+With `--type all` the JSON output keeps one array per scan type (`sast`, `sca`, `iac`, `secret`, `cicd`, `container`); the `html`, `sarif` and `markdown` reports flatten them into a single list. `--grouped` needs a single scan type: it has no effect while `--type` is `all`.
 
 #### Choosing which triage states to export
 
@@ -266,22 +296,7 @@ With `--type all` the JSON output keeps one array per scan type (`sast`, `sca`, 
 | `resolved` | Fixed |
 | `ignored` | Deliberately dismissed |
 
-Any other value is rejected before a request is sent. `not_exploitable` is a state you will see in the platform, but the API does not accept it as a filter value, so you cannot ask for it here.
-
-<Warning>
-**Your exports get smaller, and that is the fix.** Earlier CLI versions sent this filter in a spelling the API silently discarded, so every export contained every state — resolved and ignored findings included. The filter now reaches the API. If a pipeline of yours counts rows in `results.json` or feeds them into a ticketing system, expect fewer rows and adjust the threshold.
-
-```bash
-# Before: the default export returned every state, whatever you asked for
-cybedefend results --project-id $PROJECT_ID --type sca
-
-# After: ask for the extra states explicitly to get a comparable volume
-cybedefend results --project-id $PROJECT_ID --type sca \
-                   --status to_verify,confirmed,resolved,ignored
-```
-
-Findings in the `not_exploitable` state were part of the old over-delivered export and cannot be requested back, so even the four-state filter above returns slightly fewer rows than the old default.
-</Warning>
+Any other value is rejected. To export every state, pass `--status to_verify,confirmed,resolved,ignored`.
 
 Every finding in a JSON export carries its own state in `currentState`, so a file is self-describing and you can re-filter it afterwards without another call:
 
@@ -296,11 +311,11 @@ Every finding in a JSON export carries its own state in `currentState`, so a fil
 ```
 
 <Note>
-`currentState` is present in the JSON output only — the `html`, `sarif` and `markdown` reports do not show the triage state. `--status` is also not applied to `--grouped --type container`, which returns grouped images through a separate endpoint.
+`currentState` is present in the JSON output only: the `html`, `sarif` and `markdown` reports do not show the triage state. `--status` has no effect on `--grouped --type container`.
 </Note>
 
 <Note>
-`--status` is a recent addition. If your CLI answers `unknown flag: --status`, upgrade the binary from the [releases page](https://github.com/CybeDefend/cybedefend-cli/releases).
+`--status` needs CLI 2.1.0 or later. Download it from the [releases page](https://github.com/CybeDefend/cybedefend-cli/releases).
 </Note>
 
 #### Examples
@@ -311,7 +326,7 @@ cybedefend results --project-id your-project-id
 # Only what you have dismissed, to audit your own triage decisions
 cybedefend results --project-id your-project-id --type sca --status ignored,resolved
 
-# Everything the API will filter on, for a full snapshot
+# Every state, for a full snapshot
 cybedefend results --project-id your-project-id --status to_verify,confirmed,resolved,ignored
 
 # SAST findings on one branch, as SARIF, for code scanning upload
@@ -328,25 +343,175 @@ cybedefend results --project-id your-project-id --type sca --grouped
 cybedefend results --project-id your-project-id --type sast --all=false --page 2
 ```
 
-### 3. `version`
-Displays the CLI version:
+### 3. `compliance`
+
 ```bash
-cybedefend version
+cybedefend compliance history [flags]
+cybedefend compliance violations [flags]
+cybedefend compliance stats [flags]
 ```
 
-### 4. `completion`
+Reads the results of your [policies](/latest/plateform-overview/key-features/policy-management) on a project and prints them as JSON on stdout. No file is written. Each subcommand takes `--project-id`, or reads `project_id` from the config file or `CYBEDEFEND_PROJECT_ID`.
+
+| Subcommand | Flags (default) | Prints |
+|------------|-----------------|--------|
+| `history` | `--page` (`1`), `--page-size` (`20`), `--start-date`, `--end-date` | The project's completed policy evaluations, newest first: `entries`, `total`, `page`, `pageSize` |
+| `violations` | `--page` (`1`), `--limit` (`20`) | Every policy violation recorded on the project, newest first: `violations`, `total`, `page`, `limit` |
+| `stats` | `--start-date`, `--end-date` | The violation counters and the compliance status of the project |
+
+`--page-size` and `--limit` accept 1 to 1000.
+
+`--start-date` and `--end-date` take a date (`2026-12-01`) or a UTC date and time (`2026-12-01T09:00:00Z`). The range applies only when you pass both: with one of them alone, no range is applied. A date without a time means midnight UTC, so to include the whole last day, pass the day after it as `--end-date`.
+
+`compliance stats` prints:
+
+```json
+{
+  "totalViolations": 1,
+  "blockedCount": 1,
+  "warnedCount": 0,
+  "applicablePoliciesCount": 1,
+  "complianceStatus": "Non-Compliant"
+}
+```
+
+`blockedCount` and `warnedCount` split `totalViolations` by the action of the rule that was broken (`block` or `warn`). `applicablePoliciesCount` is the number of policies that apply to the project.
+
+| `complianceStatus` | Meaning |
+|--------------------|---------|
+| `Pending` | The project has not been evaluated yet, or an evaluation is running |
+| `Non-Compliant` | At least one violation of a `block` rule is counted |
+| `Compliant` | Any other case |
+
+### 4. `overview`
+
+```bash
+cybedefend overview project [flags]
+```
+
+Prints the finding counts of a project and its CybeRisk Score as JSON on stdout.
+
+| Flag | Default | What it does |
+|------|---------|--------------|
+| `--project-id` | from config / env | Project to summarize |
+| `--branches` | all branches | Comma-separated branch names. Only findings on these branches are counted |
+
+```json
+{
+  "totalBySeverity": [
+    { "severity": "CRITICAL", "count": 2 },
+    { "severity": "HIGH", "count": 5 },
+    { "severity": "MEDIUM", "count": 9 }
+  ],
+  "totalByState": [
+    { "state": "to_verify", "count": 12 },
+    { "state": "confirmed", "count": 4 },
+    { "state": "resolved", "count": 21 }
+  ],
+  "totalByAnalysisType": [
+    { "analysisType": "SAST", "count": 7 },
+    { "analysisType": "IAC", "count": 2 },
+    { "analysisType": "SCA", "count": 6 },
+    { "analysisType": "CONTAINER", "count": 0 },
+    { "analysisType": "CICD", "count": 0 },
+    { "analysisType": "SECRET", "count": 1 }
+  ],
+  "vulnerabilitiesOverTime": [
+    { "date": "2026-12-08", "severity": "critical", "count": 2 },
+    { "date": "2026-12-08", "severity": "high", "count": 5 },
+    { "date": "2026-12-08", "severity": "medium", "count": 9 }
+  ],
+  "riskScore": 89,
+  "riskLevel": "critical"
+}
+```
+
+| Key | What it holds |
+|-----|---------------|
+| `totalBySeverity` | Findings still to handle (`to_verify` and `confirmed`) per severity: `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `NONE`. A severity without findings is left out |
+| `totalByState` | Every finding per triage state, resolved and ignored ones included |
+| `totalByAnalysisType` | Findings still to handle per scan type: `SAST`, `IAC`, `SCA`, `CONTAINER`, `CICD`, `SECRET` |
+| `vulnerabilitiesOverTime` | Findings open (neither resolved nor ignored) at the end of each day, per severity, from the day of the first finding to today. A day without any change can be missing: its counts are those of the day before |
+| `riskScore`, `riskLevel` | The project's [CybeRisk Score](/latest/plateform-overview/key-features/cyber-risk-score) and its [level](/latest/plateform-overview/key-features/cyber-risk-score#risk-levels): `critical`, `high`, `medium` or `low` |
+
+`--branches` filters the counts, not the score: `riskScore` and `riskLevel` always describe the branch the CybeRisk Score is computed on.
+
+<Note>
+`compliance` and `overview` write their JSON to stdout together with the CLI's own lines: the banner, unless you pass `--ci`, and a `Using config file: …` line whenever the CLI finds a config file. Before you pipe the output into `jq` or save it to a file, pass `--ci` and give your settings by flag or environment variable rather than in a config file.
+</Note>
+
+### 5. `version`
+Displays the CLI version:
+```bash
+cybedefend version --ci
+```
+```text
+2026-12-09 10:24:17 [INFO] CybeDefend CLI version 2.1.2
+```
+
+### 6. `completion`
 Generates shell autocompletion for bash, zsh, etc.:
 ```bash
 cybedefend completion [shell]
 ```
 
+### 7. Other Commands
+
+Run any of them with `--help` to list its flags.
+
+| Command | What it does |
+|---------|--------------|
+| `cybedefend container scan <registry>` | Starts the scan of a [container image](/latest/container-scanning/container-image-scanning) and does not wait for its results. Registries: `acr`, `dockerhub`, `ecr`, `gcr`, `github`, `gitlab`, `harbor`, `jfrog`, `quay` |
+| `cybedefend project create`, `get`, `delete` | Manages projects |
+| `cybedefend team list`, `create`, `get`, `update`, `delete` | Manages the teams of an organization |
+| `cybedefend team members`, `add-member`, `update-member`, `remove-member` | Manages the members of a team |
+| `cybedefend report owasp`, `cwe`, `sbom` | Saves the OWASP report, the CWE Top 25 report or the SBOM of a project to a file |
+| `cybedefend report org`, `team`, `batch` | Saves one OWASP or CWE report for an organization, a team or a list of projects |
+
+Like policies, reports are available on the Team plan and above.
+
 ---
 
 ## CI/CD Integration
 
-Combine the `scan` and `results` commands in your pipelines. The `scan` command's `--wait`, `--break-on-fail`, and `--break-on-severity` flags are particularly useful for controlling pipeline flow based on scan outcomes.
+Combine the `scan` and `results` commands in your pipelines.
 
-For example, in GitHub Actions:
+### What Fails the Build
+
+<Warning>
+Pass `--break-on-fail` together with `--break-on-severity`. Without it, a scan that fails exits with code `0`: the severity and policy checks are skipped and the build passes although nothing was checked.
+</Warning>
+
+| Outcome | Exit code |
+|---------|-----------|
+| The scan fails | `0`, or `1` with `--break-on-fail` |
+| The branch has open findings at or above the severity you set | `1` with `--break-on-severity` |
+| A policy with a blocking rule is violated | `1`, unless you pass `--policy-check=false` |
+| Some scanners could not complete (`completed_degraded`) | Decided by the checks above, on the findings that were collected |
+| You pass `--wait=false` | `0` once the scan is started: nothing is checked |
+
+`--break-on-severity` counts **every** open finding (`to_verify` or `confirmed`) of the branch, across all scan types, not only what this scan found. On a project that already has findings, start with `critical`, or [triage them](/latest/managing-vulnerabilities/updating-vulnerabilities) first: resolved and ignored findings do not count. If the findings cannot be read, the build fails.
+
+[Malicious packages](/latest/managing-vulnerabilities/project-vulnerability-list#malicious-packages) are not counted by `--break-on-severity` and not exported by `cybedefend results`: check the **Malware** view of the project.
+
+If someone cancels the scan while your job waits for it, the CLI keeps waiting: set a timeout on the job. `--policy-timeout` only covers the policy check.
+
+<Note>
+`--break-on-severity` needs CLI 2.1.0 or later.
+</Note>
+
+### Several Jobs on the Same Branch
+
+A branch has one scan at a time. If a job starts a second one, the CLI prints `A scan is already in progress` with the status `409` and exits with code `1`. Always pass `--branch`: without it, every job uses `main` and they block each other.
+
+In GitHub Actions, add this to the workflow so that a run waits for the one before it. GitHub keeps the latest waiting run and cancels the older ones:
+
+```yaml
+concurrency:
+  group: cybedefend-${{ github.head_ref || github.ref_name }}
+```
+
+### Example: GitHub Actions
 
 ```yaml
 - name: Install CybeDefend CLI # Or use the Docker image method
@@ -359,25 +524,36 @@ For example, in GitHub Actions:
 - name: Run security scan and break on High severity
   env:
     CYBEDEFEND_PAT: ${{ secrets.CYBEDEFEND_PAT }}
-  run: cybedefend scan --dir ./ --ci \
-         --project-id ${{ secrets.CYBEDEFEND_PROJECT_ID }} \
-         --break-on-severity high # Fail build if High or Critical vulns found
+    BRANCH: ${{ github.head_ref || github.ref_name }}
+  run: |
+    # Fail the build if the scan fails, or if the branch has open High or Critical findings
+    cybedefend scan --dir ./ --ci \
+      --project-id ${{ secrets.CYBEDEFEND_PROJECT_ID }} \
+      --branch "$BRANCH" \
+      --break-on-fail --break-on-severity high
 
-# Optionally, fetch detailed results artifact if needed, e.g., for reporting
-# This step might only run if the previous one succeeded, depending on workflow setup
+# Fetch the findings as SARIF, even when the previous step failed the build
 - name: Fetch Detailed Results as SARIF
+  if: always()
   env:
     CYBEDEFEND_PAT: ${{ secrets.CYBEDEFEND_PAT }}
-  run: cybedefend results --project-id ${{ secrets.CYBEDEFEND_PROJECT_ID }} \
-                          --output sarif --filename results.sarif --ci
+    BRANCH: ${{ github.head_ref || github.ref_name }}
+  run: |
+    cybedefend results --project-id ${{ secrets.CYBEDEFEND_PROJECT_ID }} \
+      --branch "$BRANCH" \
+      --output sarif --filename results.sarif --ci
 
-# - name: Upload SARIF results (Example using GitHub action)
-#   uses: github/codeql-action/upload-sarif@v2
-#   with:
-#     sarif_file: results.sarif
+# Show the findings in the repository's code scanning alerts
+# The job needs the permissions contents: read and security-events: write,
+# and actions: read in a private repository
+- name: Upload SARIF results
+  if: always() && hashFiles('results.sarif') != ''
+  uses: github/codeql-action/upload-sarif@v4
+  with:
+    sarif_file: results.sarif
 ```
 
-Use `--ci` for minimal logs during the scan. The `--break-on-*` flags allow automatic build failure based on your security policies. You can still use `cybedefend results` to fetch detailed reports if the scan passes the break conditions or if you need the data regardless.
+Use `--ci` for minimal logs during the scan. If your plan does not include policies, add `--policy-check=false` to the scan step. The official action can save the SARIF report for you: see [GitHub code scanning alerts](/latest/code-scanning/ci-cd-integrations/github-action-setup#github-code-scanning-alerts).
 
 ---
 

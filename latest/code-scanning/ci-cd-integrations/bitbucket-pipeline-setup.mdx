@@ -4,12 +4,19 @@ description: "Run the CybeDefend CLI in Bitbucket Pipelines to securely upload a
 icon: "bitbucket"
 ---
 
-Use **Bitbucket Pipelines** to automate local scanning with the CybeDefend CLI. This approach is ideal if you want to keep direct repository access closed and rely on your pipeline to handle code uploads.
+Use **Bitbucket Pipelines** to scan your code with the CybeDefend CLI. This approach is ideal if you want to keep direct repository access closed and rely on your pipeline to handle code uploads.
 
 ## Prerequisites
 
-- **Personal Access Token (PAT)**: [Create it](/latest/code-scanning/local-code-scanning/introduction-api-key) and store in Bitbucket's **Repository Settings → Pipelines → Repository Variables** (e.g., `CYBEDEFEND_PAT`).
+- **Personal Access Token (PAT)**: [Create it](/latest/code-scanning/local-code-scanning/introduction-api-key) and store it in Bitbucket's **Repository Settings → Pipelines → Repository Variables** as `CYBEDEFEND_PAT`, with **Secured** ticked.
+- **Project ID**: [create the project](/latest/get-started/project-management/create-project) in CybeDefend first, then click **Copy Project ID** next to its name. A scan does not create it for you. Store it as the repository variable `CYBEDEFEND_PROJECT_ID`.
 - **Bitbucket Pipelines**: Enable pipelines in your repository.
+
+<Note>
+Two flags depend on your organization:
+- Add `--region eu` to every command if your account is in the EU region. The CLI uses `us` by default.
+- Add `--policy-check=false` to the scan if your plan does not include [policies](/latest/plateform-overview/key-features/policy-management) (Team plan and above). Without it, the command exits with code `1` once the scan has ended.
+</Note>
 
 ---
 
@@ -22,14 +29,11 @@ pipelines:
   default:
     - step:
         name: CybeDefend Local Scan
-        caches:
-          - apt
         script:
-          - apt-get update && apt-get install -y curl
-          - curl -L https://github.com/CybeDefend/cybedefend-cli/releases/download/v1.0.0/cybedefend-linux-amd64 -o cybedefend
-          - chmod +x cybedefend
-          - mv cybedefend /usr/local/bin/
-          - cybedefend scan --dir . --ci --project-id $CYBEDEFEND_PROJECT_ID
+          - apt-get update && apt-get install -y curl ca-certificates
+          - curl -fL https://github.com/CybeDefend/cybedefend-cli/releases/latest/download/cybedefend-linux-amd64 -o /usr/local/bin/cybedefend
+          - chmod +x /usr/local/bin/cybedefend
+          - cybedefend scan --dir . --ci --project-id $CYBEDEFEND_PROJECT_ID --branch $BITBUCKET_BRANCH
 ```
 
 ### Explanation
@@ -37,29 +41,25 @@ pipelines:
 1. **image**  
    `ubuntu:latest` is sufficient for installing cURL and the CLI.  
 2. **Install CLI**  
-   Similar approach as other platforms.  
+   Downloads the latest release of the CLI.  
 3. **Run the Scan**  
-   Use environment variables `$CYBEDEFEND_PAT` and `$CYBEDEFEND_PROJECT_ID` defined in Bitbucket's pipeline settings.
-
-<Note>
-You can add advanced steps, such as storing results in artifacts or gating merges based on severity thresholds.
-</Note>
+   The CLI reads `CYBEDEFEND_PAT` from the repository variables. `--branch` is the branch the results are stored on in CybeDefend (`main` by default).
 
 ---
 
 ## Where to Check Results
 
 1. **Pipeline Logs**: The CLI’s console output shows a summary.  
-2. **Local Results**: Optionally fetch `sarif` or `html` outputs in subsequent steps:
+2. **Local Results**: Optionally save the findings to a `sarif` or `html` file, at the end of the same step:
    ```bash
-   cybedefend results --project-id $CYBEDEFEND_PROJECT_ID --output html --filename bitbucket-scan.html
+   cybedefend results --project-id $CYBEDEFEND_PROJECT_ID --branch $BITBUCKET_BRANCH --output html --filename bitbucket-scan.html
    ```
 3. **CybeDefend Dashboard**: Provides a deeper analysis of all vulnerabilities discovered.
 
 <Warning>
-Bitbucket Pipelines may have build minute limitations. Ensure your scans complete within your pipeline’s allotted time.
+Bitbucket Pipelines may have build minute limitations, and the step waits until the scan ends. To start the scan without waiting for its results, add `--wait=false`.
 </Warning>
 
 <Tip>
-For huge codebases, consider partial scans or <strong>artifact caching</strong> to reduce pipeline duration.
+To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
 </Tip>

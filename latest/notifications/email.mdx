@@ -1,0 +1,60 @@
+---
+title: "E-mail"
+description: "Which e-mails CybeDefend sends about your findings, who receives them and when, and where to turn each one on or off, for a project or for yourself."
+---
+
+## What is sent
+
+| E-mail | When | Who receives it | On a new project |
+|---|---|---|---|
+| **Weekly report** | Monday, 07:00 UTC | The organization's creator and administrators, and the members of the project's team who have access to the AppSec Platform | On |
+| **Monthly report** | The 1st of the month, 07:30 UTC | The same people | On |
+| Critical findings | Every day, 08:00 UTC, if a critical finding was found in the last 24 hours | The same people | On |
+| **Zero-day alerts** | When a newly disclosed vulnerability affects a dependency or a container image of the project | The person who created the organization, and nobody else | On |
+| **Scan complete** | When a scan ends | The person who created the organization, and nobody else | Off |
+
+- **The reports and the critical findings e-mail** cover all your projects of an organization in one message. The reports give the open findings by severity, and for each project its counts and its five most recent findings. A project is left out when it has no open finding, or when you turn the e-mail off for it.
+- **Zero-day alerts and Scan complete** are sent project by project. **Scan complete** counts the open SAST, SCA, IaC and container findings of the scanned branch, those of earlier scans included. Secret and CI/CD findings are not in its totals.
+
+Findings set to **Resolved** or **Ignored** are never in these e-mails. None of them is sent while the AppSec Platform is not active for your organization.
+
+<Tip>
+To alert a team of a zero-day or of a finished scan, use [Slack](/latest/notifications/slack): the message goes to a channel instead of one person's mailbox.
+</Tip>
+
+## Choose the e-mails of a project
+
+<Steps>
+  <Step title="Open the notification settings">
+    Open the project, then **Settings → Notifications**. If **Notifications** is not offered to you, ask an organization administrator.
+  </Step>
+  <Step title="Turn each e-mail on or off">
+    Use the **Email** switch of **Zero-day alerts**, **Scan complete**, **Weekly report** and **Monthly report**. Each change is saved at once, for everyone who receives the project's e-mails.
+  </Step>
+  <Step title="Choose the zero-day severities">
+    Under **Zero-day severity filter**, select the severities that deserve an alert: **Critical** and **High** at first. An alert is sent when at least one of its vulnerabilities has a selected severity. The filter also applies to the Slack alerts.
+  </Step>
+</Steps>
+
+The daily critical findings e-mail has no switch on that page. Turn it off for a project over the API:
+
+```bash
+curl -X PATCH "https://api-eu.cybedefend.com/project/$PROJECT_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"emailAlertEnabled": false}'
+```
+
+Use `https://api-us.cybedefend.com` if your organization is on the US cloud. To get a token, see the [API introduction](/latest/api-reference/introduction).
+
+## Stop the e-mails sent to you
+
+Click your avatar, then **My Account**. In the **General** tab, under **Notifications**, turn off **Email Notifications**. It is on by default, and it applies to every organization you belong to.
+
+It stops the five e-mails above and the [VibeDefend usage](/latest/vibedefend/usage-and-limits) e-mails. You still receive invitations, deletion codes, the e-mail about an unpaid VibeDefend invoice, and the reminder to install VibeDefend.
+
+If you created the organization, nobody gets its **Zero-day alerts** and **Scan complete** e-mails while yours are off.
+
+---
+
+**Related:** [Slack](/latest/notifications/slack) · [Usage & limits](/latest/vibedefend/usage-and-limits) · [Updating Vulnerabilities](/latest/managing-vulnerabilities/updating-vulnerabilities)

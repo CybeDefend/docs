@@ -25,7 +25,7 @@ architecture. They are not colleagues.
 
 If a paragraph only explains **how we do it internally**, delete it. Not
 shorten it — delete it. Internal mechanics are not "bonus context"; they are
-a leak, and some of them are competitive information.
+a leak.
 
 ## Never document
 
@@ -50,11 +50,9 @@ they will hit, and how to act on a result. Stop there.
 <details>
 <summary>Worked example — the same subject, wrong and right</summary>
 
-**Wrong** (deleted from `main` in PR #20): a page titled *"OS Package
-Findings"* with sections *"Where a Finding Came From"*, *"What OSV Matching
-Adds"*, *"Zero-Day Retro-Matching"*. Every section described engine internals.
+**Wrong**: a page that explains how a finding is produced.
 
-**Right** (kept from the same PR): documenting the `--status` flag on the
+**Right**: documenting the `--status` flag on the
 `results` command in `cli-options.mdx`. The user types it. It changes what
 they get back. One flag, one table row, done.
 
@@ -98,9 +96,7 @@ writing is a **successful pass** — say so and stop.
 ## Edit before you create
 
 **Default to editing an existing page.** Most changes are one sentence or one
-table row in a page that already exists. Two pages created by an automated
-pass were deleted wholesale in PR #20 — both should have been a few lines
-added to pages already covering the subject.
+table row in a page that already exists.
 
 Before creating a page, search the existing tree for where the subject already
 lives. If you create one anyway, state in the PR description why no existing
@@ -129,6 +125,12 @@ Run this over every paragraph you wrote. Any "yes" means cut it.
 - `latest/api-reference/` is **generated from `latest/api-reference/openapi.json`**.
   Do not hand-write endpoint pages there. A new endpoint is documented as a guide
   page in the relevant area; the reference follows when the spec is regenerated.
+- `latest/appsec-oss/api-reference/` is the API of the open source edition. Only
+  `introduction.mdx` is written by hand. Mintlify builds one page per route from
+  `oss-openapi.json` and from the routes listed in `docs.json` (`"GET /path"`):
+  there is no `.mdx` per route. Keep the name `oss-openapi.json`: the cloud
+  pages name no file, so Mintlify takes the first one, in alphabetical order,
+  that has their route.
 - Pages are `.mdx`. Every page needs frontmatter:
 
   ```yaml

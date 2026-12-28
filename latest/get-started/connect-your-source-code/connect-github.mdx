@@ -13,16 +13,16 @@ To begin performing **static code scans** on your GitHub repositories with CybeD
 
 ## 1. Access Organization Integrations
 
-1. **Navigate to “Integratin Settings”** 
-   Go to your Organization's settings > Integrations.
-2. **Search for “GitHub”** 
-   Within that section, choose the **GitHub** option for installation instructions.
-3. **Click “Install & Authorize”**  
-   You’ll be redirected to GitHub’s official authorization flow.
+1. **Open the integrations**  
+   Go to **Organization Settings** → **Integrations**.
+2. **Click the GitHub card**  
+   GitHub's authorization page opens in a new tab.
 
 <Note>
-You must have <strong>Administrator or Manager privileges</strong> in CybeDefend to add integrations.
+If **Integrations** is not offered to you, ask an organization administrator.
 </Note>
+
+Finish on GitHub within **10 minutes**, without switching CybeDefend account or organization. An installation started on GitHub directly, from a saved or shared installation link, or finished too late, is refused: you see *"This GitHub installation was not started from the dashboard. Restart it from the dashboard's integration settings."* or *"Failed to complete GitHub integration"*. Start again from step 1.
 
 ---
 
@@ -31,15 +31,37 @@ You must have <strong>Administrator or Manager privileges</strong> in CybeDefend
 When GitHub prompts you to install the **CybeDefend GitHub App**:
 
 1. **Choose Repositories**  
-   Select either all or specific repositories to grant CybeDefend read access.  
+   Select either all or specific repositories to share with CybeDefend.  
 2. **Confirm Permissions**  
-   We need at least read access for scanning. Write access is optional but enables advanced features like **Auto-Fix PRs** (coming soon).
+   The App asks for the permissions [listed below](#permissions-of-the-github-app).
 3. **Complete Installation**  
    Wait a few seconds for GitHub to finalize authorization.
 
 <Tip>
 If you have organizational policies restricting third-party app installations, contact your GitHub Org Admin to approve CybeDefend’s GitHub App.
 </Tip>
+
+<Note>
+To connect an installation of the CybeDefend GitHub App to your organization, the GitHub account you authorize with must administer it on GitHub:
+
+| The App is installed on | Who can connect it |
+|---|---|
+| A personal account | That account |
+| A GitHub organization | An owner of the organization, or an administrator of every repository the installation covers |
+
+Anyone else gets *"Failed to complete GitHub integration"*: ask an owner of the GitHub organization to connect it.
+</Note>
+
+### Permissions of the GitHub App
+
+| Permission | Access | What CybeDefend does with it |
+|---|---|---|
+| Contents | Read and write | Reads your code to scan it, and pushes the branch of a [Cybe AutoFix](/latest/agent-ai-integration/cybe-autofix-detail) fix |
+| Pull requests | Read and write | Opens the Cybe AutoFix pull requests |
+| Workflows | Read and write | Lets Cybe AutoFix fix a file under `.github/workflows` |
+| Issues | Read and write | Opens, comments and closes the [GitHub issues](/latest/issue-tracker-integrations/github-gitlab-issues) of your findings |
+
+GitHub also lists write access to security events, and read access to metadata, packages and e-mail addresses.
 
 ---
 
@@ -48,12 +70,47 @@ If you have organizational policies restricting third-party app installations, c
 After installation, you can associate any authorized repository with a **new project** in CybeDefend:
 
 - **Go to "Create Project"**: Navigate to [Create Project](/latest/get-started/project-management/create-project).  
-- **Select "Continue with GitHub"**: Your authorized repos will appear in a dropdown.  
-- **Choose Your Repo**: Pick a repository, assign it to a team, and configure scanning parameters.
+- **Open the "GitHub Import" tab**: Your authorized repositories are listed, with a search field.  
+- **Choose Your Repo**: Pick a repository, then check the project name and pick a team.
 
 <Note>
-If you just installed the app, it may take a few moments before your repositories become visible in the "Create Project" flow.
+If you just installed the app, it may take a few moments before your repositories become visible in the "Create Project" flow. A repository that stays missing is either not shared with the App on GitHub, or already linked to another project.
 </Note>
+
+### Link a repository to an existing project
+
+A project created from a ZIP file can be linked later, and a first scan of the repository starts. A project holds one repository, from GitHub or GitLab.
+
+The findings of the ZIP file and their triage stay on the **Branch name** given with it. If the repository has no branch of that name, the project does not offer it in its branch menu: these findings only count in **All branches**, on the project's overview.
+
+- **While you connect GitHub** from **Organization Settings** → **Integrations**: at the end, click **Link existing project**, click **Select** on the project's row, then **Link** on the repository.
+- **Once GitHub is connected**: link it over the API. The first call lists your repositories with their `id`, the second links one:
+
+```bash
+curl "https://api-eu.cybedefend.com/organization/$ORG_ID/github/repositories" \
+  -H "Authorization: Bearer $TOKEN"
+
+curl -X POST "https://api-eu.cybedefend.com/organization/$ORG_ID/project/$PROJECT_ID/github/link" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"repositoryId": "<repository-id>"}'
+```
+
+Use `https://api-us.cybedefend.com` if your organization is on the US cloud. To get a token, see the [API introduction](/latest/api-reference/introduction). To scan another branch than the default one, see [Which Branch Is Scanned](/latest/get-started/project-management/create-project#which-branch-is-scanned).
+
+---
+
+## 4. Change the Repositories or Disconnect GitHub
+
+Both are done on GitHub, in the settings of the installed CybeDefend GitHub App:
+
+| On GitHub | In CybeDefend |
+|---|---|
+| You give the App access to one more repository | It is offered in **Create Project** |
+| You remove a repository from the App | Its project is unlinked from it, and pushes start no scan |
+| You uninstall the App | GitHub is disconnected, and every project is unlinked from its GitHub repository |
+
+The projects keep their scan history and their findings. After connecting GitHub again, [link each project](#link-a-repository-to-an-existing-project) to its repository.
 
 ---
 

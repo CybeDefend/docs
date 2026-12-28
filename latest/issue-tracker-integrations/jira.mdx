@@ -1,26 +1,25 @@
 ---
 title: "Jira Cloud"
-description: "Connect Atlassian Jira Cloud to turn CybeDefend vulnerabilities into trackable tickets, with two-way status sync via webhooks."
+description: "Connect Atlassian Jira Cloud to file CybeDefend findings as Jira tickets and follow their status next to the findings."
 ---
 
-The Jira integration lets you push CybeDefend findings (SAST, SCA, IaC, Container, Secret) into your Atlassian Jira Cloud projects as tickets — either manually for selected vulnerabilities or **automatically after every scan**. Ticket status, priority, and assignee are kept in sync with CybeDefend in near real-time through Jira webhooks.
+The Jira integration turns CybeDefend findings into tickets of your Jira Cloud projects: for the findings you pick, or automatically after every scan. Each ticket's status, priority and assignee are shown next to its findings in CybeDefend and follow the changes made in Jira.
 
 <Note>
-Only **Jira Cloud** is supported. Jira Data Center / Server is not currently compatible because the integration relies on Atlassian's OAuth 2.0 (3LO) flow and Cloud webhook APIs.
+Only **Jira Cloud** is supported. Jira Data Center and Jira Server are not.
 </Note>
 
 ---
 
 ## What you get
 
-- **Ticket creation** for one or many vulnerabilities, with three grouping strategies (per vulnerability, per type, per file).
-- **Rich descriptions** in Atlassian Document Format (ADF), including CVSS, CWE/OWASP tags, file location, fix recommendations, and a direct link back to the CybeDefend view.
-- **Severity → priority mapping** (Critical → Highest, High → High, …) applied to each issue.
-- **Auto-create after scan** to file tickets without human intervention (configurable per project).
-- **Branch allow-list** so tickets are only created for findings on branches you care about (e.g. `main`, `develop`).
-- **Live status sync** via Jira webhooks — status, assignee, priority, and project moves are reflected in CybeDefend automatically.
-- **Link to existing issue** for vulnerabilities already tracked under another ticket.
-- **Duplicate protection** — open tickets are reused; closed tickets do not re-open silently.
+- **Ticket creation** from the vulnerability lists, one ticket for all the occurrences of a vulnerability.
+- **Tickets that say what to fix**: severity, CVSS score, location, CWE and OWASP tags, and a link back to CybeDefend.
+- **Auto-create after scan** to file tickets without human intervention, project by project.
+- **Allowed branches**, so that tickets are created only for the branches you care about.
+- **Status sync** from Jira to CybeDefend.
+- **Link to an existing ticket** for findings already tracked in Jira.
+- **Duplicate protection**: findings that already have an open ticket are not filed twice.
 
 ---
 
@@ -31,15 +30,15 @@ Only **Jira Cloud** is supported. Jira Data Center / Server is not currently com
     You need a user that has access to the target Jira Cloud site and can install OAuth apps for it.
   </Step>
   <Step title="Required Jira scopes">
-    The OAuth app requests the following scopes:
-    - `read:jira-work` — list projects, read issues
-    - `write:jira-work` — create and update tickets
-    - `read:jira-user` — resolve assignees
-    - `manage:jira-webhook` — register the status-sync webhook
-    - `offline_access` — refresh tokens automatically
+    The CybeDefend app asks Atlassian for the following scopes:
+    - `read:jira-work`: list projects, read issues
+    - `write:jira-work`: create and update tickets
+    - `read:jira-user`: show assignees
+    - `manage:jira-webhook`: receive ticket changes
+    - `offline_access`: stay connected without asking you to authorize again
   </Step>
-  <Step title="CybeDefend permission">
-    You must hold the `manage_integration` permission on the organization (Owner or Admin).
+  <Step title="A plan that includes ticket creation">
+    Creating and linking Jira tickets is part of the **Team** and **Enterprise** plans, and of the trial. It is not part of **Pro**.
   </Step>
 </Steps>
 
@@ -51,84 +50,92 @@ Only **Jira Cloud** is supported. Jira Data Center / Server is not currently com
   <Step title="Open organization integrations">
     In CybeDefend, go to **Organization Settings → Integrations** and select **Jira**.
   </Step>
-  <Step title="Start the OAuth flow">
-    Click **Connect Jira**. You will be redirected to Atlassian to authorize the CybeDefend app. A CSRF state token is stored server-side for 10 minutes — finish the flow within that window.
+  <Step title="Authorize the app">
+    Click **Connect to Jira**. Atlassian opens in a new window: authorize the CybeDefend app there within **10 minutes**.
   </Step>
   <Step title="Choose your Jira site">
-    Approve access for the Jira Cloud site you want to use. If multiple sites are accessible to your Atlassian account, the integration uses the **first accessible site** returned by Atlassian.
+    Approve access for the Jira Cloud site you want to use. If your Atlassian account can access several sites, CybeDefend uses the **first one** Atlassian returns.
   </Step>
-  <Step title="Wait for installation to complete">
-    On callback, CybeDefend exchanges the authorization code for an access token, encrypts it with AES-256-GCM, and registers a webhook so issue updates flow back automatically.
+  <Step title="Choose a Jira project in each CybeDefend project">
+    The connection covers the whole organization. Each CybeDefend project then chooses the Jira project that receives its tickets: see below.
   </Step>
 </Steps>
 
+If **Connect to Jira** is not offered to you, ask an organization administrator.
+
 <Note>
-Tokens are encrypted at rest. Refresh is automatic — you do not need to re-authorize unless the integration is uninstalled from the Atlassian side.
+The access Atlassian gives CybeDefend is stored encrypted and renewed for you: you do not need to authorize again unless the app is uninstalled on the Atlassian side.
 </Note>
 
 ---
 
 ## 2. Map a CybeDefend project to a Jira project
 
-The OAuth connection is at the **organization** level. Each CybeDefend project then points to a single Jira project that will receive its tickets.
+Open the project's **Settings**, then the **Issues** tab, and find **Jira Tickets**.
 
-<Steps>
-  <Step title="Open project settings">
-    From the project view, go to **Settings → Integrations → Jira**.
-  </Step>
-  <Step title="Pick the Jira project">
-    Select the destination Jira project from the dropdown. CybeDefend fetches up to 100 projects from the connected site, ordered by name.
-  </Step>
-  <Step title="Restrict by branch (optional)">
-    Add up to **50 branches** (e.g. `main`, `develop`, `release/*`) to the allow-list. Vulnerabilities detected on any other branch will be **silently skipped** when creating tickets. Leave the list empty to allow all branches.
-  </Step>
-  <Step title="Enable auto-create (optional)">
-    Toggle **Auto-create tickets after scans** if you want every new finding (matching the branch allow-list) to be filed automatically once a scan completes.
-  </Step>
-</Steps>
-
-<Tip>
-For triage-heavy projects, leave **auto-create off** and use the **per vulnerability type** mode manually — you'll get one ticket per CWE/CVE rather than one ticket per occurrence, which is far easier to action.
-</Tip>
+| Setting | What it does |
+| --- | --- |
+| **Target Jira project** | The Jira project tickets are created in. The list shows up to **100** projects of the connected site, ordered by name. |
+| **Allowed branches for Jira tickets** | Up to **50** branches. Findings detected on any other branch never get a ticket, whether you file it or it is filed after a scan. Leave it empty to allow every branch. |
+| **Auto-create tickets after scans** | Files tickets after every scan. Off by default. |
 
 ---
 
 ## 3. Create tickets for vulnerabilities
 
-From the vulnerability list (SAST, SCA, IaC, Container, Secret), select one or more findings and choose **Create Jira issues**. You pick the **grouping mode**:
+### From the vulnerability lists
 
-| Mode | Behavior | When to use |
-| --- | --- | --- |
-| **Per vulnerability** | One Jira ticket per individual detection (`vulnerabilityId + filePath + line`, or `vulnId + package@version` for SCA). | Fine-grained tracking, small batches. |
-| **Per vulnerability type** | One ticket per rule / CVE, grouping all occurrences. | Default — best signal-to-noise ratio. |
-| **Per file** | One ticket per `(scanner, file path)`. SCA tickets group by dependency manifest. | Code reviews organized by file owner. |
+Each row of the vulnerability lists, and each vulnerability's own page, has a ticket button that opens **Ticket tracking**. When Linear is also connected, choose **Jira** under **Ticket tool**.
+
+Click **Create Jira ticket**. One ticket covers the occurrences of that row that have no open Jira ticket yet.
+
+### After every scan
+
+With **Auto-create tickets after scans** on, the SAST, SCA, IaC and Secret findings of each scan that are still **To Verify** are filed. They are grouped by the project's **Issue Grouping Mode**:
+
+| Issue Grouping Mode | One ticket per |
+| --- | --- |
+| **One issue per vulnerability type** (default) | rule or CVE, with all its occurrences |
+| **One issue per vulnerability detection** | individual detection |
+| **One issue per affected file** | file, or dependency manifest for SCA |
+
+You can change the mode in the **Issues** tab once **GitHub Issues** or **GitLab Issues** is on for the project: see [GitHub and GitLab Issues](/latest/issue-tracker-integrations/github-gitlab-issues).
 
 ### What's in the ticket
 
-- **Summary** — human-readable name (e.g. `lodash: Prototype pollution in lodash.merge`) with a `[CybeDefend]` prefix and a count suffix when grouped.
-- **Description** (ADF) — severity, CVSS, CWE/OWASP, fix recommendation, code snippet for SAST, package details for SCA, and a deep link back to the matching CybeDefend view (filtered by name).
-- **Priority** — mapped from severity: Critical → Highest, High → High, Medium → Medium, Low → Low, Info → Lowest.
-- **Issue type** — `Bug` if available, otherwise `Task`, then `Story`, falling back to the first non-subtask type in the project's create-meta.
+- A **title** starting with `[CybeDefend]`.
+- For a single finding, a **description** with its type, severity, CVSS score, location, branch, CWE and OWASP Top 10 tags, and for a dependency the package and fixed version. For a group, the list of its occurrences, each with its severity and location.
+- A **link** back to CybeDefend.
+- An **issue type**: `Bug` if the Jira project has it, otherwise `Task`, then `Story`, then the first type that is not a subtask.
+- A **priority** taken from the severity, the highest one for a group:
+
+| Severity | Jira priority |
+| --- | --- |
+| Critical | Highest |
+| High | High |
+| Medium | Medium |
+| Low | Low |
+| Info | Lowest |
 
 <Note>
-Before creating a ticket, CybeDefend checks for an **existing open ticket** with the same group key, or vulnerabilities already linked to a non-terminal ticket (`open`, `in progress`, …). Duplicates are skipped, not re-filed. Tickets in `done`, `closed`, `resolved`, or `deleted` states do not block re-creation.
+Findings already linked to an open Jira ticket, and a group that already has one, are skipped rather than filed twice. A ticket that is `done`, `closed`, `resolved` or deleted in Jira does not block a fresh one.
 </Note>
 
 ---
 
 ## 4. Link to an existing Jira issue
 
-If a ticket already exists for the work, you can attach CybeDefend vulnerabilities to it instead of creating a new one.
+If a ticket already exists for the work, attach the findings to it instead of creating another one.
 
 <Steps>
-  <Step title="Pick the vulnerabilities">
-    Select the findings in the CybeDefend vulnerability list and choose **Link to existing Jira issue**.
+  <Step title="Open Ticket tracking">
+    Click the ticket button of the vulnerability, then **Link to an existing ticket**.
   </Step>
   <Step title="Enter the issue key">
-    Provide the Jira key (e.g. `TRI-142`). CybeDefend validates the key exists and reads its current summary and status.
+    Enter the **Jira issue key** (e.g. `TRI-142`). The ticket must exist on the connected site.
   </Step>
   <Step title="Confirm">
-    CybeDefend records the mapping and **appends** a "Linked CybeDefend vulnerabilities" section to the existing Jira description — your original description is never overwritten.
+    Click **Link ticket**. CybeDefend adds a **Linked from CybeDefend** section at the end of the Jira description: your original description is never overwritten.
   </Step>
 </Steps>
 
@@ -136,32 +143,21 @@ If a ticket already exists for the work, you can attach CybeDefend vulnerabiliti
 
 ## 5. Status synchronization
 
-CybeDefend registers a **dynamic webhook** at install time, listening to `jira:issue_updated` and `jira:issue_deleted` for every project on the site. When a ticket changes in Jira, CybeDefend updates the linked vulnerabilities within seconds:
+**Ticket tracking** lists each Jira ticket linked to the occurrences, with its key, status, project, priority and assignee. They follow the changes made in Jira, including a move to another Jira project, which gives the ticket a different key. A ticket deleted in Jira shows as deleted.
 
-- **Status** — reflected as `issueState` (e.g. `in progress`, `done`).
-- **Priority** — stored on the mapping.
-- **Assignee** — the Jira display name is mirrored.
-- **Project key** — if a ticket is **moved between Jira projects**, the new key is detected via the changelog and all mappings are updated.
-- **Deleted issues** — marked as `deleted` in CybeDefend.
-
-Dynamic webhooks expire after 30 days; CybeDefend refreshes them periodically through a background cron, so no manual action is needed.
-
-<Tip>
-If a webhook ever misses an event, you can trigger a **manual sync** from the project's Jira integration panel — CybeDefend will pull the latest status for each linked ticket and detect any project moves at the same time.
-</Tip>
+The sync goes from Jira to CybeDefend only. CybeDefend does not close a Jira ticket when its findings are resolved, and closing a ticket in Jira does not change the state of its findings: [update the findings](/latest/managing-vulnerabilities/updating-vulnerabilities) in CybeDefend, or run a new scan once they are fixed.
 
 ---
 
 ## 6. Disconnecting Jira
 
-Disconnecting from **Organization Settings → Integrations → Jira → Disconnect** will:
+In **Organization Settings → Integrations → Jira**, click **Disconnect** and confirm. This will:
 
-1. Remove the OAuth integration and stored tokens.
-2. Delete every per-project Jira configuration (mapping, allowed branches, auto-create setting).
-3. Remove every vulnerability ↔ Jira issue mapping for the organization.
-4. **Leave the Jira tickets untouched** — they remain in Jira and are no longer linked back to CybeDefend.
+1. Remove the connection to Atlassian.
+2. Delete the Jira settings of every project: target project, allowed branches and auto-create.
+3. Delete every link between findings and Jira tickets.
 
-To use Jira again afterwards, simply re-run the connect flow.
+The tickets stay in Jira, unlinked from CybeDefend. To use Jira again, connect it as in step 1 and set up each project again.
 
 ---
 
@@ -172,19 +168,19 @@ To use Jira again afterwards, simply re-run the connect flow.
     Your Atlassian account does not have access to any Jira Cloud site, or your administrator has restricted OAuth apps for the site. Ask your Jira admin to grant access or approve the CybeDefend app.
   </Accordion>
   <Accordion title="“No Jira project configured” when creating a ticket">
-    The CybeDefend project has no mapping yet. Open **Project Settings → Integrations → Jira** and select a destination Jira project.
+    The CybeDefend project has no Jira project yet. Choose one in the project's **Settings → Issues → Target Jira project**.
   </Accordion>
   <Accordion title="Tickets are not being auto-created after a scan">
-    Check three things: (1) **Auto-create** is enabled on the CybeDefend project, (2) the scan's branch is in the **allow-list** (or the list is empty), (3) the vulnerability isn't already linked to an open Jira ticket — duplicates are intentionally skipped.
+    Check that **Auto-create tickets after scans** is on, that the project has a target Jira project, that the scan's branch is in the allowed branches (or that the list is empty), and that your plan includes ticket creation. Only SAST, SCA, IaC and Secret findings still **To Verify** are filed after a scan, and findings already linked to an open Jira ticket are skipped. File the others from **Ticket tracking**.
   </Accordion>
   <Accordion title="Status changes in Jira don't appear in CybeDefend">
-    The webhook may have been removed at the Jira side, or the webhook expired. Disconnect and reconnect the integration to re-register it, or use the manual **Sync status** action on the project's Jira panel.
+    Jira may have stopped sending its changes to CybeDefend. Disconnect Jira and connect it again. Disconnecting deletes the project settings and the links between findings and tickets (see above), so note your settings first.
   </Accordion>
   <Accordion title="“Invalid or expired OAuth state” on callback">
-    The CSRF state token lives for 10 minutes. Restart the install flow from CybeDefend instead of refreshing the Atlassian callback page.
+    The authorization was not finished within 10 minutes. Restart it from CybeDefend instead of refreshing the Atlassian page.
   </Accordion>
 </AccordionGroup>
 
 ---
 
-**Related:** [Project Vulnerability List](/latest/managing-vulnerabilities/project-vulnerability-list) · [Updating Vulnerabilities](/latest/managing-vulnerabilities/updating-vulnerabilities)
+**Related:** [Linear](/latest/issue-tracker-integrations/linear) · [GitHub and GitLab Issues](/latest/issue-tracker-integrations/github-gitlab-issues) · [Project Vulnerability List](/latest/managing-vulnerabilities/project-vulnerability-list) · [Updating Vulnerabilities](/latest/managing-vulnerabilities/updating-vulnerabilities)
