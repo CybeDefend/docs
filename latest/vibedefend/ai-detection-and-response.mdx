@@ -285,7 +285,7 @@ Once **Guard judgments** are stopped, Action Guards stop blocking for your whole
 ## Limits
 
 - **Where no hook runs, nothing is blocked.** `claude --bare` and `agy --dangerously-skip-permissions` run no hook at all, and OpenCode V1 started with `--pure` loads no plugin. See the [supported agents](/latest/agent-ai-integration/vibedefend#supported-agents) table.
-- **Windsurf** blocks file writes, file reads and shell commands only. Its web requests and MCP tool calls are not checked by a hook.
+- **Windsurf** (now called Devin Desktop) blocks file writes, file reads and shell commands only, with VibeDefend 1.10.2 or later. Its web requests and MCP tool calls are not checked by a hook.
 - **VS Code Copilot** blocks file writes, file reads, searches, shell commands and web requests. Its MCP tool calls are not checked.
 - **Google Antigravity** checks every tool call except those of MCP tools.
 - **A call with nothing to check runs.** A tool call that carries no file path, command or URL is let through. Todo lists, sub-agents, skills and the CybeDefend MCP tools always pass. Any other such tool is listed by `vibedefend status` under **Unmapped tool envelopes**, with the number of calls. Set `CYBEDEFEND_GUARDS_STRICT=1` in the agent's environment to block those tools instead.
