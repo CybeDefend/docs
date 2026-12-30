@@ -13,7 +13,7 @@ AI security posture management (AISPM) is the organization-wide view of your cod
 | **Home** (`/vibedefend`) | What your agents did this week, each figure against the week before, the recent activity, a preview of the Brain and your first projects. |
 | **Insights** (`/vibedefend/organization/overview`) | Over 7, 30 or 90 days (30 by default), each against the period before: rules waiting for review, agent actions stopped or flagged, code changes scanned, package checks, findings before commit, rules served to agents. Then the activity per day, the coding agents in use, what was caught, the guards triggered most and the most active projects. |
 | **Coverage**, on **Insights** | The projects covered and not covered, to export as CSV or print. A project with VibeDefend on is covered when, in the last 7 days, a diff scan or a package check ran on it, or a guard blocked or flagged an agent's action. An agent that only received rules does not count. |
-| **Projects**, with **Coverage: Not covered** | The projects with no agent seen in the last 7 days, or with VibeDefend off. |
+| **Projects**, with **Coverage: Not covered** | The projects where, in the last 7 days, no diff scan or package check ran and no guard blocked or flagged an agent's action, or with VibeDefend off. |
 | **Brain** (`/vibedefend/brain`) | Your organization as a living map of teams, projects, the rules served to agents and the guards that stop them. **People** shows the people behind the agents; **Teams** shows counts per team, without names. |
 | **Access**, in **Brain** | What every agent can reach on each workstation, and which guardrail stops it. See [Agent access map](/latest/vibedefend/agent-access-map). |
 

@@ -13,7 +13,7 @@ Go beyond simple patches with **Cybe AutoFix**: an AI agent that understands, co
 
 ## What is Cybe AutoFix?
 
-Traditional autofix solutions apply band-aid fixes without understanding the broader context. Cybe AutoFix revolutionizes remediation by leveraging our proprietary knowledge graph to comprehend the full scope of each vulnerability, ensuring fixes are not only secure but also maintain code quality, performance, and architectural integrity.
+Cybe AutoFix reads the finding and the code around it in your repository, looks for the root cause, then writes a fix that fits the surrounding code. You get a pull request to review and merge.
 
 ---
 
@@ -25,28 +25,28 @@ Performs deep contextual analysis using knowledge graph technology. Understands 
 
 ### Intelligent Code Generation
 
-Generates production-ready code that follows your team's coding standards, maintains consistency with existing patterns, and preserves business logic while eliminating vulnerabilities.
+Writes code that follows the patterns of your repository.
 
 ### Multi-File Coherent Fixes
 
-When vulnerabilities span multiple files, Cybe AutoFix orchestrates coherent modifications across your entire codebase, ensuring all related components are properly updated and synchronized.
+When a vulnerability spans several files, they are changed together in the same pull request.
 
 ### Automated Pull Request Generation
 
 Seamlessly integrates with GitHub and GitLab by automatically creating detailed pull requests. Each PR includes comprehensive documentation explaining the vulnerability, the fix approach, and architectural considerations.
 
-### Regression Prevention
+### Review Before You Merge
 
-By understanding the complete codebase through our knowledge graph, Cybe AutoFix ensures fixes don't introduce new vulnerabilities or break existing functionality.
+The fix is written by an AI. Review the pull request and run your CI/CD pipeline on it, then merge.
 
 ---
 
 ## Why Cybe AutoFix?
 
-- **Comprehensive Understanding**: Every fix considers full application context
+- **A Fix in Context**: Each fix is written from the finding and the code around it
 - **Developer-Ready Code**: Follows your coding standards and architectural patterns
 - **Reduced MTTR**: Cut Mean Time To Remediation with intelligent, automated fixes
-- **Learning System**: Continuously improves remediation strategies from your codebase patterns
+- **A Pull Request to Merge**: The fix arrives in your GitHub or GitLab repository, ready for your review
 
 <Info>
 Learn how to configure and use Cybe AutoFix in the [detailed guide](/latest/agent-ai-integration/cybe-autofix-detail).

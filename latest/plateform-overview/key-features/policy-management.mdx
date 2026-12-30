@@ -74,7 +74,7 @@ version: '1.0'
 name: 'Production Security Policy'
 description: 'Strict security policy for production deployments'
 scope: PROJECT  # ORGANIZATION | TEAM | PROJECT
-priority: 10    # 1-100 (lower = higher priority)
+priority: 10    # 1-100, lower comes first in the list of policies
 enabled: true
 
 # For PROJECT scope - specify target projects
@@ -360,7 +360,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Run CybeDefend Security Scan
         uses: CybeDefend/cybedefend-action@v2
@@ -368,6 +368,8 @@ jobs:
           pat: ${{ secrets.CYBEDEFEND_PAT }}
           project_id: ${{ secrets.CYBEDEFEND_PROJECT_ID }}
           branch: ${{ github.head_ref || github.ref_name }}
+          region: us  # or eu
+          break_on_fail: true
           # Policy evaluation options
           policy_check: true
           policy_timeout: 300
@@ -402,7 +404,7 @@ cybedefend-scan:
     CYBEDEFEND_PROJECT_ID: $CYBEDEFEND_PROJECT_ID
   script:
     # Run scan with policy evaluation (enabled by default)
-    - /app/cybedefend scan --dir . --branch $CI_COMMIT_REF_NAME --ci
+    - /app/cybedefend scan --dir . --branch $CI_COMMIT_REF_NAME --region us --ci --break-on-fail  # or --region eu
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "main"

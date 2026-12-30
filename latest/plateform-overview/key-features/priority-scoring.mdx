@@ -39,7 +39,7 @@ The user-facing **`priorityScore`** is `compositeScore × 100` (rounded to one d
 | Weight | Signal | Default |
 |--------|--------|---------|
 | `w1` | CVSS 4.0 (environmental score / 10) | **0.35** |
-| `w2` | EPSS percentile (probability of exploit in the wild) | **0.25** |
+| `w2` | EPSS percentile (the rank of the vulnerability's EPSS score) | **0.25** |
 | `w3` | Exploitability (verdict-driven) | **0.25** |
 | `w4` | Context (business criticality + data classification) | **0.15** |
 
@@ -57,7 +57,7 @@ The CVSS 4.0 **environmental** score is preferred; the base score is used as a f
 
 ### 2. EPSS percentile
 
-EPSS (Exploit Prediction Scoring System) percentile estimates the probability that a vulnerability will be exploited in the next 30 days, relative to all other CVEs. CybeDefend ingests EPSS for SCA and Container findings where a CVE identifier is available.
+The EPSS (Exploit Prediction Scoring System) score is the probability that a vulnerability will be exploited in the next 30 days. The percentile is its rank: the percentage of scored vulnerabilities with the same or a lower score. CybeDefend ingests EPSS for SCA and Container findings where a CVE identifier is available.
 
 ### 3. Exploitability
 
@@ -138,11 +138,11 @@ Response (abbreviated):
 {
   "decomposition": {
     "priority": "urgent",
-    "compositeScore": 0.674,
+    "compositeScore": 0.677,
     "cvss4Contribution": 0.287,
     "epssContribution": 0.142,
     "exploitContribution": 0.188,
-    "contextContribution": 0.057,
+    "contextContribution": 0.06,
     "w1": 0.35,
     "w2": 0.25,
     "w3": 0.25,

@@ -1,7 +1,7 @@
 ---
 title: "VibeDefend, one command to wire every agent"
 sidebarTitle: "Install and set up"
-description: "VibeDefend connects Claude Code, Cursor, OpenAI Codex, Windsurf, VS Code Copilot, Google Antigravity and OpenCode to CybeDefend in one command: business and security rules before each edit, Action Guards on every tool call, a check of the packages your agent installs, and a gap analysis at the end of each session. macOS, Linux and Windows, Node 18.17 or later."
+description: "VibeDefend connects Claude Code, Cursor, OpenAI Codex, Windsurf, VS Code Copilot, Google Antigravity and OpenCode to CybeDefend in one command: business and security rules for each edit, Action Guards on every tool call, a check of the packages your agent installs, and a gap analysis at the end of each session. macOS, Linux and Windows, Node 18.17 or later."
 ---
 
 <Note>
@@ -40,13 +40,15 @@ Run from your home directory or a folder above it, the installer sets up the who
 
 ## What VibeDefend adds to the MCP server
 
-Connecting the MCP server by hand (the [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) flow) gives your agent the CybeDefend tools. VibeDefend installs that server and adds hooks on the agent's own events: rules before a write, Action Guards on every tool call, a check of the packages before they enter the project, and a review at the end of each session. Each moment is described in [Agentic endpoint security](/latest/vibedefend/endpoint-security). What runs on each agent is in the table below.
+Connecting the MCP server by hand (the [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) flow) gives your agent the CybeDefend tools. VibeDefend installs that server and adds hooks on the agent's own events: rules for each edit, Action Guards on every tool call, a check of the packages before they enter the project, and a review at the end of each session. Each moment is described in [Agentic endpoint security](/latest/vibedefend/endpoint-security). What runs on each agent is in the table below.
 
 ---
 
 ## Supported agents
 
 VibeDefend detects and wires whichever of these you have installed. Run `vibedefend install` again any time to add an agent: it wires the agents you tick and leaves the others as they are, so unticking an agent there does not remove it. To remove VibeDefend from an agent, run `vibedefend uninstall` (see [Commands](#commands)), which removes it from every agent it wired, then `vibedefend install` again for the agents you keep.
+
+**Windsurf is now called Devin Desktop.** These pages keep the name Windsurf. VibeDefend's hooks run there with VibeDefend 1.10.2 or later: if you installed an earlier version, run `vibedefend update`.
 
 | Capability | Claude Code | Cursor | OpenAI Codex | Windsurf¹ | VS Code Copilot | Google Antigravity¹ | OpenCode |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -74,13 +76,13 @@ VibeDefend detects and wires whichever of these you have installed. Run `vibedef
 
 ⁶ On Cursor, Antigravity and OpenCode, the rules for a write arrive right after it, before the agent's next step: as a message on Antigravity, with the write's result on Cursor and OpenCode. On Cursor, when the rules are too long to pass on, the agent gets their names and is asked to fetch them. On OpenCode, a write that failed gets no rules, and the retry loads them; each message you send also brings rules before any write: see ¹⁴.
 
-⁷ On Windsurf, the hooks block file writes, file reads and shell commands. Windsurf has no hook for web requests, and VibeDefend does not gate its MCP tool calls, so the installer adds a note to the `.windsurfrules` file of the folder you run it from, asking the agent to check those actions through the CybeDefend MCP server first. That relies on the model following the instruction. On VS Code Copilot, with VibeDefend 1.10.2 or later, the hooks block file writes, file reads, searches, shell commands and web requests; its MCP tool calls are not checked.
+⁷ On Windsurf, with VibeDefend 1.10.2 or later, the hooks block file writes, file reads and shell commands. Windsurf has no hook for web requests, and VibeDefend does not gate its MCP tool calls, so the installer adds a note to the `.windsurfrules` file of the folder you run it from, asking the agent to check those actions through the CybeDefend MCP server first. That relies on the model following the instruction. On VS Code Copilot, with VibeDefend 1.10.2 or later, the hooks block file writes, file reads, searches, shell commands and web requests; its MCP tool calls are not checked.
 
 ⁸ On Antigravity, VibeDefend does not check what an MCP tool call contains. `agy --dangerously-skip-permissions` runs no hook at all, on any event. On Windows, VibeDefend does not wire Antigravity's hooks when your home folder path contains a space, since Antigravity cannot run a hook command from such a path.
 
 ⁹ OpenCode has no confirmation prompt for a tool call: a guard either blocks the call, which then does not run and the agent reads the reason as the tool's error, or lets it through. Guards run on every tool call, MCP tools and sub-agents included. OpenCode V1 started with `--pure` (or `OPENCODE_PURE=1`) loads no external plugin, so no rule and no guard run in that mode. V2 has no such option.
 
-¹⁰ On OpenCode and VS Code Copilot, this needs VibeDefend 1.10.2 or later. Packages that reach a lockfile without being checked first are checked at the end of the agent's turn: see [The end-of-turn check](/latest/vibedefend/package-check#the-end-of-turn-check).
+¹⁰ On Windsurf, OpenCode and VS Code Copilot, this needs VibeDefend 1.10.2 or later. Packages that reach a lockfile without being checked first are checked at the end of the agent's turn: see [The end-of-turn check](/latest/vibedefend/package-check#the-end-of-turn-check).
 
 ¹¹ Windsurf has no session-start event: VibeDefend runs that step before each of your prompts instead. Windsurf does not tell VibeDefend what a session edited, so the end-of-session gap analysis does not run there.
 
@@ -459,7 +461,7 @@ Both connect your agent to the same CybeDefend tenant. The difference is how muc
 |---|---|---|
 | **Setup** | One command, all detected agents at once | Edit each client's config file by hand |
 | **MCP tools** (findings, triage, rules, guards, diff scans) | ✅ | ✅ |
-| **Rules handed to the agent before each edit** | ✅ | ✱ only if the agent follows the server's instructions and fetches them |
+| **Rules handed to the agent for each edit** | ✅ | ✱ only if the agent follows the server's instructions and fetches them |
 | **Action Guards (hard block)** | ✅ | ❌ |
 | **Package check** | ✅ | ❌ |
 | **Session-end gap analysis** | ✅ | ❌ |

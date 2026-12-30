@@ -1,10 +1,10 @@
 ---
-title: "Never Stores Your Code"
-description: "What CybeDefend receives, what it destroys at the end of the scan, and what it keeps."
+title: "What Happens to Your Code"
+description: "What CybeDefend receives to scan your repository, where it is hosted, and when it is deleted."
 ---
 
 <Tip>
-In short: to scan your repository, CybeDefend has to receive it. We clone it into an isolated container, run the security checks, then destroy the container together with its copy of the code. **We do not keep your source code after the scan.** What we keep is the result: findings, their location, and repository metadata.
+In short: to scan your repository, CybeDefend has to receive it. The scan runs in an isolated container created for that scan, and the container is destroyed when the scan ends. What we hold of a linked repository stays in the region you chose and is deleted with the project.
 </Tip>
 
 <Info>
@@ -13,14 +13,11 @@ In short: to scan your repository, CybeDefend has to receive it. We clone it int
 
 ## Temporary Container Approach
 
-When you connect your repository to CybeDefend, we create a **fresh container** to clone and analyze your code. This container is isolated and used only for your specific scan. Once the scan is done:
-
-- The **container is terminated**.
-- Any **temporary copies of your code** are destroyed immediately.
+When you connect your repository to CybeDefend, each scan runs in a **fresh container** created for that scan. This container is isolated and serves that scan alone. Once the scan is done, the **container is destroyed**.
 
 ## The Process at a Glance
 
-CybeDefend securely clones your repository into an isolated container, performs a vulnerability analysis, extracts only security findings, and completely wipes the container and code once the scan is complete.
+CybeDefend loads your code into an isolated container, runs the vulnerability analysis, records the findings, and destroys the container when the scan ends.
 
 <Frame>
   <img src="/images/get-started/general-information/never-stock-code.png" alt="Secure Container Scanning" style={{ borderRadius: '0.5rem' }} />
@@ -30,19 +27,18 @@ CybeDefend securely clones your repository into an isolated container, performs 
 
 | What | Kept after the scan? |
 |---|---|
-| Your source code | **No.** Destroyed with the container at the end of the scan. |
+| Your source code | For a linked repository, what we hold stays in the region you chose and is deleted with the project. |
 | Findings, severity, file and line of each finding | Yes. That is the product. |
 | Repository metadata (names, branches, identifiers) | Yes. |
-| Business-logic knowledge graph, **if you enable the AI features** | Yes. See below. |
+| The knowledge graph of your code | Yes, until you delete the project. See below. |
 
-### The business-logic knowledge graph
+### The knowledge graph of your code
 
-If you enable the AI features that learn your repository's own conventions, we build and keep a knowledge graph of your codebase. This is what lets the agent apply your business rules the next time it writes code.
+When Cybe Analysis is on, an AppSec Platform scan builds a knowledge graph of your codebase. It shows files, classes, functions, interfaces, HTTP endpoints and the calls between them.
 
-The graph holds **file paths and a short description of what each file does**. **It does not contain your source code.**
-
-- **Deleting the project** deletes its graph.
+- **Deleting the project** deletes its knowledge graph.
 - **Disabling the AI features** stops it being built in the first place, and no code is sent to the models.
+- **VibeDefend** has its own knowledge graph. See the [code map](/latest/vibedefend/code-map).
 
 ### Where the analysis runs
 

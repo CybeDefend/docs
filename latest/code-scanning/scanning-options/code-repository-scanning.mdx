@@ -111,6 +111,10 @@ Not all ecosystems support every SCA feature. The table below shows which featur
 | **GitHub Actions** | ✅ | ✅ | ✅ |
 | **Rebar** (Erlang) | ✅ | ✅ | ✅ |
 
+<Note>
+**Maven**: CybeDefend reads the direct dependencies declared in `pom.xml` with an exact version. Write the version on the dependency itself: a version that comes from a parent POM, a BOM or `<dependencyManagement>` is not resolved. **Gradle**: CybeDefend reads `build.gradle.kts`, with each dependency written in full, such as `"group:name:1.2.3"`. See [Maven](/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-maven) and [Java, Scala and Kotlin](/latest/code-scanning/scanning-by-project-type/how-to-launch-scan-java-scala-kotlin).
+</Note>
+
 ---
 
 ## 4. Secret Scanning

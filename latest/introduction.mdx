@@ -41,7 +41,7 @@ Our journey began with firsthand experiences of cyberattacks and the costly rewo
 - **Secure Your Digital Assets:** Protect your applications and data from evolving cyber threats from the very first line of code.
 - **Automate Vulnerability Management:** Leverage AI to reduce false positives and streamline remediation.
 - **Gain a Unified View:** Access a single, integrated dashboard that combines the standard security scanners: SAST, SCA, IaC, containers, secrets and CI/CD.
-- **Cover Your Business Logic:** BLSA (Business Logic Security Analysis) looks for flaws in the business logic of your applications.
+- **Cover Your Business Logic:** [Business Logic Security Analysis](/latest/plateform-overview/key-features/blsa-business-logic-security-analysis) looks for flaws in the business logic of your applications.
 - **Choose your sovereignty and platform:** Select either a European or US infrastructure to ensure optimal latency and secure storage of your analyses, tailored to your geolocation and regulatory requirements.
 
 <Frame>
@@ -58,36 +58,36 @@ Our vision is built on a clear, phased roadmap that is available for public view
 
 Security teams evaluating CybeDefend usually want this answer before anything else, so here it is in one place.
 
-**The scanning platform receives your repository, because it cannot scan what it does not have.** Your repo is cloned into an isolated container, analysed, and the container together with its copy of the code is destroyed when the scan finishes. **We do not retain source code after analysis.** What we keep is the result: findings, their file and line, and repository metadata.
+**The scanning platform receives your repository to scan it.** Each scan runs in an isolated container created for that scan, and the container is destroyed when the scan ends. The platform and its data are hosted in the region you choose: Paris on Scaleway, or Iowa on Google Cloud. What we hold of a linked repository stays in the region you chose and is deleted with the project.
 
 **VibeDefend is a different thing.** It is the layer that plugs into your AI coding agent (Claude Code, Cursor, OpenAI Codex, Windsurf, VS Code Copilot, Google Antigravity, OpenCode) and it runs on the developer's machine. Edits happen locally, and each feature sends the platform only what it needs, such as the files named in a diff scan: see [What leaves the machine](/latest/vibedefend/endpoint-security#what-leaves-the-machine).
 
-**If you enable the AI features that learn your repository's conventions**, we additionally keep a business-logic knowledge graph. It holds **file paths and a short description of what each file does. It does not contain your source code.** Deleting the project deletes its graph, and disabling the AI features stops it being built.
+**When Cybe Analysis is on, an AppSec Platform scan builds a knowledge graph of your codebase.** It shows files, classes, functions, interfaces, HTTP endpoints and the calls between them. Deleting the project deletes its knowledge graph. With Cybe Analysis off, the scan skips it. VibeDefend has its own knowledge graph. See the [code map](/latest/vibedefend/code-map).
 
 **The AI models depend on your plan.** On the Enterprise plan, CybeDefend hosts the models. On the other plans, AI requests are processed by our partner Mistral AI. Your code and prompts are never used to train a model. See [LLM Usage & Privacy](/latest/plateform-overview/security-privacy/llm-usage-privacy).
 
 **Certifications.** CybeDefend is **GDPR compliant** and **SOC 2 Type II compliant**. The SOC 2 Type II report is available under NDA on request: see the [Security page](https://www.cybedefend.com/en/security). Our ISO 27001 audit is in progress. Certifications listed in this documentation for Scaleway or Google Cloud belong to those providers and describe the infrastructure we run on, not CybeDefend itself.
 
 <Card title="Full detail" icon="shield" href="/latest/plateform-overview/security-privacy/never-stores-your-code">
-  What we destroy, what we keep, and how the knowledge graph works. See also [LLM Usage & Privacy](/latest/plateform-overview/security-privacy/llm-usage-privacy), our [Security page](https://www.cybedefend.com/en/security), and the [sub-processor list](https://cybedefend.com/en/legal/subprocessors).
+  What CybeDefend receives, where it is hosted, and when it is deleted. See also [LLM Usage & Privacy](/latest/plateform-overview/security-privacy/llm-usage-privacy), our [Security page](https://www.cybedefend.com/en/security), and the [sub-processor list](https://cybedefend.com/en/legal/subprocessors).
 </Card>
 
 ---
 
-## Evolution and Innovation: Introducing BLSA
+## Evolution and Innovation: Business Logic Security Analysis
 
-### What is BLSA?
+### What is the business logic scanner?
 
-BLSA (Business Logic Security Analysis) is our scanner that uses AI agents to detect vulnerabilities in business logic, ensuring security by design from the outset. This tool:
+Business Logic Security Analysis is our scanner that uses AI agents to detect vulnerabilities in business logic. It is live for design partners, and access is on request. This scanner:
 - **Detects Business Logic Flaws:** Uncovers vulnerabilities in the fundamental design of your applications that traditional scanners often miss.
 - **Utilizes AI Agents:** Leverages intelligent agents to continuously monitor and analyze application logic for potential security risks.
 - **Ensures Security by Design:** Integrates security measures early in the development process, preventing costly rework later on.
-- **Complements Traditional Tools:** Works alongside SAST, DAST, and SCA.
+- **Complements Traditional Tools:** Works alongside SAST and SCA.
 
-For more detailed information about BLSA, please visit our [BLSA documentation page](/latest/plateform-overview/key-features/blsa-business-logic-security-analysis).
+For more detail, see [Business Logic Security Analysis](/latest/plateform-overview/key-features/blsa-business-logic-security-analysis).
 
 <Frame>
-  <img src="/images/get-started/general-information/blsa-feature.png" alt="BLSA: Business Logic Security Analysis" style={{ borderRadius: '0.5rem' }} />
+  <img src="/images/get-started/general-information/blsa-feature.png" alt="Business Logic Security Analysis" style={{ borderRadius: '0.5rem' }} />
 </Frame>
 
 ---
@@ -98,12 +98,12 @@ For more detailed information about BLSA, please visit our [BLSA documentation p
   Our platform embeds security from the very beginning of the development process. By detecting vulnerabilities early, CybeDefend prevents costly rework and ensures that security is a fundamental part of your coding practices.
 </Accordion>
 
-<Accordion icon="lightbulb" title="What is BLSA and how does it work?">
-  BLSA (Business Logic Security Analysis) is a scanner that employs AI agents to detect design flaws and vulnerabilities within the business logic of your applications. It ensures security by design and complements traditional scanning tools like SAST, DAST, and SCA. [Learn more about BLSA](/latest/plateform-overview/key-features/blsa-business-logic-security-analysis)
+<Accordion icon="lightbulb" title="What is Business Logic Security Analysis and how does it work?">
+  Business Logic Security Analysis is a scanner that employs AI agents to detect design flaws and vulnerabilities within the business logic of your applications. It complements scanning tools like SAST and SCA. It is live for design partners, and access is on request. [Learn more](/latest/plateform-overview/key-features/blsa-business-logic-security-analysis)
 </Accordion>
 
 <Accordion icon="shield" title="How does CybeDefend differ from other cybersecurity platforms?">
-  CybeDefend brings the standard security tools and BLSA together in one platform, reviews findings with AI, and also secures the AI coding agents your developers run.
+  CybeDefend brings the standard security scanners together in one platform, reviews findings with AI, and secures the AI coding agents your developers run.
 </Accordion>
 
 <Accordion icon="users" title="Who can benefit from using CybeDefend?">

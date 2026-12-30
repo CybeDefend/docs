@@ -1,10 +1,10 @@
 ---
-title: "Azure DevOps Server Setup for Local Code Scanning"
-description: "Use the CybeDefend CLI to integrate local scans into an on-prem Azure DevOps Server pipeline."
+title: "Scan from Azure DevOps Server"
+description: "Run CybeDefend scans from an on-prem Azure DevOps Server pipeline with the CybeDefend CLI."
 icon: "cloud"
 ---
 
-Run **CybeDefend** scans from your on-prem **Azure DevOps Server** pipeline, without giving CybeDefend access to your repository: the CLI uploads the checked-out code, and CybeDefend scans it.
+Run **CybeDefend** scans from your on-prem **Azure DevOps Server** pipeline, without giving CybeDefend access to your repository: the CLI uploads the checked-out code, and CybeDefend scans it. See [what it uploads](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine).
 
 ## Prerequisites
 
@@ -41,6 +41,7 @@ steps:
   - script: |
       cybedefend scan --dir . \
         --ci \
+        --break-on-fail \
         --project-id $(CYBEDEFEND_PROJECT_ID) \
         --branch main
     displayName: 'Run CybeDefend Scan'
@@ -80,5 +81,5 @@ The job waits until the scan ends: give it a long enough timeout. To start the s
 </Warning>
 
 <Tip>
-To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
+Keep `--break-on-fail` in the scan command: without it, a scan that fails exits with code `0` and the build passes with nothing checked. To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`). A blocking policy violation fails the build on its own, with no flag needed. Malicious packages never count for `--break-on-severity`. You find them in the **Malware** view of the project. See [What fails the build](/latest/code-scanning/local-code-scanning/cli-options#what-fails-the-build).
 </Tip>

@@ -1,10 +1,10 @@
 ---
-title: "TeamCity Setup for Local Code Scanning"
-description: "Quickly integrate local scanning with CybeDefend in a TeamCity pipeline using our Docker image."
+title: "Scan from TeamCity"
+description: "Run CybeDefend scans from a TeamCity pipeline with the CybeDefend CLI Docker image."
 icon: "server"
 ---
 
-Use **Docker** to run CybeDefend scans from your TeamCity pipeline, without giving CybeDefend access to your repository: the CLI uploads the checked-out code, and CybeDefend scans it.
+Use **Docker** to run CybeDefend scans from your TeamCity pipeline, without giving CybeDefend access to your repository: the CLI uploads the checked-out code, and CybeDefend scans it. See [what it uploads](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine).
 
 ## Prerequisites
 
@@ -25,14 +25,14 @@ Two flags depend on your organization:
 
 ```yaml
 jobs:
-  local_security_scan:
-    name: CybeDefend Local Scan
+  security_scan:
+    name: CybeDefend Scan
     steps:
       - type: script
-        name: CybeDefend Local Scan
+        name: CybeDefend Scan
         docker-image: ghcr.io/cybedefend/cybedefend-cli:latest
         script-content: |-
-          /app/cybedefend scan --dir . --ci \
+          /app/cybedefend scan --dir . --ci --break-on-fail \
             --project-id "$CYBEDEFEND_PROJECT_ID" \
             --branch main
 ```
@@ -63,5 +63,5 @@ The job waits until the scan ends: give it a long enough timeout. To start the s
 </Warning>
 
 <Tip>
-To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
+Keep `--break-on-fail` in the scan command: without it, a scan that fails exits with code `0` and the build passes with nothing checked. To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`). A blocking policy violation fails the build on its own, with no flag needed. Malicious packages never count for `--break-on-severity`. You find them in the **Malware** view of the project. See [What fails the build](/latest/code-scanning/local-code-scanning/cli-options#what-fails-the-build).
 </Tip>

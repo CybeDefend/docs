@@ -1,10 +1,10 @@
 ---
-title: "Mac Setup for Local Code Scanning"
-description: "Install and run the CybeDefend CLI on macOS for secure local code scanning."
+title: "CybeDefend CLI on macOS"
+description: "Install the CybeDefend CLI on macOS and scan a folder from your terminal."
 icon: "apple"
 ---
 
-This guide walks you through installing the **CybeDefend CLI** on macOS, ensuring you can quickly scan projects locally.
+This guide walks you through installing the **CybeDefend CLI** on macOS. The CLI uploads the folder to CybeDefend, which runs the scan in the cloud: see [what leaves your machine](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine).
 
 ## Requirements
 
@@ -70,10 +70,15 @@ If you encounter a macOS Gatekeeper prompt, right-click the binary in Finder →
    ```
    The findings are saved to `results.json` in the current folder.
    
+<Note>
+Add `--policy-check=false` to the scan if your plan does not include [policies](/latest/plateform-overview/key-features/policy-management) (Team plan and above). Without it, the command exits with code `1` once the scan has ended.
+</Note>
+
 <Tip>
-You can also store your PAT in the <strong>CYBEDEFEND_PAT</strong> environment variable to avoid typing it each time:
+You can also store your PAT in <strong>CYBEDEFEND_PAT</strong> and your region in <strong>CYBEDEFEND_REGION</strong> (`us` by default, or `eu`) to avoid typing them each time:
 
 ```bash
 export CYBEDEFEND_PAT=your_pat_here
+export CYBEDEFEND_REGION=eu
 ```
 </Tip>

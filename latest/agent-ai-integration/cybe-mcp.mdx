@@ -8,7 +8,7 @@ description: "Step-by-step setup for Claude Code, Claude, Cursor, VS Code Copilo
 </Note>
 
 <Tip>
-**Want this done in one command?** [VibeDefend](/latest/agent-ai-integration/vibedefend) registers this MCP server for Claude Code, Cursor, Codex, Windsurf, VS Code Copilot, Google Antigravity and OpenCode, and wires the hook layer (rules before each edit, Action Guards, session-end gap analysis), in a single `npx` install. This page is the manual setup, and the reference for the tools VibeDefend connects on your behalf.
+**Want this done in one command?** [VibeDefend](/latest/agent-ai-integration/vibedefend) registers this MCP server for Claude Code, Cursor, Codex, Windsurf, VS Code Copilot, Google Antigravity and OpenCode, and wires the hook layer (rules for each edit, Action Guards, session-end gap analysis), in a single `npx` install. This page is the manual setup, and the reference for the tools VibeDefend connects on your behalf.
 </Tip>
 
 ---
@@ -446,7 +446,7 @@ The answer names the feature that stopped and why. The agent does not retry the 
 
 The MCP tools read and change the same data as the CybeDefend REST API. If your agent doesn't speak MCP, or you are scripting outside an agent, call the API directly.
 
-See the [API Reference](/latest/api-reference/introduction). The API authenticates with a Personal Access Token rather than the browser sign-in.
+See the [API Reference](/latest/api-reference/introduction). The API takes a short-lived access token, obtained by exchanging a Personal Access Token. An access token lasts 10 minutes.
 
 ---
 

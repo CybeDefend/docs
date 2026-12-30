@@ -1,14 +1,14 @@
 ---
 title: "Agentic AppSec"
 sidebarTitle: "Agentic AppSec"
-description: "Security rules in the agent's context before it writes, a scan of the files it changed before you commit, and your findings within reach of the agent."
+description: "Security rules in the agent's context for the files it writes, a scan of the files it changed before you commit, and your findings within reach of the agent."
 ---
 
-Agentic AppSec brings application security into the agent's own loop: the security rules of a file reach the agent before it writes it, the files it changed are scanned before you commit, and the findings of your scans are within its reach through the CybeDefend MCP server.
+Agentic AppSec brings application security into the agent's own loop: the security rules of a file reach the agent when it writes it, the files it changed are scanned before you commit, and the findings of your scans are within its reach through the CybeDefend MCP server.
 
-## Security rules before a write
+## Security rules for each write
 
-A project's **Security Rules** tab holds the built-in security rules: turn them on or off, by category or one by one, and write your own: **Add Category** first, then **Add Rule** in it. The dashboard does not edit a custom rule: delete it, which cannot be undone, and add it again. The hooks hand the agent the rules for the files it is about to write, with the [business rules](/latest/vibedefend/business-rules). Which agents receive them, and when, is in [Supported agents](/latest/agent-ai-integration/vibedefend#supported-agents). Each fetch counts as one **rule injection** in your [VibeDefend usage](/latest/vibedefend/usage-and-limits).
+A project's **Security Rules** tab holds the built-in security rules: turn them on or off, by category or one by one, and write your own: **Add Category** first, then **Add Rule** in it. The dashboard does not edit a custom rule: delete it, which cannot be undone, and add it again. The hooks hand the agent the rules for the files it is about to write, with the [business rules](/latest/vibedefend/business-rules). Depending on the agent, the rules arrive before the write or right after it, or the agent fetches them through the CybeDefend MCP server. See [Supported agents](/latest/agent-ai-integration/vibedefend#supported-agents). Each fetch counts as one **rule injection** in your [VibeDefend usage](/latest/vibedefend/usage-and-limits).
 
 ### Compliance rules
 
