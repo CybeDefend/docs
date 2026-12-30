@@ -1,10 +1,10 @@
 ---
-title: "Linux Setup for Local Code Scanning"
-description: "Install the CybeDefend CLI on various Linux distributions for local or CI-based security scans."
+title: "CybeDefend CLI on Linux"
+description: "Install the CybeDefend CLI on Linux and scan a folder from your terminal or your CI."
 icon: "linux"
 ---
 
-CybeDefend’s CLI runs on any x86 Linux distribution. Install it, sign in with a Personal Access Token, and scan code right from your terminal or Docker-based environments.
+CybeDefend’s CLI runs on any x86 Linux distribution. Install it, sign in with a Personal Access Token, and scan code from your terminal or Docker-based environments. The CLI uploads the folder to CybeDefend, which runs the scan in the cloud: see [what leaves your machine](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine).
 
 ## Requirements
 
@@ -50,8 +50,12 @@ CybeDefend’s CLI runs on any x86 Linux distribution. Install it, sign in with 
    ```
    The findings are saved to `results.json` in the current folder.
 
+<Note>
+Add `--policy-check=false` to the scan if your plan does not include [policies](/latest/plateform-overview/key-features/policy-management) (Team plan and above). Without it, the command exits with code `1` once the scan has ended.
+</Note>
+
 <Accordion icon="info" title="Integration with Docker">
-  <p>If you run scans inside Docker, mount your source directory as a volume and pass your PAT via the <strong>CYBEDEFEND_PAT</strong> environment variable.</p>
+  <p>If you run scans inside Docker, mount your source directory as a volume and pass your PAT via the <strong>CYBEDEFEND_PAT</strong> environment variable and your region via <strong>CYBEDEFEND_REGION</strong>.</p>
 </Accordion>
 
 <Tip>

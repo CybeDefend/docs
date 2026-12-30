@@ -1,10 +1,10 @@
 ---
-title: "CircleCI Setup for Local Code Scanning"
-description: "Implement CybeDefend local scanning in your CircleCI pipeline without granting direct repo access."
+title: "Scan from CircleCI"
+description: "Run CybeDefend scans from a CircleCI pipeline, without giving CybeDefend access to your repository."
 icon: "circle-check"
 ---
 
-**CircleCI** pipelines can run **CybeDefend** scans without giving CybeDefend access to your repository: the CLI uploads the checked-out code, and CybeDefend scans it.
+**CircleCI** pipelines can run **CybeDefend** scans without giving CybeDefend access to your repository: the CLI uploads the checked-out code, and CybeDefend scans it. See [what it uploads](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine).
 
 ## Prerequisites
 
@@ -42,10 +42,11 @@ jobs:
             cybedefend scan --dir . \
               --project-id $CYBEDEFEND_PROJECT_ID \
               --branch $CIRCLE_BRANCH \
-              --ci
+              --ci \
+              --break-on-fail
 
 workflows:
-  local-security-workflow:
+  security-workflow:
     jobs:
       - cybedefend-scan:
           filters:
@@ -69,5 +70,5 @@ The job waits until the scan ends: give it a long enough timeout. To start the s
 </Warning>
 
 <Tip>
-To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
+Keep `--break-on-fail` in the scan command: without it, a scan that fails exits with code `0` and the build passes with nothing checked. To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`). A blocking policy violation fails the build on its own, with no flag needed. Malicious packages never count for `--break-on-severity`. You find them in the **Malware** view of the project. See [What fails the build](/latest/code-scanning/local-code-scanning/cli-options#what-fails-the-build).
 </Tip>

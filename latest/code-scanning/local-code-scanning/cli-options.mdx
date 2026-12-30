@@ -1,6 +1,6 @@
 ---
-title: "CLI Options for Local Scanner"
-description: "Install the CybeDefend CLI, scan a local directory, fetch the results, and add security checks to your CI/CD pipelines."
+title: "CybeDefend CLI Options"
+description: "Install the CybeDefend CLI, upload a directory to scan, fetch the results, and add security checks to your CI/CD pipelines."
 ---
 
 The **CybeDefend CLI** uploads a local directory to CybeDefend, scans it, and brings the results back to your terminal or your **CI/CD pipeline**. It runs on **Linux, macOS, and Windows**.
@@ -90,9 +90,10 @@ A pre-built Docker image is available on GitHub Container Registry:
 ```bash
 docker pull ghcr.io/cybedefend/cybedefend-cli:latest
 
-# Example usage:
+# Example usage, for an account in the EU region:
 docker run --rm -v $(pwd):/src -w /src \
        -e CYBEDEFEND_PAT=$CYBEDEFEND_PAT \
+       -e CYBEDEFEND_REGION=eu \
        -e CYBEDEFEND_PROJECT_ID=$CYBEDEFEND_PROJECT_ID \
        ghcr.io/cybedefend/cybedefend-cli:latest scan --dir . --ci
 ```
@@ -130,10 +131,11 @@ cybedefend results --project-id YOUR_PROJECT_ID
 
 ### Environment Variable (no login step)
 
-For CI/CD environments, skip `cybedefend login` entirely and set the PAT as an environment variable:
+For CI/CD environments, skip `cybedefend login` entirely and set the PAT and the region as environment variables. The region is `us` by default:
 
 ```bash
 export CYBEDEFEND_PAT=your_pat_here
+export CYBEDEFEND_REGION=eu
 ```
 
 ### Credential Priority Order

@@ -1,7 +1,7 @@
 ---
 title: "VibeDefend, one command to wire every agent"
 sidebarTitle: "Install and set up"
-description: "VibeDefend connects Claude Code, Cursor, OpenAI Codex, Windsurf, VS Code Copilot, Google Antigravity and OpenCode to CybeDefend in one command: business and security rules before each edit, Action Guards on every tool call, a check of the packages your agent installs, and a gap analysis at the end of each session. macOS, Linux and Windows, Node 18.17 or later."
+description: "VibeDefend connects Claude Code, Cursor, OpenAI Codex, Windsurf, VS Code Copilot, Google Antigravity and OpenCode to CybeDefend in one command: business and security rules for each edit, Action Guards on every tool call, a check of the packages your agent installs, and a gap analysis at the end of each session. macOS, Linux and Windows, Node 18.17 or later."
 ---
 
 <Note>
@@ -40,7 +40,7 @@ Run from your home directory or a folder above it, the installer sets up the who
 
 ## What VibeDefend adds to the MCP server
 
-Connecting the MCP server by hand (the [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) flow) gives your agent the CybeDefend tools. VibeDefend installs that server and adds hooks on the agent's own events: rules before a write, Action Guards on every tool call, a check of the packages before they enter the project, and a review at the end of each session. Each moment is described in [Agentic endpoint security](/latest/vibedefend/endpoint-security). What runs on each agent is in the table below.
+Connecting the MCP server by hand (the [Cybe MCP](/latest/agent-ai-integration/cybe-mcp) flow) gives your agent the CybeDefend tools. VibeDefend installs that server and adds hooks on the agent's own events: rules for each edit, Action Guards on every tool call, a check of the packages before they enter the project, and a review at the end of each session. Each moment is described in [Agentic endpoint security](/latest/vibedefend/endpoint-security). What runs on each agent is in the table below.
 
 ---
 
@@ -459,7 +459,7 @@ Both connect your agent to the same CybeDefend tenant. The difference is how muc
 |---|---|---|
 | **Setup** | One command, all detected agents at once | Edit each client's config file by hand |
 | **MCP tools** (findings, triage, rules, guards, diff scans) | ✅ | ✅ |
-| **Rules handed to the agent before each edit** | ✅ | ✱ only if the agent follows the server's instructions and fetches them |
+| **Rules handed to the agent for each edit** | ✅ | ✱ only if the agent follows the server's instructions and fetches them |
 | **Action Guards (hard block)** | ✅ | ❌ |
 | **Package check** | ✅ | ❌ |
 | **Session-end gap analysis** | ✅ | ❌ |

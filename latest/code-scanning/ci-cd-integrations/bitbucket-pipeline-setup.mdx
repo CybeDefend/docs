@@ -1,10 +1,10 @@
 ---
-title: "Bitbucket Pipeline Setup for Local Code Scanning"
-description: "Run the CybeDefend CLI in Bitbucket Pipelines to securely upload and scan your repository code."
+title: "Scan from Bitbucket Pipelines"
+description: "Run the CybeDefend CLI in Bitbucket Pipelines: it uploads your repository code and CybeDefend scans it."
 icon: "bitbucket"
 ---
 
-Use **Bitbucket Pipelines** to scan your code with the CybeDefend CLI. This approach is ideal if you want to keep direct repository access closed and rely on your pipeline to handle code uploads.
+Use **Bitbucket Pipelines** to scan your code with the CybeDefend CLI. This approach is ideal if you want to keep direct repository access closed and rely on your pipeline to handle code uploads. See [what the CLI uploads](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine).
 
 ## Prerequisites
 
@@ -28,12 +28,12 @@ image: ubuntu:latest
 pipelines:
   default:
     - step:
-        name: CybeDefend Local Scan
+        name: CybeDefend Scan
         script:
           - apt-get update && apt-get install -y curl ca-certificates
           - curl -fL https://github.com/CybeDefend/cybedefend-cli/releases/latest/download/cybedefend-linux-amd64 -o /usr/local/bin/cybedefend
           - chmod +x /usr/local/bin/cybedefend
-          - cybedefend scan --dir . --ci --project-id $CYBEDEFEND_PROJECT_ID --branch $BITBUCKET_BRANCH
+          - cybedefend scan --dir . --ci --break-on-fail --project-id $CYBEDEFEND_PROJECT_ID --branch $BITBUCKET_BRANCH
 ```
 
 ### Explanation
@@ -61,5 +61,5 @@ Bitbucket Pipelines may have build minute limitations, and the step waits until 
 </Warning>
 
 <Tip>
-To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
+Keep `--break-on-fail` in the scan command: without it, a scan that fails exits with code `0` and the build passes with nothing checked. To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`). A blocking policy violation fails the build on its own, with no flag needed. Malicious packages never count for `--break-on-severity`. You find them in the **Malware** view of the project. See [What fails the build](/latest/code-scanning/local-code-scanning/cli-options#what-fails-the-build).
 </Tip>

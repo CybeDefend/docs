@@ -168,7 +168,7 @@
                         ]
                       },
                       {
-                        "group": "Local Code Scanning",
+                        "group": "CybeDefend CLI",
                         "pages": [
                           "/latest/code-scanning/local-code-scanning/introduction-api-key",
                           "/latest/code-scanning/local-code-scanning/cli-options",
@@ -1381,7 +1381,7 @@
       "anchors": [
         {
           "anchor": "Dashboard",
-          "href": "https://us.cybedefend.com/",
+          "href": "https://eu.cybedefend.com/",
           "icon": "play"
         },
         {
@@ -1411,7 +1411,7 @@
     "primary": {
       "type": "button",
       "label": "Dashboard",
-      "href": "https://us.cybedefend.com/"
+      "href": "https://eu.cybedefend.com/"
     }
   },
   "footer": {

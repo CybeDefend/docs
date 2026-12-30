@@ -1,6 +1,6 @@
 ---
-title: "GitHub Action Setup for Local Code Scanning"
-description: "Integrate CybeDefend local scans into your GitHub Actions workflow using the official CybeDefend Action."
+title: "Scan from GitHub Actions"
+description: "Run CybeDefend scans from a GitHub Actions workflow with the official CybeDefend Action."
 icon: "github"
 ---
 
@@ -17,7 +17,7 @@ The easiest way to achieve this is by using the official **CybeDefend GitHub Act
 
 ## Using the CybeDefend Action
 
-The [CybeDefend Action](https://github.com/CybeDefend/cybedefend-action) runs the CybeDefend CLI in Docker: use it on a Linux runner.
+The [CybeDefend Action](https://github.com/CybeDefend/cybedefend-action) runs the CybeDefend CLI in Docker: use it on a Linux runner, and [see what it uploads](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine).
 
 ### Inputs
 
@@ -97,6 +97,7 @@ To show the findings in your repository, under **Security and quality** → **Co
           project_id: ${{ secrets.CYBEDEFEND_PROJECT_ID }}
           branch: ${{ github.head_ref || github.ref_name }}
           region: us  # or eu
+          break_on_fail: true
           report_format: sarif
 
       - name: Upload the SARIF report

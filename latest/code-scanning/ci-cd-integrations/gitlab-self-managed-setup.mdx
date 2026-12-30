@@ -1,10 +1,10 @@
 ---
-title: "GitLab Self-Managed Setup for Local Code Scanning"
-description: "Integrate the CybeDefend CLI into a GitLab Self-Managed CI/CD pipeline for secure local code scanning."
+title: "Scan from GitLab Self-Managed"
+description: "Run CybeDefend scans from a GitLab Self-Managed CI/CD pipeline with the CybeDefend CLI."
 icon: "gitlab"
 ---
 
-This guide shows you how to run **CybeDefend** scans from a **GitLab Self-Managed** pipeline, without giving CybeDefend access to your GitLab instance: the CLI uploads the checked-out code, and CybeDefend scans it.
+This guide shows you how to run **CybeDefend** scans from a **GitLab Self-Managed** pipeline, without giving CybeDefend access to your GitLab instance: the CLI uploads the checked-out code, and CybeDefend scans it. See [what it uploads](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine).
 
 ## Prerequisites
 
@@ -32,7 +32,7 @@ security_scan_job:
     - apt-get update && apt-get install -y curl ca-certificates
     - curl -fL https://github.com/CybeDefend/cybedefend-cli/releases/latest/download/cybedefend-linux-amd64 -o /usr/local/bin/cybedefend
     - chmod +x /usr/local/bin/cybedefend
-    - cybedefend scan --dir . --ci --project-id $CYBEDEFEND_PROJECT_ID --branch $CI_COMMIT_REF_NAME
+    - cybedefend scan --dir . --ci --break-on-fail --project-id $CYBEDEFEND_PROJECT_ID --branch $CI_COMMIT_REF_NAME
   only:
     - main
 ```
@@ -54,7 +54,7 @@ security_scan_job:
     entrypoint: [""]
   stage: security-scan
   script:
-    - /app/cybedefend scan --dir . --ci --project-id $CYBEDEFEND_PROJECT_ID --branch $CI_COMMIT_REF_NAME
+    - /app/cybedefend scan --dir . --ci --break-on-fail --project-id $CYBEDEFEND_PROJECT_ID --branch $CI_COMMIT_REF_NAME
 ```
 </Accordion>
 
@@ -76,5 +76,5 @@ The job waits until the scan ends: give it a long enough timeout. To start the s
 </Warning>
 
 <Tip>
-To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
+Keep `--break-on-fail` in the scan command: without it, a scan that fails exits with code `0` and the build passes with nothing checked. To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`). A blocking policy violation fails the build on its own, with no flag needed. Malicious packages never count for `--break-on-severity`. You find them in the **Malware** view of the project. See [What fails the build](/latest/code-scanning/local-code-scanning/cli-options#what-fails-the-build).
 </Tip>

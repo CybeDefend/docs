@@ -1,6 +1,6 @@
 ---
-title: "Bamboo Setup for Local Code Scanning"
-description: "Use CybeDefend local scanning in your Atlassian Bamboo pipeline, either via Docker or binary installation."
+title: "Scan from Bamboo"
+description: "Run CybeDefend scans from an Atlassian Bamboo plan, with a Docker task or the CLI binary."
 icon: "leaf"
 ---
 
@@ -31,7 +31,7 @@ If your Bamboo agent supports Docker:
    - **Environment variables**: `CYBEDEFEND_PAT=${bamboo.CYBEDEFEND_PAT_SECRET}`  
    - **Container Command** (the image already starts the CLI, so the command begins with `scan`):
      ```bash
-     scan --dir . --ci --project-id ${bamboo.CYBEDEFEND_PROJECT_ID} --branch ${bamboo.planRepository.branchName}
+     scan --dir . --ci --break-on-fail --project-id ${bamboo.CYBEDEFEND_PROJECT_ID} --branch ${bamboo.planRepository.branchName}
      ```
 3. **Save & Run**
 
@@ -50,13 +50,13 @@ If your Bamboo agent supports Docker:
    - **Environment variables**: `CYBEDEFEND_PAT=${bamboo.CYBEDEFEND_PAT_SECRET}`  
    - **Argument field**:  
      ```bash
-     scan --dir . --ci --project-id ${bamboo.CYBEDEFEND_PROJECT_ID} --branch ${bamboo.planRepository.branchName}
+     scan --dir . --ci --break-on-fail --project-id ${bamboo.CYBEDEFEND_PROJECT_ID} --branch ${bamboo.planRepository.branchName}
      ```
 
 `--branch` is the branch the results are stored on in CybeDefend (`main` by default).
 
 <Note>
-The CLI uploads the whole folder. Run the scan before the tasks that install dependencies or build, so that <strong>node_modules</strong>, <strong>vendor</strong> or build artifacts are not sent with your code.
+The CLI uploads the whole folder, hidden files included: `.env` files and the `.git` history go with it. Run the scan before the tasks that install dependencies or build, so that <strong>node_modules</strong>, <strong>vendor</strong> or build artifacts are not sent with your code. See [Choosing what leaves your machine](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine).
 </Note>
 
 ---
@@ -75,5 +75,5 @@ The job waits until the scan ends: give it a long enough timeout. To start the s
 </Warning>
 
 <Tip>
-To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`) to the scan. A blocking policy violation fails it too. See the [CLI options](/latest/code-scanning/local-code-scanning/cli-options).
+Keep `--break-on-fail` in the scan command: without it, a scan that fails exits with code `0` and the build passes with nothing checked. To fail the build on what the scan finds, add `--break-on-severity high` (or `critical`, `medium`, `low`). A blocking policy violation fails the build on its own, with no flag needed. Malicious packages never count for `--break-on-severity`. You find them in the **Malware** view of the project. See [What fails the build](/latest/code-scanning/local-code-scanning/cli-options#what-fails-the-build).
 </Tip>

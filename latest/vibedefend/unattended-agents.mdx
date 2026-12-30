@@ -110,10 +110,10 @@ Nothing else changes: Action Guards and the package check never wait for an answ
 
 The **Activity** page of the VibeDefend dashboard holds the record (details in [Audit trail](/latest/vibedefend/audit-trail#where-to-read-it)):
 
-- **Latest activity** lists, newest first, the actions a guard refused or flagged (**A guard stepped in on** the tool, tagged **Blocked** or **Flagged**) with the rule and the agent, the diff scans and package checks, and the MCP calls. Filter **Type** on **Block** or **Warn**, and **Coding agent** on the agent.
+- **Latest activity** lists, newest first, the actions a guard refused or flagged (**A guard stepped in on** the tool, tagged **Blocked** or **Flagged**) with the rule and the agent, the diff scans and package checks, and the MCP calls that were refused, asked about or flagged. Filter **Type** on **Block** or **Warn**, and **Coding agent** on the agent.
 - **Active sessions** lists the coding agents seen in the last 15 minutes, through MCP or a guard trigger.
 
-A tool call Action Guards allow leaves no event: the timeline shows what was refused, flagged, scanned or called through MCP, not every step the agent took.
+A tool call or an MCP call that is simply allowed leaves no event: the timeline shows what was refused, asked about, flagged or scanned, not every step the agent took.
 
 An empty timeline does not prove that nothing risky ran: in a session where no hook runs, nothing is refused or flagged. Check the agent's mode in [What still runs when nobody approves](#what-still-runs-when-nobody-approves).
 

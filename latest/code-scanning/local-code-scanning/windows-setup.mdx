@@ -1,10 +1,10 @@
 ---
-title: "Windows Setup for Local Code Scanning"
-description: "Install and run the CybeDefend CLI on Windows for straightforward local code scanning."
+title: "CybeDefend CLI on Windows"
+description: "Install the CybeDefend CLI on Windows and scan a folder from PowerShell or Command Prompt."
 icon: "windows"
 ---
 
-If you’re on Windows, you can install the **CybeDefend CLI** as an `.exe` file. Quickly run security scans from PowerShell, Command Prompt, or within CI runners like GitHub Actions (Windows-based).
+If you’re on Windows, you can install the **CybeDefend CLI** as an `.exe` file. Run security scans from PowerShell, Command Prompt, or within CI runners like GitHub Actions (Windows-based). The CLI uploads the folder to CybeDefend, which runs the scan in the cloud: see [what leaves your machine](/latest/code-scanning/local-code-scanning/cli-options#choosing-what-leaves-your-machine).
 
 ## Requirements
 
@@ -50,15 +50,20 @@ On Windows, some security tools may flag new executables. Ensure <strong>cybedef
    ```
    The findings are saved to `results.sarif` in the current folder.
 
+<Note>
+Add `--policy-check=false` to the scan if your plan does not include [policies](/latest/plateform-overview/key-features/policy-management) (Team plan and above). Without it, the command exits with code `1` once the scan has ended.
+</Note>
+
 <Warning>
 If you see a SmartScreen prompt, confirm the binary’s source to proceed with the installation.
 </Warning>
 
 <Tip>
-You can also store your PAT in the **CYBEDEFEND_PAT** environment variable:
+You can also store your PAT in **CYBEDEFEND_PAT** and your region in **CYBEDEFEND_REGION** (`us` by default, or `eu`):
 
 ```powershell
 $env:CYBEDEFEND_PAT = "your_pat_here"
+$env:CYBEDEFEND_REGION = "eu"   # us (default) or eu
 ```
 
 Using **--ci** can simplify output if you're parsing logs in a Windows-based CI system.

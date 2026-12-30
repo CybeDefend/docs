@@ -39,9 +39,9 @@ When you use CybeDefend AI features (Cybe Analysis, Cybe AutoFix, Cybe Security 
 3. **Responses are generated** using your specific codebase context
 4. **Results are stored** in the region you selected
 
-### What the knowledge graph actually holds
+### What the knowledge graph shows
 
-The graph is what lets the agent apply your own business rules on its next generation. It stores **file paths and a short description of what each file does**. **It does not contain your source code.** Deleting the project deletes its graph, and disabling the AI features stops it being built. Source code itself is destroyed with its container at the end of the scan, see [Never Stores Your Code](/latest/plateform-overview/security-privacy/never-stores-your-code).
+With Cybe Analysis on, an AppSec Platform scan builds a knowledge graph of your codebase. It shows files, classes, functions, interfaces, HTTP endpoints and the calls between them. Deleting the project deletes its knowledge graph. With Cybe Analysis off, the scan skips it. VibeDefend has its own knowledge graph. See the [code map](/latest/vibedefend/code-map). What we hold of a linked repository stays in the region you chose and is deleted with the project. See [What Happens to Your Code](/latest/plateform-overview/security-privacy/never-stores-your-code).
 
 ---
 
